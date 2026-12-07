@@ -375,6 +375,11 @@ input[type=date]{font-size:15px}
 .tk2{font:600 10.5px "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--y)}
 .wrv{border-left:3px solid var(--y)}
 .hyseg{display:grid;gap:4px;margin-top:12px}.hyseg>div{display:grid;grid-template-columns:22px minmax(0,1fr) 56px 66px;gap:8px;align-items:center;padding:8px 10px;background:var(--p2)}.hyseg>div.run{background:var(--p1);border-left:2px solid var(--cy)}.hyseg>div.st{border-left:2px solid var(--hy)}.hyseg span{color:var(--mut);display:grid}.hyseg>div.run span{color:var(--cy)}.hyseg>div.st span{color:var(--hy)}.hyseg b{font:600 14px/1.2 "Space Grotesk",sans-serif}.hyseg b small{display:block;font:400 12px Inter,sans-serif;color:var(--mut)}.hyseg em{font-style:normal;text-align:right;font-size:14px}.hyseg i{font-style:normal;text-align:right;font-size:12px;color:var(--mut)}
+.tabs{background:#0B0D17!important}
+.badges{align-items:flex-start}.bdg{display:flex;flex-direction:column;align-items:center}.bdg .hx{flex:none}
+.rto{display:grid;gap:8px;margin-top:10px}.rto .ob{cursor:default}.rto .ob .pbar{margin:8px 0 2px;height:6px}
+#rto{position:fixed;inset:0;z-index:60;background:var(--bg);overflow-y:auto;animation:vin .35s var(--ease) both}
+.rto .x{min-height:36px;padding:0 12px;font-size:14px}
 </style>
 <div class="timer" id="timer" role="status" aria-live="polite"><div class="tr2"><svg viewBox="0 0 56 56"><circle cx="28" cy="28" r="24" fill="none" stroke="var(--p3)" stroke-width="5"/><circle id="tArc" cx="28" cy="28" r="24" fill="none" stroke="var(--y)" stroke-width="5" stroke-dasharray="151 200"/></svg><div class="tn" id="tNum">1:30</div></div><div><b style="font:600 16px 'Space Grotesk','Helvetica Neue',Arial,sans-serif;text-transform:none">Descanso</b><div class="xs mut" id="tLab">Siguiente serie</div></div><div class="row" style="flex-wrap:nowrap;gap:6px"><button type="button" id="tAdd" style="min-height:40px;padding:0 10px">+15 s</button><button type="button" id="tStop" style="min-height:40px;padding:0 10px">Fin</button></div></div>
 <script>
@@ -1067,7 +1072,7 @@ function renderResumen(){
   h+=card('consist','Constancia',S.consist!=null?cu(S.consist):'–','%','Semanas con 3+',{half:1,v:S.consist});
   h+=card('streak','Racha',cu(S.streak),'sem','Seguidas con 3+',{half:1,v:S.streak});
   const B=achievements(),ok=B.filter(b=>b.ok).length;
-  h+=`<a class="glass card anim" href="#logros" style="color:inherit;text-decoration:none;display:block"><div class="hd"><h3>Logros · ${ok}/${B.length}</h3><span class="xs y">Ver →</span></div><div class="badges" style="margin-top:10px;pointer-events:none">${B.filter(b=>b.ok).concat(B.filter(b=>!b.ok).sort((x,y)=>y.pr-x.pr)).slice(0,8).map(badge).join('')}</div></a>`;
+  h+=`<a class="glass card anim" href="#perfil" data-gopt="logros" style="color:inherit;text-decoration:none;display:block"><div class="hd"><h3>Logros · ${ok}/${B.length}</h3><span class="xs y">Ver →</span></div><div class="badges" style="margin-top:10px;pointer-events:none">${B.filter(b=>b.ok).concat(B.filter(b=>!b.ok).sort((x,y)=>y.pr-x.pr)).slice(0,8).map(badge).join('')}</div></a>`;
   $('#rGrid').innerHTML=h;
   requestAnimationFrame(()=>requestAnimationFrame(()=>{const arc=$('#batArc');if(arc&&newHero)arc.setAttribute('stroke-dasharray',`${sc||0} 100`);$$('.dseg').forEach(c=>{c.setAttribute('stroke-dasharray',`${c.dataset.l} 400`);c.setAttribute('stroke-dashoffset',c.dataset.o)})}));
   startCarousel();
@@ -1706,7 +1711,7 @@ const b64e=s=>btoa(unescape(encodeURIComponent(s))).replace(/\+/g,'-').replace(/
 const b64d=s=>decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/'))));
 function myCard(){const L=seasonLP(),r=rankOf(L.global),P30=period({per:'30',disc:'all'}),tr=P30.ws.filter(w=>w.disc!=='walk'),B=achievements();
   return {v:1,n:PERF.nombre||'Atleta',c:PERF.ciudad||'',l:PERF.lema||'',lp:r.lp,s:tr.length,h:+(sum(tr.map(w=>w.min))/60).toFixed(1),km:+sum(tr.filter(w=>w.disc==='run').map(w=>w.km||0)).toFixed(1),vo:A.voL?+A.voL.y.toFixed(1):null,t5:A.predict?Math.round(A.predict(5000)||0)||null:null,rec:records().slice(0,4).map(x=>[x[0],x[1]]),ach:B.filter(b=>b.ok).length,pins:(PERF.vitrina||[]).map(id=>B.find(b=>b.id===id)).filter(Boolean).map(b=>b.n||b.t||b.name||'').filter(Boolean).slice(0,3),d:todayStr()}}
-function profileLink(){const base=location.protocol.startsWith('http')&&STANDALONE?location.origin+location.pathname:'https://dariogea.github.io/hybrid-lab/';return base+'#p='+b64e(JSON.stringify(myCard()))}
+function profileLink(){const base=(location.protocol||'').startsWith('http')&&STANDALONE?location.origin+location.pathname:'https://dariogea.github.io/hybrid-lab/';return base+'#p='+b64e(JSON.stringify(myCard()))}
 async function shareProfile(){const url=profileLink();try{if(navigator.share){await navigator.share({title:'Mi perfil en Hybrid Lab',url});return}}catch(e){if(e&&e.name==='AbortError')return}try{await navigator.clipboard.writeText(url);toast('Enlace copiado')}catch(e){$('#shB').innerHTML=`<h2 id="shT">Tu enlace</h2><textarea readonly style="width:100%;min-height:120px">${esc(url)}</textarea>`;openSheet()}}
 function pubHTML(p){const r=rankOf(p.lp||0),me=A?myCard():null;
   const row=(l,a,b,fmt,hi)=>`<tr><td>${l}</td><td class="r">${a==null?'–':fmt(a)}</td>${me?`<td class="r" style="color:${b==null||a==null?'inherit':(hi?b>a:b<a)?'var(--good)':'var(--mut)'}">${b==null?'–':fmt(b)}</td>`:''}</tr>`;
@@ -1857,6 +1862,36 @@ renderInicio=function(){_rin8();const g=$('#rGrid');if(!g)return;const h=weekRev
 const _rpl8=renderPlanning;
 renderPlanning=function(){_rpl8();const pj=$('#plan .proj');const h=hyHTML();if(h){pj?pj.insertAdjacentHTML('afterend',h):$('#plan').insertAdjacentHTML('beforeend',h)}};
 
+/* =================== v13 · retos entre amigos =================== */
+let RETOS=[];
+const RK={km:['Kilómetros corriendo','km',1],ses:['Sesiones de entreno','sesiones',0],hyrox:['Sesiones de HYROX','sesiones',0],horas:['Horas entrenando','h',1],ton:['Toneladas en fuerza','t',1]};
+function retoProg(r){if(!A)return 0;const f0=dn(r.from),f1=dn(r.to),inR=d=>{const x=dn(d);return x>=f0&&x<=f1},ws=A.wk.filter(w=>w.disc!=='walk'&&inR(w.day));
+  switch(r.k){case 'km':return sum(ws.filter(w=>w.disc==='run').map(w=>w.km||0));case 'ses':return ws.length+new Set(fuerza.filter(x=>inR(x.date)).map(x=>x.date)).size;case 'hyrox':return ws.filter(w=>w.disc==='hyrox').length;case 'horas':return sum(ws.map(w=>w.min))/60;case 'ton':return sum(fuerza.filter(x=>inR(x.date)).flatMap(x=>x.sets.map(s=>s.r*s.kg)))/1000;default:return 0}}
+function retoRow(r,mine=true){const v=retoProg(r),K=RK[r.k]||RK.ses,pc=clamp(v/r.goal,0,1),t=dn(todayStr()),left=dn(r.to)-t,done=v>=r.goal;
+  return `<div class="ob" style="border-left:3px solid ${done?'var(--good)':left<0?'var(--mut)':'var(--y)'}"><div class="t1"><b>${esc(r.t||K[0])}</b><span class="num">${f(v,K[2])}<small class="xs mut"> / ${f(r.goal,K[2])} ${K[1]}</small></span></div><div class="pbar"><i style="width:${pc*100}%;background:${done?'var(--good)':'var(--y)'}"></i></div><div class="t2">${done?'✓ Conseguido':left<0?'Terminado':left===0?'Último día':`Quedan ${left} días`} · ${fd(r.from)}–${fd(r.to)}${r.by&&r.by!==(PERF.nombre||'')?` · reto de ${esc(r.by)}`:''}</div>${mine?`<div class="row" style="gap:8px;margin-top:8px"><button type="button" class="xs" data-rtshare="${esc(r.id)}" style="min-height:36px;padding:0 12px">Retar a un amigo</button><button type="button" class="x" data-rtdel="${esc(r.id)}">Borrar</button></div>`:''}</div>`}
+function retosHTML(){const t=todayStr(),act=RETOS.filter(r=>r.to>=t),old=RETOS.filter(r=>r.to<t).slice(0,3);
+  return `<div class="glass card anim"><div class="hd"><h3>Retos</h3><button type="button" class="xs pri" data-newreto="1" style="min-height:36px;padding:0 12px">+ Nuevo reto</button></div>${act.length?`<div class="rto">${act.map(r=>retoRow(r)).join('')}</div>`:'<p class="small mut" style="margin:8px 0 0">Ponte un objetivo con fecha (por ejemplo, 50 km en diciembre) y reta a tus amigos con un enlace. Cada uno ve su progreso con sus propios datos.</p>'}${old.length?`<details class="acc" style="margin-top:10px;background:var(--p2)"><summary style="font-size:14px">Retos terminados</summary><div class="in2 rto">${old.map(r=>retoRow(r)).join('')}</div></details>`:''}</div>`}
+function openRetoForm(){const t=todayStr(),e=new Date();e.setMonth(e.getMonth()+1,0);const eom=e.toISOString().slice(0,10);
+  $('#shB').innerHTML=`<h2 id="shT">Nuevo reto</h2><form class="form" id="rtF" style="margin-top:10px"><label>Tipo<select id="rtK">${Object.entries(RK).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('')}</select></label><div class="row" style="flex-wrap:nowrap"><label style="flex:1">Objetivo<input id="rtG" type="number" inputmode="decimal" min="0.1" step="0.1" required value="50"></label><label style="flex:1.4">Termina<input id="rtTo" type="date" required value="${eom}" min="${t}"></label></div><label>Nombre (opcional)<input id="rtN" maxlength="40" placeholder="Diciembre a tope"></label><button type="submit" class="pri" style="width:100%;margin-top:6px">Crear reto</button></form>`;openSheet()}
+async function saveReto(){const k=$('#rtK').value,g=+$('#rtG').value,to=$('#rtTo').value;if(!(g>0)||!to)return;const r={k,goal:g,from:todayStr(),to,t:($('#rtN').value||'').trim()||RK[k][0],by:PERF.nombre||'',ts:Date.now()};
+  if(db){try{await db.collection('retos').add(r)}catch(e){console.error('reto',e);toast('No se pudo guardar');return}}try{document.activeElement&&document.activeElement.blur()}catch(e){}closeSheet();toast('Reto creado');setTimeout(()=>{if(cur==='perfil')renderPerfil()},350)}
+function retoLink(r){const base=(location.protocol||'').startsWith('http')&&STANDALONE?location.origin+location.pathname:'https://dariogea.github.io/hybrid-lab/';const p={v:1,k:r.k,g:r.goal,f:r.from,to:r.to,t:r.t,by:PERF.nombre||'Un amigo',pr:+retoProg(r).toFixed(2)};return base+'#r='+b64e(JSON.stringify(p))}
+async function shareReto(id){const r=RETOS.find(x=>x.id===id);if(!r)return;const url=retoLink(r),K=RK[r.k],txt=`Te reto: ${r.t} · ${f(r.goal,K[2])} ${K[1]} antes del ${fd(r.to)}. ¿Te apuntas?`;
+  try{if(navigator.share){await navigator.share({title:'Reto en Hybrid Lab',text:txt,url});return}}catch(e){if(e&&e.name==='AbortError')return}try{await navigator.clipboard.writeText(txt+' '+url);toast('Enlace copiado')}catch(e){$('#shB').innerHTML=`<h2 id="shT">Enlace del reto</h2><textarea readonly style="width:100%;min-height:120px">${esc(url)}</textarea>`;openSheet()}}
+let PENDR=null;
+function checkReto(){const m=location.hash.match(/^#r=([\w-]+)/);let el=$('#rto');if(!m){if(el)el.remove();PENDR=null;return false}let p=null;try{p=JSON.parse(b64d(m[1]))}catch(e){}
+  if(!p||!RK[p.k]||!(p.g>0)||!/^\d{4}-\d\d-\d\d$/.test(p.to||'')){history.replaceState(null,'',location.pathname);return false}PENDR=p;const K=RK[p.k],r={k:p.k,goal:p.g,from:p.f,to:p.to,t:p.t};
+  if(!el){el=document.createElement('div');el.id='rto';el.setAttribute('role','dialog');el.setAttribute('aria-label','Reto');document.body.appendChild(el)}
+  const have=RETOS.some(x=>x.k===p.k&&x.to===p.to&&x.goal===p.g);
+  el.innerHTML=`<div class="pubin"><button type="button" class="x" data-rtx="1" style="position:absolute;right:14px;top:calc(14px + env(safe-area-inset-top))">Cerrar</button><div style="padding-top:28px"><span class="tk2">Reto de ${esc(p.by||'un amigo')}</span><h1 style="font-size:38px;margin:8px 0 6px">${esc(p.t||K[0])}</h1><p class="small mut" style="margin:0">${f(p.g,K[2])} ${K[1]} · del ${fd(p.f)} al ${fd(p.to)}</p></div>
+  <div class="glass card" style="margin-top:16px"><h3>${esc(p.by||'Tu amigo')} lleva</h3><div class="num" style="font-size:40px;margin-top:6px">${f(p.pr||0,K[2])} <small class="xs mut">${K[1]}</small></div><div class="pbar" style="height:8px"><i style="width:${clamp((p.pr||0)/p.g,0,1)*100}%"></i></div><p class="xs mut" style="margin:6px 0 0">Dato del momento en que compartió el enlace.</p></div>
+  ${A?`<div class="glass card" style="margin-top:10px"><h3>Tú llevas</h3><div class="num" style="font-size:40px;margin-top:6px">${f(retoProg(r),K[2])} <small class="xs mut">${K[1]}</small></div><p class="xs mut" style="margin:6px 0 0">Con tus datos de esas fechas.</p></div>`:''}
+  ${have?'<p class="small" style="text-align:center;margin:16px 0">Ya tienes este reto.</p>':`<button type="button" class="pri" data-rtok="1" style="width:100%;margin-top:16px;min-height:50px">${A?'Aceptar el reto':'Abre Hybrid Lab con tus datos para aceptarlo'}</button>`}</div>`;return true}
+async function acceptReto(){const p=PENDR;if(!p||!A)return;const r={k:p.k,goal:p.g,from:p.f,to:p.to,t:p.t,by:p.by||'',ts:Date.now()};if(db){try{await db.collection('retos').add(r)}catch(e){}}history.replaceState(null,'',location.pathname+'#perfil');PT='yo';checkReto();route();toast('Reto aceptado');setTimeout(()=>{if(cur==='perfil')renderPerfil()},350)}
+const _rpf9=renderPerfil;
+renderPerfil=function(){_rpf9();if(PT!=='yo'||!A)return;const box=$('#perfil'),sh=box&&[...box.children].find(x=>x.querySelector&&x.querySelector('.shg'));const h=retosHTML();sh?sh.insertAdjacentHTML('afterend',h):box&&box.insertAdjacentHTML('beforeend',h);animate(box)};
+Object.defineProperty(window.HL,'R',{get(){return RETOS}});
+
 async function saveHealth(d){
   const years={};d.daily.forEach(r=>{(years[r.d.slice(0,4)]=years[r.d.slice(0,4)]||{rows:[],walks:[]}).rows.push(r)});
   d.workouts.filter(w=>w.type==='Walking').forEach(w=>{const y=w.start.slice(0,4);(years[y]=years[y]||{rows:[],walks:[]}).walks.push(w)});
@@ -1924,6 +1959,9 @@ document.addEventListener('click',async e=>{
   if(t.closest('[data-shweek]')){shareWeek();return}if(t.closest('[data-shrank]')){shareRank();return}if(t.closest('[data-shprof]')){shareProfile();return}
   if(t.closest('[data-pubx]')){history.replaceState(null,'',location.pathname+'#inicio');checkPub();route();return}
   if(t.closest('[data-medcode]')){medFromCode();return}
+  {const gp=t.closest('[data-gopt]');if(gp){e.preventDefault();PT=gp.dataset.gopt;store.set('hl-pt',PT);if(location.hash==='#perfil')route();else location.hash='#perfil';return}}
+  if(t.closest('[data-newreto]')){openRetoForm();return}
+  {const rs=t.closest('[data-rtshare]');if(rs){shareReto(rs.dataset.rtshare);return}const rd=t.closest('[data-rtdel]');if(rd){if(confirm('¿Borrar este reto?')){try{await db.collection('retos').doc(rd.dataset.rtdel).delete()}catch(err){}}return}if(t.closest('[data-rtok]')){acceptReto();return}if(t.closest('[data-rtx]')){history.replaceState(null,'',location.pathname+'#perfil');checkReto();route();return}}
   if(t.closest('[data-bkp]')){doBackup();return}
   if(t.closest('[data-instx]')){store.set('hl-inst',1);const b=t.closest('.inst');if(b)b.remove();return}
   if(t.closest('[data-wipe]')){if(confirm('¿Borrar todos tus datos de este dispositivo? No se puede deshacer. Haz antes una copia si la quieres conservar.')){await LocalDB.wipe();try{localStorage.clear()}catch(err){}location.reload()}return}}
@@ -1992,6 +2030,7 @@ if(t.id==='pjf'){PJF=+t.value/100;const c=$('.proj');if(c){c.outerHTML=projHTML(
   if(t.id==='med'&&t.files[0]){readMedical(t.files[0]);t.value=''}
 });
 document.addEventListener('submit',async e=>{const t=e.target;
+  if(t.id==='rtF'){e.preventDefault();saveReto();return}
   if(t.id==='objF'){e.preventDefault();OBJ={...OD,note:($('#oNote')||{}).value||''};pcfg={...pcfg,start:todayStr()};PW=null;PDAY=null;if(db){try{await db.doc('planning/config').set(pcfg)}catch(err){}}if(db){try{await db.doc('perfil/objetivos').set(OBJ)}catch(err){}}EDITOBJ=false;OD=null;_plan=null;renderEntrenar();window.scrollTo(0,0);return}
   if(t.id==='evF'){e.preventDefault();if(!db)return;try{await db.collection('eventos').add({nombre:$('#evN').value.trim(),fecha:$('#evD').value,tipo:$('#evT').value,objetivo:$('#evO').value.trim(),ts:Date.now()})}catch(err){}closeSheet();return}
   if(t.id==='profF'){e.preventDefault();PERF={nombre:$('#prN').value.trim(),ciudad:$('#prC').value.trim(),lema:$('#prL').value.trim()};if(db){try{await db.doc('perfil/datos').set(PERF)}catch(err){}}closeSheet();renderPerfil();return}
@@ -2009,14 +2048,15 @@ document.addEventListener('submit',async e=>{const t=e.target;
 const VIEWS=['inicio','entrenar','metricas','perfil'],R={inicio:renderInicio,entrenar:renderEntrenar,metricas:renderMets,perfil:renderPerfil};document.addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('sessd')&&SS)SS.open=e.target.open},true);
 let cur='resumen';
 function moveInd(){const a=$('.tabs a.on'),i=$('#ind');if(!i)return;if(a){i.style.left=a.offsetLeft+'px';i.style.width=a.offsetWidth+'px'}else i.style.width='0'}
-function route(){if(checkPub())return;const hh=location.hash.slice(1),v=VIEWS.includes(hh)?hh:({resumen:'inicio',sesiones:'inicio',fuerza:'entrenar',planning:'entrenar',datos:'perfil',logros:'perfil'})[hh]||'inicio';closeSheet();cur=v;$$('.view').forEach(x=>{const on=x.id==='v-'+v;x.classList.toggle('on',on)});$$('.tabs a').forEach(a=>{a.classList.toggle('on',a.dataset.v===v);a.setAttribute('aria-current',a.dataset.v===v?'page':'false')});moveInd();window.scrollTo(0,0);animate($('#v-'+v));if(A)R[v]()}
+function route(){if(checkPub()||checkReto())return;if(location.hash==='#logros'||location.hash==='#ranking'){PT=location.hash.slice(1);store.set&&store.set('hl-pt',PT)}const hh=location.hash.slice(1),v=VIEWS.includes(hh)?hh:({resumen:'inicio',sesiones:'inicio',fuerza:'entrenar',planning:'entrenar',datos:'perfil',logros:'perfil'})[hh]||'inicio';closeSheet();cur=v;$$('.view').forEach(x=>{const on=x.id==='v-'+v;x.classList.toggle('on',on)});$$('.tabs a').forEach(a=>{a.classList.toggle('on',a.dataset.v===v);a.setAttribute('aria-current',a.dataset.v===v?'page':'false')});moveInd();window.scrollTo(0,0);animate($('#v-'+v));if(A)R[v]()}
 addEventListener('hashchange',route);
 function isInstalled(){return !STANDALONE||matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}addEventListener('resize',moveInd);
-function renderAll(){if(!H)return;{const o=$('#onb');if(o)o.remove();const s=$('#splash');if(s){s.classList.add('off');setTimeout(()=>s.remove(),500)}}A=analyze();_plan=null;$('#stamp').textContent='Datos · '+fd(A.last);R[cur]()}
+function renderAll(){if(!H)return;if(/^#r=/.test(location.hash))setTimeout(checkReto,0);{const o=$('#onb');if(o)o.remove();const s=$('#splash');if(s){s.classList.add('off');setTimeout(()=>s.remove(),500)}}A=analyze();_plan=null;$('#stamp').textContent='Datos · '+fd(A.last);R[cur]()}
 route();
 
 (async()=>{
-  try{db=window.claude?await claude.use('db'):(await LocalDB.init(),LocalDB)}catch(e){db=null}
+  try{db=window.claude?await claude.use('db'):null}catch(e){db=null}
+  if(!db){try{await LocalDB.init();db=LocalDB}catch(e){db=null}}
   if(STANDALONE){try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').then(r=>{r.addEventListener('updatefound',()=>{const w=r.installing;w&&w.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller){const b=document.createElement('button');b.className='upd';b.textContent='Nueva versión · tocar para actualizar';b.onclick=()=>location.reload();document.body.appendChild(b)}})})}).catch(()=>{})}}
   if(db){try{const [z,p,hc,ob,pf]=await Promise.all(['ajustes/zonas','planning/config','planning/hechos','perfil/objetivos','perfil/datos'].map(k=>db.doc(k).get()));if(z.exists)cfg=z.data()||{};if(p.exists)pcfg=p.data()||{};if(hc.exists)hechos=hc.data().map||{};if(ob.exists)OBJ=ob.data()||{};if(pf.exists)PERF=pf.data()||{}}catch(e){}}
   let ready=false,deb=null;const first=[];const sub=(fn)=>{let r;first.push(new Promise(x=>r=x));return s=>{fn(s);if(r){r();r=null}if(ready)later()}};
@@ -2025,6 +2065,7 @@ route();
     db.collection('fuerza').orderBy('ts','desc').onSnapshot(sub(s=>{fuerza=s.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.ex&&Array.isArray(x.sets));_plan=null}),()=>{});
     db.collection('peso').onSnapshot(sub(s=>{peso=s.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.date&&x.kg>0)}),()=>{});
     db.collection('eventos').onSnapshot(sub(s=>{EVT=s.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.fecha&&x.nombre);_plan=null}),()=>{});
+    db.collection('retos').onSnapshot(sub(s=>{RETOS=s.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.k&&x.goal>0&&x.to).sort((a,b)=>(b.ts||0)-(a.ts||0))}),()=>{});
     db.collection('analitica').onSnapshot(sub(s=>{anal=s.docs.map(d=>d.data()).filter(x=>x.date&&Array.isArray(x.items)).sort((a,b)=>a.date<b.date?1:-1)}),()=>{});
   }
   try{H=await loadHealth();await Promise.race([Promise.all(first),new Promise(r=>setTimeout(r,1500))]);ready=true;renderAll()}catch(e){ready=true;$('#stamp').textContent='Sin datos';const s=$('#splash');if(s){s.classList.add('off');setTimeout(()=>s.remove(),500)}const ob=$('#onb');if(ob){ob.hidden=false;ob.classList.toggle('noinst',!isInstalled())}else $('#rSub').textContent='No se pudieron cargar los datos. Sube tu exportación en Perfil → Ajustes.'}
