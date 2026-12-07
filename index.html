@@ -380,6 +380,8 @@ input[type=date]{font-size:15px}
 .rto{display:grid;gap:8px;margin-top:10px}.rto .ob{cursor:default}.rto .ob .pbar{margin:8px 0 2px;height:6px}
 #rto{position:fixed;inset:0;z-index:60;background:var(--bg);overflow-y:auto;animation:vin .35s var(--ease) both}
 .rto .x{min-height:36px;padding:0 12px;font-size:14px}
+#syncBar{position:fixed;left:10px;right:10px;top:calc(10px + env(safe-area-inset-top));z-index:85;display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:12px;background:var(--p2);border:1px solid var(--y);animation:vin .3s var(--ease) both}#syncBar b{display:block;font:600 15px "Space Grotesk",sans-serif}#syncBar span{font-size:12px;color:var(--mut)}#syncBar .pri{min-height:42px;padding:0 16px}#syncBar .x{min-height:42px;width:42px;padding:0}
+.sg code,.small code,.xs code{font:500 12px "IBM Plex Mono",monospace;background:var(--p1);padding:1px 4px;word-break:break-all}.sg li{font-size:13.5px}
 </style>
 <div class="timer" id="timer" role="status" aria-live="polite"><div class="tr2"><svg viewBox="0 0 56 56"><circle cx="28" cy="28" r="24" fill="none" stroke="var(--p3)" stroke-width="5"/><circle id="tArc" cx="28" cy="28" r="24" fill="none" stroke="var(--y)" stroke-width="5" stroke-dasharray="151 200"/></svg><div class="tn" id="tNum">1:30</div></div><div><b style="font:600 16px 'Space Grotesk','Helvetica Neue',Arial,sans-serif;text-transform:none">Descanso</b><div class="xs mut" id="tLab">Siguiente serie</div></div><div class="row" style="flex-wrap:nowrap;gap:6px"><button type="button" id="tAdd" style="min-height:40px;padding:0 10px">+15 s</button><button type="button" id="tStop" style="min-height:40px;padding:0 10px">Fin</button></div></div>
 <script>
@@ -1060,7 +1062,7 @@ function renderResumen(){
   const by=d=>Pd.tr.filter(w=>w.disc===d),mins=sum(ws.map(w=>w.min)),tr=sum(ws.map(w=>w.trimp)),km=sum(by('run').map(w=>w.km)),sc=a.ready;
   const fH=a.HV?Math.round(clamp(50+15*a.zH,0,100)):null,fR=a.rhr7!=null?Math.round(clamp(50-10*a.zR,0,100)):null;
   const col=sc==null?'var(--mut)':sc>=75?'var(--good)':sc>=55?'var(--y)':sc>=40?'var(--z4)':'var(--z5)';
-  const hk=[sc,fH,fR,f(a.P.tsb,0)].join('|'),hero=$('#rHero'),newHero=hero.dataset.k!==hk;if(newHero){hero.dataset.k=hk;hero.innerHTML=`<div class="bat anim" data-i="ready" data-v="${sc??''}" tabindex="0" role="button" style="--bc:${col}"><div class="bt">Batería de rendimiento</div><div class="bw"><svg viewBox="0 0 200 110" aria-hidden="true"><path d="M14 100 A86 86 0 0 1 186 100" fill="none" stroke="var(--p3)" stroke-width="14" stroke-linecap="butt"/><path id="batArc" d="M14 100 A86 86 0 0 1 186 100" fill="none" stroke="${col}" stroke-width="14" pathLength="100" stroke-dasharray="0 100" style="filter:drop-shadow(0 0 10px ${col})"/></svg><div class="bn">${sc==null?'–':cu(sc)}</div></div><div class="bl">${sc==null?'Sin datos suficientes':sc>=75?'Listo para darlo todo':sc>=55?'Entrena según el plan':sc>=40?'Baja la intensidad hoy':'Hoy toca recuperar'}</div><div class="bs">Cuánto puedes exigirte hoy, de 0 a 100. Toca para ver por qué.</div><div class="fx"><div><b>${fH??'–'}</b><span>Sistema nervioso</span></div><div><b>${fR??'–'}</b><span>Corazón</span></div><div><b>${sg(a.P.tsb,0)}</b><span>Balance de carga</span></div></div></div>`;}
+  const hk=[sc,fH,fR,f(a.P.tsb,0)].join('|'),hero=$('#rHero'),newHero=hero.dataset.hk!==hk;if(newHero){hero.dataset.hk=hk;hero.innerHTML=`<div class="bat anim" data-i="ready" data-v="${sc??''}" tabindex="0" role="button" style="--bc:${col}"><div class="bt">Batería de rendimiento</div><div class="bw"><svg viewBox="0 0 200 110" aria-hidden="true"><path d="M14 100 A86 86 0 0 1 186 100" fill="none" stroke="var(--p3)" stroke-width="14" stroke-linecap="butt"/><path id="batArc" d="M14 100 A86 86 0 0 1 186 100" fill="none" stroke="${col}" stroke-width="14" pathLength="100" stroke-dasharray="0 100" style="filter:drop-shadow(0 0 10px ${col})"/></svg><div class="bn">${sc==null?'–':cu(sc)}</div></div><div class="bl">${sc==null?'Sin datos suficientes':sc>=75?'Listo para darlo todo':sc>=55?'Entrena según el plan':sc>=40?'Baja la intensidad hoy':'Hoy toca recuperar'}</div><div class="bs">Cuánto puedes exigirte hoy, de 0 a 100. Toca para ver por qué.</div><div class="fx"><div><b>${fH??'–'}</b><span>Sistema nervioso</span></div><div><b>${fR??'–'}</b><span>Corazón</span></div><div><b>${sg(a.P.tsb,0)}</b><span>Balance de carga</span></div></div></div>`;}
   let h='';
   const AL=alerts();window._al=AL;if(AL.length)h+=`<div style="grid-column:span 2">${carousel(AL)}</div>`;
   const dd=['hyrox','run','gym'].map(d=>({d,v:sum(by(d).map(w=>w.min))})),dt=sum(dd.map(x=>x.v));let off=0;
@@ -1425,7 +1427,7 @@ function syncHTML(){const last=H.generated?new Date(H.generated):null,days=last?
   return `<div class="ob" style="border-left:3px solid ${days!=null&&days<=7?'var(--good)':'var(--z4)'}"><div class="t1"><b>Apple Watch SE</b><span class="xs" style="font-style:normal;color:${days!=null&&days<=7?'var(--good)':'var(--z4)'}">${days==null?'Sin datos':days===0?'Hoy':'Hace '+days+' días'}</span></div><div class="t2">Vía exportación de Apple Salud · datos hasta el ${fd(A.last)}</div></div>
   <div class="glass drop" style="margin-top:10px;padding:18px;position:relative"><input type="file" id="zip" accept=".zip,application/zip" aria-label="Subir exportación de Apple Salud"><b style="font:600 18px 'Space Grotesk','Helvetica Neue',Arial,sans-serif;text-transform:none">Sincronizar ahora</b><p class="xs mut" style="margin:4px 0 0">Elige el exportación.zip de Apple Salud</p><div class="prog" hidden id="prog"><i></i></div><p class="small" id="pmsg" aria-live="polite"></p></div>
   <details class="acc" style="margin-top:8px"><summary style="font-size:14px">Cómo exportar desde el iPhone</summary><div class="in2"><ol class="steps"><li>App Salud → tu foto arriba a la derecha.</li><li>«Exportar todos los datos de salud».</li><li>«Guardar en Archivos».</li><li>Vuelve aquí y toca «Sincronizar ahora».</li></ol></div></details>
-  <div class="ob" style="margin-top:8px"><div class="t1"><b>Sincronización automática</b><span class="xs mut" style="font-style:normal">No disponible</span></div><div class="t2">Apple solo deja leer Salud a apps nativas de iPhone instaladas desde Xcode o la App Store. Una web no puede hacerlo sola, por eso hay que exportar. Una vez a la semana basta.</div></div>
+  <div class="ob" style="margin-top:8px"><div class="t1"><b>Día a día: Atajo</b><span class="xs y" style="font-style:normal">Recomendado</span></div><div class="t2">Usa «Sincronizar con un Atajo» (arriba) para los datos diarios. La exportación completa, una vez al mes, añade rutas GPS e historial largo.</div></div>
 ${STANDALONE?'<p class="xs mut" style="margin:10px 0 0">Las analíticas se añaden en Métricas → Salud.</p>':`<div class="glass drop" style="margin-top:10px;padding:18px;position:relative;border-color:#D6839E"><input type="file" id="med" accept="application/pdf,image/*" aria-label="Subir analítica en PDF o foto"><b style="font:600 18px 'Space Grotesk','Helvetica Neue',Arial,sans-serif;text-transform:none;color:#D6839E">Subir datos médicos</b><p class="xs mut" style="margin:4px 0 0">PDF o foto de tu analítica de sangre u orina. Claude la lee y la integra en Salud.</p><p class="small" id="medMsg" aria-live="polite"></p></div><div id="medPrev"></div>`}`}
 
 /* ---------- datos médicos ---------- */
@@ -1892,6 +1894,76 @@ const _rpf9=renderPerfil;
 renderPerfil=function(){_rpf9();if(PT!=='yo'||!A)return;const box=$('#perfil'),sh=box&&[...box.children].find(x=>x.querySelector&&x.querySelector('.shg'));const h=retosHTML();sh?sh.insertAdjacentHTML('afterend',h):box&&box.insertAdjacentHTML('beforeend',h);animate(box)};
 Object.defineProperty(window.HL,'R',{get(){return RETOS}});
 
+/* =================== v14 · sincronización con un Atajo de iPhone =================== */
+const SYNC_TYPES=[[/carrera|correr|running|run\b/i,'Running'],[/fuerza tradicional|traditional/i,'TraditionalStrengthTraining'],[/fuerza funcional|functional/i,'FunctionalStrengthTraining'],[/cruzad|cross/i,'CrossTraining'],[/intervalos|hiit|high intensity/i,'HighIntensityIntervalTraining'],[/cardio mixto|mixed/i,'MixedCardio'],[/core|abdominal/i,'CoreTraining'],[/caminar|camina|andar|walking|walk/i,'Walking'],[/remo|rowing/i,'Rowing'],[/ciclismo|bici|cycling/i,'Cycling']];
+function syncDate(s){s=String(s||'').trim();if(!s)return null;let m=s.match(/^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})(?::(\d{2}))?(?:\.\d+)?\s*(Z|[+-]\d{2}:?\d{2})?$/);
+  if(m){const off=m[7]?(m[7]==='Z'?'Z':m[7].replace(/(\d{2})(\d{2})$/,'$1:$2')):'';const ms=Date.parse(`${m[1]}-${m[2]}-${m[3]}T${m[4]}:${m[5]}:${m[6]||'00'}${off}`);return isNaN(ms)?null:{ms,day:`${m[1]}-${m[2]}-${m[3]}`,local:`${m[1]}-${m[2]}-${m[3]} ${m[4]}:${m[5]}:${m[6]||'00'}`,off:m[7]&&m[7]!=='Z'?m[7].replace(':',''):'+0000'}}
+  m=s.match(/^(\d{4})-(\d{2})-(\d{2})$/);if(m)return {ms:Date.parse(s+'T12:00:00'),day:s,local:s+' 12:00:00',off:'+0000'};
+  m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:,?\s+(\d{1,2}):(\d{2}))?/);if(m){const d=`${m[3]}-${String(m[2]).padStart(2,'0')}-${String(m[1]).padStart(2,'0')}`,h=`${String(m[4]||12).padStart(2,'0')}:${m[5]||'00'}:00`;return {ms:Date.parse(d+'T'+h),day:d,local:d+' '+h,off:'+0000'}}
+  return null}
+const numS=v=>{const x=parseFloat(String(v||'').replace(/\s/g,'').replace(/\.(?=\d{3}(\D|$))/g,'').replace(',','.'));return isFinite(x)?x:null};
+function parseSync(txt){const out={hrv:[],rhr:[],hr:[],steps:[],kcal:[],sleep:[],vo2:[],peso:[],w:[],bad:0};
+  String(txt||'').split(/\r?\n/).map(l=>l.trim()).filter(Boolean).forEach(l=>{const p=l.split(/\s*[|;]\s*/),k=(p[0]||'').toLowerCase();
+    if(['hrv','rhr','hr','steps','pasos','kcal','vo2','peso'].includes(k)){const d=syncDate(p[1]),v=numS(p[2]);if(!d||v==null){out.bad++;return}out[k==='pasos'?'steps':k].push({d,v})}
+    else if(k==='sleep'||k==='sueno'||k==='sueño'){const a=syncDate(p[1]),b=syncDate(p[2]);if(!a||!b||b.ms<=a.ms){out.bad++;return}out.sleep.push({a,b,s:(p[3]||'').toLowerCase()})}
+    else if(k==='w'||k==='entreno'){const a=syncDate(p[1]),b=syncDate(p[2]);if(!a||!b||b.ms<=a.ms){out.bad++;return}out.w.push({a,b,type:p[3]||'',km:numS(p[4]),kcal:numS(p[5])})}
+    else out.bad++});
+  return out}
+function applySync(S){if(!H)return {err:'Primero carga una exportación completa de Salud.'};
+  const byDay={};H.daily.forEach(r=>byDay[r.d]=r);const row=d=>byDay[d]||(byDay[d]={d}),touched=new Set(),grp=(arr)=>{const g={};arr.forEach(x=>(g[x.d.day]=g[x.d.day]||[]).push(x));return g};
+  Object.entries(grp(S.hrv)).forEach(([d,a])=>{const v=avg(a.map(x=>x.v));const r=row(d);r.hrv=+v.toFixed(1);r.lnhrv=+Math.log(v).toFixed(3);r.hrvn=a.length;touched.add(d)});
+  Object.entries(grp(S.rhr)).forEach(([d,a])=>{row(d).rhr=Math.round(a[a.length-1].v);touched.add(d)});
+  Object.entries(grp(S.steps)).forEach(([d,a])=>{row(d).steps=Math.round(sum(a.map(x=>x.v)));touched.add(d)});
+  Object.entries(grp(S.kcal)).forEach(([d,a])=>{row(d).kcal=Math.round(sum(a.map(x=>x.v)));touched.add(d)});
+  const sl={};S.sleep.filter(x=>!/cama|inbed|in bed|despiert|awake/.test(x.s)).forEach(x=>{sl[x.b.day]=(sl[x.b.day]||0)+(x.b.ms-x.a.ms)/36e5});Object.entries(sl).forEach(([d,h])=>{row(d).sleep=+h.toFixed(2);touched.add(d)});
+  S.vo2.forEach(x=>{if(!H.vo2.some(v=>v[0]===x.d.day))H.vo2.push([x.d.day,x.v])});H.vo2.sort((a,b)=>a[0]<b[0]?-1:1);
+  S.peso.forEach(x=>{H.mass=H.mass||[];if(!H.mass.some(v=>v[0]===x.d.day))H.mass.push([x.d.day,x.v])});
+  const hrS=S.hr.map(x=>[x.d.ms,x.v]).sort((a,b)=>a[0]-b[0]),male=H.sex!=='Female',M=+H.hrmax||A&&A.M||190;let added=0;
+  const rhrAt=d=>{const a=H.daily.filter(r=>r.rhr&&r.d<=d).slice(-30).map(r=>r.rhr).sort((x,y)=>x-y);return a.length?a[a.length>>1]:60};
+  S.w.forEach(x=>{const t=(SYNC_TYPES.find(([re])=>re.test(x.type))||[0,'Other'])[1],s0=x.a.ms,dup=H.workouts.some(w=>Math.abs(Date.parse(w.start.replace(' ','T').replace(/ ([+-]\d\d)(\d\d)$/,'$1:$2'))-s0)<180e3);if(dup)return;
+    const w={type:t,start:`${x.a.local} ${x.a.off}`,end:`${x.b.local} ${x.b.off}`,min:Math.round((x.b.ms-x.a.ms)/6e4),id:String(Math.round(s0/1000)),src:'atajo'};if(x.km)w.km=+x.km.toFixed(3);if(x.kcal)w.kcal=Math.round(x.kcal);
+    const R=rhrAt(x.a.day),ser=hrS.filter(p=>p[0]>=s0&&p[0]<=x.b.ms);
+    if(ser.length>=3){let tr=0,z=[0,0,0,0,0];ser.forEach((p,i)=>{const dt=i+1<ser.length?Math.min((ser[i+1][0]-p[0])/1e3,30):5,q=clamp((p[1]-R)/(M-R),0,1);tr+=dt/60*q*.64*Math.exp((male?1.92:1.67)*q);z[q<.6?0:q<.7?1:q<.8?2:q<.9?3:4]+=dt});
+      w.hrAvg=Math.round(avg(ser.map(p=>p[1])));w.hrMax=Math.max(...ser.map(p=>p[1]));const cov=sum(z);if(cov<w.min*30){const xa=clamp((w.hrAvg-R)/(M-R),0,1);tr=w.min*xa*.64*Math.exp((male?1.92:1.67)*xa)}else w.zones=z.map(Math.round);w.trimp=Math.round(tr);w.hr=ser.map(p=>[Math.round((p[0]-s0)/1000),Math.round(p[1])])}
+    else{w.trimp=Math.round(w.min*.5)}
+    w.rhrRef=R;H.workouts.push(w);added++});
+  H.workouts.sort((a,b)=>a.id-b.id);H.daily=Object.values(byDay).sort((a,b)=>a.d<b.d?-1:1);H.lastSync=new Date().toISOString();
+  return {days:touched.size,added,bad:S.bad,vo2:S.vo2.length,hr:S.hr.length}}
+async function runSync(txt){const msg=$('#syMsg');const S=parseSync(txt),n=S.hrv.length+S.rhr.length+S.steps.length+S.w.length+S.sleep.length+S.hr.length+S.kcal.length+S.vo2.length+S.peso.length;
+  if(!n){const t=`No he encontrado datos del Atajo en lo que has pegado${S.bad?` (${S.bad} líneas sin reconocer)`:''}.`;if(msg)msg.textContent=t;else toast(t);return}
+  const r=applySync(S);if(r.err){if(msg)msg.textContent=r.err;else toast(r.err);return}
+  store.set('hl-lastsync',Date.now());renderAll();
+  if(db){try{const ys=new Set(H.daily.filter(x=>x.d>=nd(dn(todayStr())-40)).map(x=>x.d.slice(0,4)));for(const y of ys){await db.doc('salud/y'+y).set({rows:H.daily.filter(x=>x.d.startsWith(y)),walks:H.workouts.filter(w=>w.type==='Walking'&&w.start.startsWith(y))})}
+    for(const w of H.workouts.filter(w=>w.src==='atajo'&&w.type!=='Walking'))await db.collection('entrenos').doc(w.id).set(w);
+    const {daily,workouts,...meta}=H;const m=await db.doc('salud/meta').get();await db.doc('salud/meta').set({...meta,years:[...new Set([...((m.exists&&m.data().years)||[]),...ys])]})}catch(e){}}
+  const t=`Sincronizado: ${r.days} días y ${r.added} entrenos nuevos${r.bad?` · ${r.bad} líneas ignoradas`:''}.`;if(msg)msg.textContent=t;toast('Datos actualizados');const sb=$('#syncBar');if(sb)sb.remove()}
+async function pasteSync(){let txt='';try{txt=await navigator.clipboard.readText()}catch(e){}
+  if(!txt){const ta=$('#syTxt');if(ta&&ta.value.trim()){txt=ta.value}else{const d=$('#syManual');if(d)d.open=true;const m=$('#syMsg');if(m)m.textContent='No he podido leer el portapapeles. Pega el texto aquí debajo y toca «Importar».';else toast('Pega el texto en Perfil → Ajustes');return}}
+  runSync(txt)}
+function syncCardHTML(){const ls=store.get('hl-lastsync');
+  return `<div class="glass card anim" id="syCard"><div class="hd"><h3>Sincronizar con un Atajo</h3><span class="xs mut">${ls?'Última: '+new Date(ls).toLocaleString('es-ES',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'Sin usar'}</span></div>
+  <p class="small" style="margin:6px 0 10px">Un Atajo de iPhone copia tus datos de Salud de los últimos días y abre la app. Tú solo tocas <b>Pegar</b>. No sustituye a la exportación completa (rutas GPS, historial largo), pero sí al día a día.</p>
+  <button type="button" class="pri" data-sync-paste="1" style="width:100%;min-height:50px">Pegar datos del Atajo</button><p class="small" id="syMsg" aria-live="polite" style="margin:8px 0 0"></p>
+  <details class="acc" id="syManual" style="margin-top:8px;background:var(--p2)"><summary style="font-size:14px">Pegar a mano</summary><div class="in2"><textarea id="syTxt" rows="4" placeholder="hrv|2026-12-07T07:10:00+01:00|52" style="width:100%"></textarea><button type="button" data-sync-txt="1" style="width:100%;margin-top:8px">Importar</button></div></details>
+  <details class="acc" style="margin-top:8px;background:var(--p2)"><summary style="font-size:14px">Cómo crear el Atajo (10 min, una vez)</summary><div class="in2">${shortcutGuide()}</div></details></div>`}
+function shortcutGuide(){const blk=(n,tipo,linea,extra)=>`<li><b>${n}</b>: añade <b>Buscar muestras de salud</b> → tipo <b>${tipo}</b>, «Fecha de inicio está en los últimos <b>3 días</b>»${extra||''}. Debajo, <b>Repetir con cada</b> y dentro un <b>Texto</b> con: <code>${linea}</code>. Termina el bloque con <b>Combinar texto</b> (separador: Línea nueva).</li>`;
+  return `<ol class="steps sg">
+  <li>Abre la app <b>Atajos</b> → <b>+</b> → ponle de nombre <b>Hybrid Lab</b>.</li>
+  ${blk('Variabilidad','Variabilidad de la frecuencia cardiaca','hrv|<i>Fecha de inicio</i>|<i>Valor</i>')}
+  ${blk('Pulso en reposo','Frecuencia cardiaca en reposo','rhr|<i>Fecha de inicio</i>|<i>Valor</i>')}
+  ${blk('Pasos','Pasos','steps|<i>Fecha de inicio</i>|<i>Valor</i>',', «Agrupar por: Día»')}
+  ${blk('Entrenos','Entrenamientos','w|<i>Fecha de inicio</i>|<i>Fecha de finalización</i>|<i>Tipo</i>|<i>Distancia</i>|<i>Energía</i>')}
+  ${blk('Pulso (para la carga)','Frecuencia cardiaca','hr|<i>Fecha de inicio</i>|<i>Valor</i>',' (usa <b>2 días</b> para que no pese)')}
+  ${blk('Sueño (opcional)','Análisis del sueño','sleep|<i>Fecha de inicio</i>|<i>Fecha de finalización</i>|<i>Valor</i>')}
+  <li>Al final, un <b>Texto</b> que junte todos los «Texto combinado» uno debajo de otro → <b>Copiar en el portapapeles</b> → <b>Abrir URL</b> con <code>${esc(syncURL())}</code>.</li>
+  <li>Muy importante: en cada <b>Fecha</b> que insertes en los Textos, tócala y elige formato <b>ISO 8601</b>. Sin eso no puedo leer las fechas.</li>
+  <li>Opcional: en Atajos → <b>Automatización</b> → <b>Hora del día</b> (por ejemplo 7:30) → ejecutar «Hybrid Lab» sin pedir confirmación.</li></ol>
+  <p class="xs mut" style="margin:8px 0 0">Una línea por dato, con el formato <code>tipo|fecha|valor</code>. Si un menú de Atajos se llama distinto en tu iPhone, mándame una captura y lo ajusto.</p>`}
+function syncURL(){return (STANDALONE&&(location.protocol||'').startsWith('http')?location.origin+location.pathname:'https://dariogea.github.io/hybrid-lab/')+'#sync'}
+function checkSyncHash(){if(location.hash!=='#sync')return;history.replaceState(null,'',location.pathname+'#inicio');if($('#syncBar'))return;const b=document.createElement('div');b.id='syncBar';b.innerHTML=`<div><b>Datos del Atajo listos</b><span>Toca para importarlos</span></div><button type="button" class="pri" data-sync-paste="1">Pegar</button><button type="button" class="x" data-sync-x="1" aria-label="Cerrar">✕</button>`;document.body.appendChild(b)}
+const _rpf14=renderPerfil;
+renderPerfil=function(){_rpf14();if(PT!=='ajustes')return;const box=$('#perfil');if(!box)return;const first=box.firstElementChild;const h=syncCardHTML();first&&first.nextElementSibling?first.nextElementSibling.insertAdjacentHTML('beforebegin',h):box.insertAdjacentHTML('afterbegin',h)};
+
 async function saveHealth(d){
   const years={};d.daily.forEach(r=>{(years[r.d.slice(0,4)]=years[r.d.slice(0,4)]||{rows:[],walks:[]}).rows.push(r)});
   d.workouts.filter(w=>w.type==='Walking').forEach(w=>{const y=w.start.slice(0,4);(years[y]=years[y]||{rows:[],walks:[]}).walks.push(w)});
@@ -1959,6 +2031,7 @@ document.addEventListener('click',async e=>{
   if(t.closest('[data-shweek]')){shareWeek();return}if(t.closest('[data-shrank]')){shareRank();return}if(t.closest('[data-shprof]')){shareProfile();return}
   if(t.closest('[data-pubx]')){history.replaceState(null,'',location.pathname+'#inicio');checkPub();route();return}
   if(t.closest('[data-medcode]')){medFromCode();return}
+  if(t.closest('[data-sync-paste]')){pasteSync();return}if(t.closest('[data-sync-txt]')){runSync(($('#syTxt')||{}).value||'');return}if(t.closest('[data-sync-x]')){const b=$('#syncBar');if(b)b.remove();return}
   {const gp=t.closest('[data-gopt]');if(gp){e.preventDefault();PT=gp.dataset.gopt;store.set('hl-pt',PT);if(location.hash==='#perfil')route();else location.hash='#perfil';return}}
   if(t.closest('[data-newreto]')){openRetoForm();return}
   {const rs=t.closest('[data-rtshare]');if(rs){shareReto(rs.dataset.rtshare);return}const rd=t.closest('[data-rtdel]');if(rd){if(confirm('¿Borrar este reto?')){try{await db.collection('retos').doc(rd.dataset.rtdel).delete()}catch(err){}}return}if(t.closest('[data-rtok]')){acceptReto();return}if(t.closest('[data-rtx]')){history.replaceState(null,'',location.pathname+'#perfil');checkReto();route();return}}
@@ -2048,7 +2121,7 @@ document.addEventListener('submit',async e=>{const t=e.target;
 const VIEWS=['inicio','entrenar','metricas','perfil'],R={inicio:renderInicio,entrenar:renderEntrenar,metricas:renderMets,perfil:renderPerfil};document.addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('sessd')&&SS)SS.open=e.target.open},true);
 let cur='resumen';
 function moveInd(){const a=$('.tabs a.on'),i=$('#ind');if(!i)return;if(a){i.style.left=a.offsetLeft+'px';i.style.width=a.offsetWidth+'px'}else i.style.width='0'}
-function route(){if(checkPub()||checkReto())return;if(location.hash==='#logros'||location.hash==='#ranking'){PT=location.hash.slice(1);store.set&&store.set('hl-pt',PT)}const hh=location.hash.slice(1),v=VIEWS.includes(hh)?hh:({resumen:'inicio',sesiones:'inicio',fuerza:'entrenar',planning:'entrenar',datos:'perfil',logros:'perfil'})[hh]||'inicio';closeSheet();cur=v;$$('.view').forEach(x=>{const on=x.id==='v-'+v;x.classList.toggle('on',on)});$$('.tabs a').forEach(a=>{a.classList.toggle('on',a.dataset.v===v);a.setAttribute('aria-current',a.dataset.v===v?'page':'false')});moveInd();window.scrollTo(0,0);animate($('#v-'+v));if(A)R[v]()}
+function route(){checkSyncHash();if(checkPub()||checkReto())return;if(location.hash==='#logros'||location.hash==='#ranking'){PT=location.hash.slice(1);store.set&&store.set('hl-pt',PT)}const hh=location.hash.slice(1),v=VIEWS.includes(hh)?hh:({resumen:'inicio',sesiones:'inicio',fuerza:'entrenar',planning:'entrenar',datos:'perfil',logros:'perfil'})[hh]||'inicio';closeSheet();cur=v;$$('.view').forEach(x=>{const on=x.id==='v-'+v;x.classList.toggle('on',on)});$$('.tabs a').forEach(a=>{a.classList.toggle('on',a.dataset.v===v);a.setAttribute('aria-current',a.dataset.v===v?'page':'false')});moveInd();window.scrollTo(0,0);animate($('#v-'+v));if(A)R[v]()}
 addEventListener('hashchange',route);
 function isInstalled(){return !STANDALONE||matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}addEventListener('resize',moveInd);
 function renderAll(){if(!H)return;if(/^#r=/.test(location.hash))setTimeout(checkReto,0);{const o=$('#onb');if(o)o.remove();const s=$('#splash');if(s){s.classList.add('off');setTimeout(()=>s.remove(),500)}}A=analyze();_plan=null;$('#stamp').textContent='Datos · '+fd(A.last);R[cur]()}
