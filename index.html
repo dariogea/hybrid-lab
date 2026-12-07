@@ -382,6 +382,9 @@ input[type=date]{font-size:15px}
 .rto .x{min-height:36px;padding:0 12px;font-size:14px}
 #syncBar{position:fixed;left:10px;right:10px;top:calc(10px + env(safe-area-inset-top));z-index:85;display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:12px;background:var(--p2);border:1px solid var(--y);animation:vin .3s var(--ease) both}#syncBar b{display:block;font:600 15px "Space Grotesk",sans-serif}#syncBar span{font-size:12px;color:var(--mut)}#syncBar .pri{min-height:42px;padding:0 16px}#syncBar .x{min-height:42px;width:42px;padding:0}
 .sg code,.small code,.xs code{font:500 12px "IBM Plex Mono",monospace;background:var(--p1);padding:1px 4px;word-break:break-all}.sg li{font-size:13.5px}
+.calb{width:100%;min-height:50px;display:flex;align-items:center;justify-content:center;gap:8px;background:var(--p1);border:1px dashed var(--y);color:var(--y)}.calb svg{color:var(--y)}
+.exf{flex-wrap:wrap!important}
+.sfoot input[type=date]{min-width:132px}
 </style>
 <div class="timer" id="timer" role="status" aria-live="polite"><div class="tr2"><svg viewBox="0 0 56 56"><circle cx="28" cy="28" r="24" fill="none" stroke="var(--p3)" stroke-width="5"/><circle id="tArc" cx="28" cy="28" r="24" fill="none" stroke="var(--y)" stroke-width="5" stroke-dasharray="151 200"/></svg><div class="tn" id="tNum">1:30</div></div><div><b style="font:600 16px 'Space Grotesk','Helvetica Neue',Arial,sans-serif;text-transform:none">Descanso</b><div class="xs mut" id="tLab">Siguiente serie</div></div><div class="row" style="flex-wrap:nowrap;gap:6px"><button type="button" id="tAdd" style="min-height:40px;padding:0 10px">+15 s</button><button type="button" id="tStop" style="min-height:40px;padding:0 10px">Fin</button></div></div>
 <script>
@@ -1558,7 +1561,7 @@ function gymLogger(){
     const extra=main&&r.kg&&isBar(e.n)?[first&&!deload?warmup(r.kg):'',plates(r.kg)?`Discos por lado: ${plates(r.kg)} kg`:''].filter(Boolean):[];if(main&&r.kg)first=false;
     return `<details class="ex ${main?'main':'pre'}" data-ex="${esc(e.n)}"><summary class="eh"><div style="flex:1;min-width:0"><b class="exn">${esc(e.n)}</b><div class="xs mut">${e.sub?'Sustituye a '+esc(e.sub)+' por tu lesión':esc(EXI[e.n]?.m||r.note||'')}</div></div><div class="tgt">${r.sets}×${r.reps}${r.kg?`<small>${f(r.kg,r.kg%1?1:0)} kg</small>`:''}</div></summary>
     <div class="exb"><p class="why">${esc(r.why)}</p>${extra.map(x=>`<p class="xs" style="margin:0 0 6px;color:var(--cy)">${esc(x)}</p>`).join('')}<div class="lab2"><span></span><span>Reps</span><span>Kg</span><span></span></div><div class="sets">${rows.map((q,j)=>setRow(j+1,q.r,q.kg,r.rest,q.ok)).join('')}</div>
-    <div class="row exf"><button type="button" class="xs" data-add="1">+ Serie</button><a href="#" class="xs y" data-exi="${esc(e.n)}">Ver técnica 3D</a><label class="xs mut row" style="gap:6px;flex-wrap:nowrap">RPE<input type="number" class="rpe" min="1" max="10" step="0.5" inputmode="decimal" value="${esc(D&&D.rpe[e.n]||'')}"></label></div></div></details>`};
+    <div class="row exf"><button type="button" class="xs" data-add="1">+ Serie</button><a href="#" class="xs y" data-exi="${esc(e.n)}">Ver técnica 3D</a>${main?`<a href="#" class="xs" data-swapo="${SS.key}|${esc(e.n)}" style="color:var(--mut)">Cambiar</a>`:''}<label class="xs mut row" style="gap:6px;flex-wrap:nowrap">RPE<input type="number" class="rpe" min="1" max="10" step="0.5" inputmode="decimal" value="${esc(D&&D.rpe[e.n]||'')}"></label></div></div></details>`};
   return `<div class="glass card anim logger"><div class="hd"><div><h3>${esc(T.t)}</h3><div class="xs mut">${EX.length} ejercicios${deload?' · semana de descarga':taper?' · puesta a punto':''} · toca cada uno para apuntar</div></div><button class="ib" data-i="plan" aria-label="Cómo se calculan los pesos">i</button></div>
   <div id="sProg" class="sprog"><div class="pbar"><i style="width:0"></i></div><span class="xs mut">Hechos <b>0/${EX.length}</b></span></div>
   <div class="exs">${EX.map(e=>exCard(e,1)).join('')}</div>
@@ -1964,6 +1967,30 @@ function checkSyncHash(){if(location.hash!=='#sync')return;history.replaceState(
 const _rpf14=renderPerfil;
 renderPerfil=function(){_rpf14();if(PT!=='ajustes')return;const box=$('#perfil');if(!box)return;const first=box.firstElementChild;const h=syncCardHTML();first&&first.nextElementSibling?first.nextElementSibling.insertAdjacentHTML('beforebegin',h):box.insertAdjacentHTML('afterbegin',h)};
 
+/* =================== v15 · rutinas personalizables y plan en el Calendario =================== */
+const TPL_BASE={gymA:TPL.gymA.ex.map(e=>({...e})),gymB:TPL.gymB.ex.map(e=>({...e}))};
+let RUT={gymA:{},gymB:{}};
+function applyRut(){['gymA','gymB'].forEach(k=>{const o=RUT[k]||{};TPL[k].ex=TPL_BASE[k].map(e=>{if(!(o[e.n]&&EXI[o[e.n]]))return {...e};const n=o[e.n],iso=(EXDB[n]&&EXDB[n].bw!=null&&EXDB[n].bw<.45)||/máquina|polea|mancuerna/i.test((EXDB[n]&&EXDB[n].note)||'');return {...e,n,orig:e.n,...(iso&&e.hi<10?{lo:10,hi:15}:{})}})});_plan=null}
+async function saveRut(){applyRut();if(db){try{await db.doc('ajustes/rutinas').set(RUT)}catch(e){}}}
+function openSwap(key,name){const T=TPL[key],e=T.ex.find(x=>x.n===name);if(!e)return;const orig=e.orig||e.n,I=EXI[orig]||EXI[name]||{},used=new Set(T.ex.map(x=>x.n));
+  const alts=Object.keys(EXI).filter(n=>n!==name&&!used.has(n)&&EXI[n].g===I.g).sort((a,b)=>(EXI[b].s===I.s)-(EXI[a].s===I.s)||a.localeCompare(b));
+  $('#shB').innerHTML=`<h2 id="shT">Cambiar ${esc(name)}</h2><p class="small mut" style="margin:4px 0 10px">Para la ${esc(T.t)}. Se guarda y la progresión de pesos sigue con el nuevo ejercicio. Primero los del mismo músculo.</p><div class="obj">${e.orig?`<div class="ob" data-swap="${key}|${esc(name)}|" role="button" tabindex="0" style="border-left:3px solid var(--y)"><div class="t1"><b>Volver a ${esc(e.orig)}</b><span class="y">↺</span></div><div class="t2">El original del plan</div></div>`:''}${alts.map(n=>`<div class="ob" data-swap="${key}|${esc(name)}|${esc(n)}" role="button" tabindex="0"><div class="t1"><b>${esc(n)}</b><span class="y">›</span></div><div class="t2">${esc(EXI[n].s||'')} · ${esc(EXI[n].m||'')}</div></div>`).join('')}</div>`;openSheet()}
+async function doSwap(v){const [key,from,to]=v.split('|'),T=TPL[key],e=T.ex.find(x=>x.n===from);if(!e)return;const orig=e.orig||e.n;RUT[key]=RUT[key]||{};if(!to||to===orig)delete RUT[key][orig];else RUT[key][orig]=to;
+  await saveRut();closeSheet();try{store.set(DKEY,null)}catch(err){}renderF();toast(to?'Ejercicio cambiado':'Ejercicio original')}
+
+/* plan → Calendario (.ics) */
+function icsText(hour,days){const P=genPlan(),t=dn(todayStr()),L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Hybrid Lab//ES','CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:Hybrid Lab'],pad=n=>String(n).padStart(2,'0'),esc2=s=>String(s).replace(/\\/g,'\\\\').replace(/[,;]/g,m=>'\\'+m).replace(/\n/g,'\\n'),stamp=new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z';let n=0;
+  P.weeks.forEach(w=>w.days.forEach(d=>{if(!d||!d.T.d||d.day<t||d.day>t+days)return;const ds=nd(d.day).replace(/-/g,''),dur=d.key==='z2'?50:d.key==='q'?50:d.key==='hyrox'?75:60,[h,m]=hour.split(':').map(Number),endM=h*60+m+dur;
+    L.push('BEGIN:VEVENT',`UID:hl-${ds}-${d.key}@hybridlab`,`DTSTAMP:${stamp}`,`DTSTART:${ds}T${pad(h)}${pad(m)}00`,`DTEND:${ds}T${pad(Math.floor(endM/60)%24)}${pad(endM%60)}00`,`SUMMARY:${esc2(d.T.t)}`,`DESCRIPTION:${esc2((d.T.w?'Reloj: '+d.T.w+'\n':'')+d.items.join('\n'))}`,'BEGIN:VALARM','TRIGGER:-PT30M','ACTION:DISPLAY',`DESCRIPTION:${esc2(d.T.t)}`,'END:VALARM','END:VEVENT');n++}));
+  L.push('END:VCALENDAR');return {txt:L.join('\r\n'),n}}
+function openCal(){$('#shB').innerHTML=`<h2 id="shT">Añadir el plan al Calendario</h2><p class="small mut" style="margin:4px 0 12px">Crea un evento por sesión con aviso 30 minutos antes. Si cambias el plan, vuelve a añadirlo: los eventos se actualizan en lugar de duplicarse.</p><form class="form" id="calF"><div class="row" style="flex-wrap:nowrap"><label style="flex:1">Hora<input type="time" id="calH" value="${esc(store.get('hl-calh')||'18:30')}" required></label><label style="flex:1">Periodo<select id="calD"><option value="7">1 semana</option><option value="14" selected>2 semanas</option><option value="28">4 semanas</option></select></label></div><button type="submit" class="pri" style="width:100%;margin-top:6px">Crear eventos</button></form><p class="xs mut" style="margin:10px 0 0">En el iPhone se abrirá Calendario o el menú de compartir: elige <b>Calendario</b> y toca <b>Añadir todo</b>.</p>`;openSheet()}
+async function makeCal(){const h=$('#calH').value||'18:30',d=+$('#calD').value||14;store.set('hl-calh',h);const {txt,n}=icsText(h,d);if(!n){toast('No hay sesiones en ese periodo');return}
+  const blob=new Blob([txt],{type:'text/calendar'}),file=new File([blob],'hybrid-lab-plan.ics',{type:'text/calendar'});
+  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Plan Hybrid Lab'});closeSheet();return}}catch(e){if(e&&e.name==='AbortError')return}
+  const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=file.name;document.body.appendChild(a);a.click();a.remove();toast(`${n} sesiones exportadas`);closeSheet()}
+const _rpl10=renderPlanning;
+renderPlanning=function(){_rpl10();const w=$('#plan .wkc');if(w)w.insertAdjacentHTML('afterend',`<button type="button" class="calb" data-cal="1">${dIcon('rest',18).replace(DIC.rest,'M4 7h16v13H4zM4 11h16M9 3v6M15 3v6')} Añadir el plan al Calendario del iPhone</button>`)};
+
 async function saveHealth(d){
   const years={};d.daily.forEach(r=>{(years[r.d.slice(0,4)]=years[r.d.slice(0,4)]||{rows:[],walks:[]}).rows.push(r)});
   d.workouts.filter(w=>w.type==='Walking').forEach(w=>{const y=w.start.slice(0,4);(years[y]=years[y]||{rows:[],walks:[]}).walks.push(w)});
@@ -2031,6 +2058,7 @@ document.addEventListener('click',async e=>{
   if(t.closest('[data-shweek]')){shareWeek();return}if(t.closest('[data-shrank]')){shareRank();return}if(t.closest('[data-shprof]')){shareProfile();return}
   if(t.closest('[data-pubx]')){history.replaceState(null,'',location.pathname+'#inicio');checkPub();route();return}
   if(t.closest('[data-medcode]')){medFromCode();return}
+  {const so=t.closest('[data-swapo]');if(so){e.preventDefault();const [k,n]=so.dataset.swapo.split('|');openSwap(k,n);return}const sw2=t.closest('[data-swap]');if(sw2){doSwap(sw2.dataset.swap);return}if(t.closest('[data-cal]')){openCal();return}}
   if(t.closest('[data-sync-paste]')){pasteSync();return}if(t.closest('[data-sync-txt]')){runSync(($('#syTxt')||{}).value||'');return}if(t.closest('[data-sync-x]')){const b=$('#syncBar');if(b)b.remove();return}
   {const gp=t.closest('[data-gopt]');if(gp){e.preventDefault();PT=gp.dataset.gopt;store.set('hl-pt',PT);if(location.hash==='#perfil')route();else location.hash='#perfil';return}}
   if(t.closest('[data-newreto]')){openRetoForm();return}
@@ -2104,6 +2132,7 @@ if(t.id==='pjf'){PJF=+t.value/100;const c=$('.proj');if(c){c.outerHTML=projHTML(
 });
 document.addEventListener('submit',async e=>{const t=e.target;
   if(t.id==='rtF'){e.preventDefault();saveReto();return}
+  if(t.id==='calF'){e.preventDefault();makeCal();return}
   if(t.id==='objF'){e.preventDefault();OBJ={...OD,note:($('#oNote')||{}).value||''};pcfg={...pcfg,start:todayStr()};PW=null;PDAY=null;if(db){try{await db.doc('planning/config').set(pcfg)}catch(err){}}if(db){try{await db.doc('perfil/objetivos').set(OBJ)}catch(err){}}EDITOBJ=false;OD=null;_plan=null;renderEntrenar();window.scrollTo(0,0);return}
   if(t.id==='evF'){e.preventDefault();if(!db)return;try{await db.collection('eventos').add({nombre:$('#evN').value.trim(),fecha:$('#evD').value,tipo:$('#evT').value,objetivo:$('#evO').value.trim(),ts:Date.now()})}catch(err){}closeSheet();return}
   if(t.id==='profF'){e.preventDefault();PERF={nombre:$('#prN').value.trim(),ciudad:$('#prC').value.trim(),lema:$('#prL').value.trim()};if(db){try{await db.doc('perfil/datos').set(PERF)}catch(err){}}closeSheet();renderPerfil();return}
@@ -2130,6 +2159,7 @@ route();
 (async()=>{
   try{db=window.claude?await claude.use('db'):null}catch(e){db=null}
   if(!db){try{await LocalDB.init();db=LocalDB}catch(e){db=null}}
+  if(db){try{const r=await db.doc('ajustes/rutinas').get();if(r.exists){RUT={gymA:{},gymB:{},...(r.data()||{})};applyRut()}}catch(e){}}
   if(STANDALONE){try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').then(r=>{r.addEventListener('updatefound',()=>{const w=r.installing;w&&w.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller){const b=document.createElement('button');b.className='upd';b.textContent='Nueva versión · tocar para actualizar';b.onclick=()=>location.reload();document.body.appendChild(b)}})})}).catch(()=>{})}}
   if(db){try{const [z,p,hc,ob,pf]=await Promise.all(['ajustes/zonas','planning/config','planning/hechos','perfil/objetivos','perfil/datos'].map(k=>db.doc(k).get()));if(z.exists)cfg=z.data()||{};if(p.exists)pcfg=p.data()||{};if(hc.exists)hechos=hc.data().map||{};if(ob.exists)OBJ=ob.data()||{};if(pf.exists)PERF=pf.data()||{}}catch(e){}}
   let ready=false,deb=null;const first=[];const sub=(fn)=>{let r;first.push(new Promise(x=>r=x));return s=>{fn(s);if(r){r();r=null}if(ready)later()}};
