@@ -390,6 +390,14 @@ input[type=date]{font-size:15px}
 .cmpt{width:100%}.cmpt td,.cmpt th{padding:7px 4px;border-bottom:1px solid var(--line)}.cmpt td:first-child{color:var(--mut);font-size:13px}
 .seg2{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid var(--line);margin-bottom:10px}.seg2 button{min-height:40px;border:0;background:transparent;color:var(--mut)}.seg2 button.on{background:var(--p2);color:var(--ink);box-shadow:inset 0 -2px 0 var(--y)}
 .calg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:10px}.calg>span{font:600 10.5px "IBM Plex Mono",monospace;color:var(--mut);text-align:center;padding-bottom:2px}.calg button{min-height:48px;padding:4px 0;display:grid;justify-items:center;align-content:start;gap:4px;background:var(--p2);border:1px solid transparent}.calg button:disabled{background:var(--p1);opacity:.7}.calg button b{font:600 13px "IBM Plex Mono",monospace}.calg button.has b{color:var(--ink)}.calg button:disabled b{color:var(--mut);font-weight:500}.calg button.tod{border-color:var(--y)}.calg button span{display:flex;gap:2px}.calg em,.cd{display:inline-block;width:7px;height:7px;border-radius:50%}.cd{margin-right:5px}
+#race{position:fixed;inset:0;z-index:95;background:var(--bg);overflow-y:auto;animation:vin .3s var(--ease) both}.rcin{max-width:520px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));display:grid;gap:8px}
+.rcbig{font:600 clamp(64px,22vw,96px)/1 "IBM Plex Mono",monospace;letter-spacing:-.05em;margin-top:6px}
+.rcseg{margin-top:10px;padding:16px;background:var(--p1);border-left:4px solid var(--hy);display:grid;gap:2px}.rcseg.run{border-left-color:var(--cy)}.rcseg span{font:600 11px "IBM Plex Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}.rcseg b{font:700 30px/1.05 "Space Grotesk",sans-serif}.rcseg small{color:var(--mut)}.rcseg .num{font-size:40px;margin-top:6px}.rcseg p{margin:2px 0 0}
+.rcgo{margin-top:12px;min-height:84px;width:100%;background:var(--y);color:var(--on);border:0;font:700 24px "Space Grotesk",sans-serif;display:flex;align-items:center;justify-content:center;gap:10px;clip-path:polygon(0 0,calc(100% - 18px) 0,100% 18px,100% 100%,0 100%)}.rcgo span{font-size:30px}
+.rcl{display:grid;gap:3px}.rcl>div{display:grid;grid-template-columns:minmax(0,1fr) 64px 70px;gap:8px;padding:7px 10px;background:var(--p1);border-left:2px solid var(--hy)}.rcl>div.run{border-left-color:var(--cy)}.rcl b{font:600 14px "Space Grotesk",sans-serif}.rcl em,.rcl i{font-style:normal;text-align:right;font-size:13px}
+.rcbtn{display:grid;gap:8px;margin-top:14px}.rcbtn .pri{min-height:52px}
+.rcstart{width:100%;min-height:52px;margin-top:12px;display:flex;align-items:center;justify-content:center;gap:8px;background:var(--hy);color:var(--bg);border:0;font-weight:700}
+.armed{background:var(--z5)!important;color:var(--bg)!important}
 </style>
 <div class="timer" id="timer" role="status" aria-live="polite"><div class="tr2"><svg viewBox="0 0 56 56"><circle cx="28" cy="28" r="24" fill="none" stroke="var(--p3)" stroke-width="5"/><circle id="tArc" cx="28" cy="28" r="24" fill="none" stroke="var(--y)" stroke-width="5" stroke-dasharray="151 200"/></svg><div class="tn" id="tNum">1:30</div></div><div><b style="font:600 16px 'Space Grotesk','Helvetica Neue',Arial,sans-serif;text-transform:none">Descanso</b><div class="xs mut" id="tLab">Siguiente serie</div></div><div class="row" style="flex-wrap:nowrap;gap:6px"><button type="button" id="tAdd" style="min-height:40px;padding:0 10px">+15 s</button><button type="button" id="tStop" style="min-height:40px;padding:0 10px">Fin</button></div></div>
 <script>
@@ -2072,6 +2080,72 @@ async function saveRes(id){const e=EVT.find(x=>x.id===id),s=hms2s($('#resT').val
 const _rpf13=renderPerfil;
 renderPerfil=function(){_rpf13();if(PT!=='yo'||!A)return;const h=resultsHTML();if(!h)return;const box=$('#perfil'),rt=box&&[...box.children].find(x=>/Próximas carreras/.test(x.textContent||''));rt?rt.insertAdjacentHTML('afterend',h):box&&box.insertAdjacentHTML('beforeend',h)};
 
+/* =================== v19 · modo carrera, ajuste por batería y novedades =================== */
+/* ---------- ajuste del día según la batería ---------- */
+const OVR_K='hl-dayovr';
+const dayOvr=()=>store.get(OVR_K)||{};
+const _gp14=genPlan;
+genPlan=function(){const P=_gp14(),O=dayOvr();P.weeks.forEach(w=>w.days.forEach(d=>{if(!d)return;const o=O[nd(d.day)];if(!o||d._ovr===o)return;d._orig=d._orig||{key:d.key,T:d.T,items:d.items};d._ovr=o;
+  if(o==='orig'){Object.assign(d,d._orig);return}d.key=o;d.T=TPL[o];d.items=o==='z2'?[`30-40 min muy suaves (≤ ${A?A.zb[1]:150} lpm)`,'Si a los 10 min sigues pesado, conviértelo en paseo']:['Descanso activo: paseo de 20-30 min','Movilidad 10 min y a dormir pronto']}));return P};
+function swapDay(ds,k){const O=dayOvr();if(k==='orig')delete O[ds];else O[ds]=k;store.set(OVR_K,O);_plan=null;renderEntrenar();toast(k==='orig'?'Sesión original recuperada':'Sesión de hoy cambiada')}
+function lowSwapHTML(d){if(!A||A.ready==null)return '';const ds=nd(d.day),o=dayOvr()[ds];
+  if(o)return `<div class="warn" style="border-left-color:var(--cy)">Has cambiado la sesión por la batería. <a href="#" class="y" data-swapday="${ds}|orig">Recuperar la original (${esc((d._orig&&d._orig.T.t)||'')})</a></div>`;
+  if(A.ready>=45||!['hyrox','q','gymA','gymB'].includes(d.key))return '';
+  return `<div class="warn">Batería ${A.ready}: hoy te conviene bajar. <div class="row" style="gap:8px;margin-top:8px"><button type="button" class="xs pri" data-swapday="${ds}|z2" style="min-height:36px;padding:0 12px">Cambiar por Z2 suave</button><button type="button" class="xs" data-swapday="${ds}|rest" style="min-height:36px;padding:0 12px">Descansar</button></div></div>`}
+const _th14=todayHTML;
+todayHTML=function(){let h=_th14();const d=planDay(dn(todayStr()));if(!d)return h;h=h.replace(/<div class="warn">Batería baja[^<]*<\/div>/,'');const x=lowSwapHTML(d);return x?h.replace('</div>',x+'</div>'):h};
+
+/* ---------- modo carrera HYROX ---------- */
+const RKEY='hl-race';
+let RACE=null,RTICK=null,WLOCK=null;
+function raceSegs(T){return hyPlan(T).seg}
+function startRace(){const T=pcfg.hyt||hyEstimate()||5400,ev=EVT.filter(e=>e.fecha>=todayStr()).sort((a,b)=>a.fecha<b.fecha?-1:1)[0];RACE={t0:Date.now(),T,sp:[],ev:ev&&ev.fecha===todayStr()?ev.id:null,sim:!(ev&&ev.fecha===todayStr())};store.set(RKEY,RACE);openRace()}
+async function keepAwake(on){try{if(on&&'wakeLock' in navigator){WLOCK=await navigator.wakeLock.request('screen')}else if(!on&&WLOCK){await WLOCK.release();WLOCK=null}}catch(e){}}
+function openRace(){let el=$('#race');if(!el){el=document.createElement('div');el.id='race';el.setAttribute('role','dialog');el.setAttribute('aria-label','Modo carrera');document.body.appendChild(el)}keepAwake(true);drawRace();clearInterval(RTICK);RTICK=setInterval(tickRace,250)}
+function closeRace(){clearInterval(RTICK);keepAwake(false);const el=$('#race');if(el)el.remove()}
+function raceState(){const S=raceSegs(RACE.T),now=Date.now(),el=(now-RACE.t0)/1e3,i=RACE.sp.length,done=i>=S.length,lastT=i?RACE.sp[i-1]:0,segEl=el-lastT;
+  const planCum=i?S[i-1].c:0,delta=i?RACE.sp[i-1]-planCum:0;return {S,el,i,done,segEl,delta}}
+function tickRace(){if(!RACE){closeRace();return}const r=raceState();const a=$('#rcT'),b=$('#rcS'),c=$('#rcLive');if(a)a.textContent=hmsS(r.el);if(b)b.textContent=hmsS(r.segEl);
+  if(c&&!r.done){const seg=r.S[r.i],target=r.i?seg.c-r.S[r.i-1].c:seg.c,left=target-r.segEl;c.textContent=left>=0?`Objetivo del tramo ${hmsS(target)} · quedan ${hmsS(left)}`:`Objetivo ${hmsS(target)} · +${hmsS(-left)} pasado`;c.style.color=left>=0?'var(--mut)':'var(--z4)'}}
+function drawRace(){const el=$('#race');if(!el||!RACE)return;const r=raceState(),S=r.S;
+  if(r.done){const tot=RACE.sp[RACE.sp.length-1],d=tot-RACE.T;
+    el.innerHTML=`<div class="rcin"><span class="tk2">${RACE.sim?'Simulacro terminado':'Carrera terminada'}</span><div class="rcbig num">${hmsS(tot)}</div><p class="small" style="margin:0;color:${d<=0?'var(--good)':'var(--z4)'}">${d<=0?'−':'+'}${hmsS(Math.abs(d))} frente a tu objetivo de ${hmsS(RACE.T)}</p>
+    <div class="rcl" style="margin-top:14px">${S.map((s,i)=>{const t=RACE.sp[i]-(i?RACE.sp[i-1]:0),pt=s.c-(i?S[i-1].c:0),dd=t-pt;return `<div class="${s.k}"><b>${esc(s.n)}</b><em class="num">${hmsS(t)}</em><i class="num" style="color:${dd<=0?'var(--good)':'var(--z4)'}">${dd<=0?'−':'+'}${hmsS(Math.abs(dd))}</i></div>`}).join('')}</div>
+    <div class="rcbtn"><button type="button" class="pri" data-rc="save">${RACE.ev?'Guardar como resultado':'Guardar simulacro'}</button><button type="button" data-rc="discard">Descartar</button></div></div>`;return}
+  const seg=S[r.i],nxt=S[r.i+1];
+  el.innerHTML=`<div class="rcin"><div class="hd"><span class="tk2">${RACE.sim?'Simulacro':'Carrera'} · tramo ${r.i+1}/${S.length}</span><button type="button" class="x" data-rc="menu" style="min-height:36px;padding:0 12px">Salir</button></div>
+  <div class="rcbig num" id="rcT">${hmsS(r.el)}</div><p class="small" style="margin:0;color:${r.i?(r.delta<=0?'var(--good)':'var(--z4)'):'var(--mut)'}">${r.i?`${r.delta<=0?'−':'+'}${hmsS(Math.abs(r.delta))} frente al plan`:'Sal a tu ritmo, no más rápido'}</p>
+  <div class="rcseg ${seg.k}"><span>${seg.k==='run'?'Corre':'Estación'}</span><b>${esc(seg.n)}</b><small>${esc(seg.d)}${seg.k==='run'?` · objetivo ${mmss(seg.t)}`:''}</small><div class="num" id="rcS">${hmsS(r.segEl)}</div><p id="rcLive" class="xs"></p></div>
+  ${nxt?`<p class="xs mut" style="text-align:center;margin:8px 0 0">Después: ${esc(nxt.n)} · ${esc(nxt.d)}</p>`:''}
+  <button type="button" class="rcgo" data-rc="next">${r.i===S.length-1?'Terminar':'Tramo hecho'} <span>›</span></button>
+  <div class="row" style="justify-content:space-between;margin-top:10px"><button type="button" class="xs" data-rc="undo" ${r.i?'':'disabled'} style="min-height:40px;padding:0 14px">Deshacer último</button><span class="xs mut">La pantalla se mantiene encendida</span></div></div>`;tickRace()}
+function arm2(b,msg){if(!b)return true;if(b.dataset.armed==='1')return true;b.dataset.armed='1';const o=b.textContent;b.textContent=msg;b.classList.add('armed');setTimeout(()=>{if(b.isConnected){b.dataset.armed='';b.textContent=o;b.classList.remove('armed')}},3000);return false}
+async function raceAct(a,btn){if(!RACE)return;const r=raceState();
+  if(a==='next'){const last=RACE.sp.length?RACE.sp[RACE.sp.length-1]:0;if(r.el-last<1.5)return;RACE.sp.push(Math.round(r.el));store.set(RKEY,RACE);try{navigator.vibrate&&navigator.vibrate(40)}catch(e){}drawRace();return}
+  if(a==='undo'){RACE.sp.pop();store.set(RKEY,RACE);drawRace();return}
+  if(a==='menu'){if(arm2(btn,'Toca otra vez para salir')){RACE=null;store.set(RKEY,null);closeRace()}return}
+  if(a==='discard'){if(!arm2(btn,'Toca otra vez para descartar'))return;RACE=null;store.set(RKEY,null);closeRace();return}
+  if(a==='save'){const tot=RACE.sp[RACE.sp.length-1],doc={date:todayStr(),T:RACE.T,sp:RACE.sp,sim:RACE.sim,ts:Date.now()};
+    if(db){try{await db.collection('simulacros').add(doc);if(RACE.ev){const e=EVT.find(x=>x.id===RACE.ev);if(e){const {id,...rest}=e;await db.collection('eventos').doc(id).set({...rest,res:tot})}}}catch(e){}}
+    RACE=null;store.set(RKEY,null);closeRace();toast('Guardado');if(cur==='entrenar')renderEntrenar()}}
+let SIMS=[];
+function simsHTML(){if(!SIMS.length)return '';return `<div class="obj" style="margin-top:10px">${SIMS.slice(0,5).map(s=>{const tot=s.sp[s.sp.length-1],d=tot-s.T;return `<div class="ob" style="cursor:default"><div class="t1"><b>${s.sim?'Simulacro':'Carrera'} · ${fd(s.date)}</b><span class="num">${hmsS(tot)}</span></div><div class="t2" style="color:${d<=0?'var(--good)':'var(--z4)'}">${d<=0?'−':'+'}${hmsS(Math.abs(d))} vs objetivo ${hmsS(s.T)}</div></div>`}).join('')}</div>`}
+const _hy14=hyHTML;
+hyHTML=function(){const h=_hy14();if(!h)return h;return h.replace('<div class="hyseg">',`<button type="button" class="rcstart" data-rc="start">${dIcon('hyrox',18)} Empezar modo carrera</button><p class="xs mut" style="margin:6px 0 10px">Cronómetro por tramos que compara en directo con este plan. Sirve para el día de la carrera y para simulacros.</p>${simsHTML()}<div class="hyseg">`)};
+
+/* ---------- novedades ---------- */
+const VER='19';
+function showNews(){if(store.get('hl-ver')===VER||!A)return;store.set('hl-ver',VER);
+  $('#shB').innerHTML=`<span class="tk2">Novedades</span><h2 id="shT" style="margin-top:4px">Gran actualización</h2><ol class="steps" style="margin-top:12px">
+  <li><span><b>Modo carrera HYROX.</b> Cronómetro por tramos frente a tu plan, con la pantalla siempre encendida. Entrenar → Plan → Plan de carrera.</span></li>
+  <li><span><b>La batería manda.</b> Si está baja en un día duro, cambia la sesión por Z2 o descanso con un toque.</span></li>
+  <li><span><b>Bienestar diario</b> en Inicio: 4 preguntas que ajustan la batería.</span></li>
+  <li><span><b>Sincronización con Atajo</b> para no exportar cada semana. Perfil → Ajustes.</span></li>
+  <li><span><b>Además:</b> retos con amigos, rutinas a tu medida, plan en el Calendario, objetivos de fuerza y calendario de actividad.</span></li></ol>
+  <button type="button" class="pri" style="width:100%;margin-top:12px" data-newsok="1">Entendido</button>`;openSheet()}
+
+function afterBoot(){const r=store.get(RKEY);if(r&&r.t0&&Date.now()-r.t0<6*36e5){RACE=r;openRace()}else{if(r)store.set(RKEY,null);setTimeout(showNews,900)}}
+
 async function saveHealth(d){
   const years={};d.daily.forEach(r=>{(years[r.d.slice(0,4)]=years[r.d.slice(0,4)]||{rows:[],walks:[]}).rows.push(r)});
   d.workouts.filter(w=>w.type==='Walking').forEach(w=>{const y=w.start.slice(0,4);(years[y]=years[y]||{rows:[],walks:[]}).walks.push(w)});
@@ -2139,6 +2213,7 @@ document.addEventListener('click',async e=>{
   if(t.closest('[data-shweek]')){shareWeek();return}if(t.closest('[data-shrank]')){shareRank();return}if(t.closest('[data-shprof]')){shareProfile();return}
   if(t.closest('[data-pubx]')){history.replaceState(null,'',location.pathname+'#inicio');checkPub();route();return}
   if(t.closest('[data-medcode]')){medFromCode();return}
+  {const sd=t.closest('[data-swapday]');if(sd){e.preventDefault();const [d,k]=sd.dataset.swapday.split('|');swapDay(d,k);return}const rc=t.closest('[data-rc]');if(rc){if(rc.dataset.rc==='start'){startRace()}else raceAct(rc.dataset.rc,rc);return}if(t.closest('[data-newsok]')){closeSheet();return}}
   {const er=t.closest('[data-evres]');if(er){openRes(er.dataset.evres);return}}
   {const av=t.closest('[data-aview]');if(av){AVIEW=av.dataset.aview;store.set('hl-aview',AVIEW);renderSes();return}const cm=t.closest('[data-calm]');if(cm){let [y,m]=CALM;m+=+cm.dataset.calm;if(m<0){m=11;y--}if(m>11){m=0;y++}CALM=[y,m];const c=$('.calm');if(c)c.outerHTML=calHTML();return}
   if(t.closest('[data-newmeta]')){openMeta();return}const dm=t.closest('[data-delmeta]');if(dm){delete METAS[dm.dataset.delmeta];saveMetas();return}}
@@ -2147,10 +2222,10 @@ document.addEventListener('click',async e=>{
   if(t.closest('[data-sync-paste]')){pasteSync();return}if(t.closest('[data-sync-txt]')){runSync(($('#syTxt')||{}).value||'');return}if(t.closest('[data-sync-x]')){const b=$('#syncBar');if(b)b.remove();return}
   {const gp=t.closest('[data-gopt]');if(gp){e.preventDefault();PT=gp.dataset.gopt;store.set('hl-pt',PT);if(location.hash==='#perfil')route();else location.hash='#perfil';return}}
   if(t.closest('[data-newreto]')){openRetoForm();return}
-  {const rs=t.closest('[data-rtshare]');if(rs){shareReto(rs.dataset.rtshare);return}const rd=t.closest('[data-rtdel]');if(rd){if(confirm('¿Borrar este reto?')){try{await db.collection('retos').doc(rd.dataset.rtdel).delete()}catch(err){}}return}if(t.closest('[data-rtok]')){acceptReto();return}if(t.closest('[data-rtx]')){history.replaceState(null,'',location.pathname+'#perfil');checkReto();route();return}}
+  {const rs=t.closest('[data-rtshare]');if(rs){shareReto(rs.dataset.rtshare);return}const rd=t.closest('[data-rtdel]');if(rd){if(arm2(rd,'Toca otra vez para borrar')){try{await db.collection('retos').doc(rd.dataset.rtdel).delete()}catch(err){}}return}if(t.closest('[data-rtok]')){acceptReto();return}if(t.closest('[data-rtx]')){history.replaceState(null,'',location.pathname+'#perfil');checkReto();route();return}}
   if(t.closest('[data-bkp]')){doBackup();return}
   if(t.closest('[data-instx]')){store.set('hl-inst',1);const b=t.closest('.inst');if(b)b.remove();return}
-  if(t.closest('[data-wipe]')){if(confirm('¿Borrar todos tus datos de este dispositivo? No se puede deshacer. Haz antes una copia si la quieres conservar.')){await LocalDB.wipe();try{localStorage.clear()}catch(err){}location.reload()}return}}
+  if(t.closest('[data-wipe]')){if(arm2(t.closest('[data-wipe]'),'Toca otra vez: se borra todo y no se puede deshacer')){await LocalDB.wipe();try{localStorage.clear()}catch(err){}location.reload()}return}}
   const t=e.target;
   const fb=t.closest('.fbar button');if(fb){if(fb.dataset.d){FL.disc=fb.dataset.d;if(FL.disc!=='gym'&&cur!=='fuerza')FL.ex=''}if(fb.dataset.p){FL.per=fb.dataset.p;if(FL.per==='custom'&&!FL.from){FL.from=nd(A.end-29);FL.to=todayStr()}}store.set('hl-filtros',FL);R[cur]();return}
   const ib=t.closest('.ib');if(ib){e.preventDefault();openInfo(ib.dataset.i,ib.dataset.v);return}
@@ -2257,10 +2332,11 @@ route();
     db.collection('peso').onSnapshot(sub(s=>{peso=s.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.date&&x.kg>0)}),()=>{});
     db.collection('eventos').onSnapshot(sub(s=>{EVT=s.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.fecha&&x.nombre);_plan=null}),()=>{});
     db.collection('bienestar').onSnapshot(sub(s=>{const m={};s.docs.forEach(d=>{m[d.id]=d.data()});BIEN=m}),()=>{});
+    db.collection('simulacros').onSnapshot(sub(s=>{SIMS=s.docs.map(d=>d.data()).filter(x=>Array.isArray(x.sp)&&x.sp.length).sort((a,b)=>(b.ts||0)-(a.ts||0))}),()=>{});
     db.collection('retos').onSnapshot(sub(s=>{RETOS=s.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.k&&x.goal>0&&x.to).sort((a,b)=>(b.ts||0)-(a.ts||0))}),()=>{});
     db.collection('analitica').onSnapshot(sub(s=>{anal=s.docs.map(d=>d.data()).filter(x=>x.date&&Array.isArray(x.items)).sort((a,b)=>a.date<b.date?1:-1)}),()=>{});
   }
-  try{H=await loadHealth();await Promise.race([Promise.all(first),new Promise(r=>setTimeout(r,1500))]);ready=true;renderAll()}catch(e){ready=true;$('#stamp').textContent='Sin datos';const s=$('#splash');if(s){s.classList.add('off');setTimeout(()=>s.remove(),500)}const ob=$('#onb');if(ob){ob.hidden=false;ob.classList.toggle('noinst',!isInstalled())}else $('#rSub').textContent='No se pudieron cargar los datos. Sube tu exportación en Perfil → Ajustes.'}
+  try{H=await loadHealth();await Promise.race([Promise.all(first),new Promise(r=>setTimeout(r,1500))]);ready=true;renderAll();try{afterBoot()}catch(e){}}catch(e){ready=true;$('#stamp').textContent='Sin datos';const s=$('#splash');if(s){s.classList.add('off');setTimeout(()=>s.remove(),500)}const ob=$('#onb');if(ob){ob.hidden=false;ob.classList.toggle('noinst',!isInstalled())}else $('#rSub').textContent='No se pudieron cargar los datos. Sube tu exportación en Perfil → Ajustes.'}
 })();
 
 }
