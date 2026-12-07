@@ -2056,6 +2056,22 @@ async function saveMetas(){if(db){try{await db.doc('ajustes/metas').set(METAS)}c
 const _prog12=progressHTML;
 progressHTML=function(){const h=_prog12();return fuerza.length?metasHTML()+h:h};
 
+/* =================== v18 · ritmos en el plan y resultados de carreras =================== */
+const _gp13=genPlan;
+genPlan=function(){const P=_gp13();if(P._pz||!A||!A.vAt||!A.VD)return P;const E1=A.vAt(.65),E2=A.vAt(.74),T=A.vAt(.88),I=A.vAt(.98);
+  if(E1&&T&&I)P.weeks.forEach(w=>w.days.forEach(d=>{if(!d||d.items.some(x=>/bici|elíptica/i.test(x)))return;if(d.key==='z2'&&!d.items.some(x=>/Ritmo orientativo/.test(x)))d.items.push(`Ritmo orientativo ${mmss(E2)}–${mmss(E1)}/km; manda el pulso (≤ ${A.zb[1]} lpm)`);
+    if(d.key==='q'&&!d.items.some(x=>/Firme ≈/.test(x)))d.items.push(`Firme ≈ ${mmss(T)}/km (umbral) · rápido ≈ ${mmss(I)}/km`)}));P._pz=1;return P};
+function hms2s(v){const p=String(v||'').trim().split(':').map(Number);if(!p.length||p.some(isNaN))return null;return p.length===3?p[0]*3600+p[1]*60+p[2]:p.length===2?p[0]*60+p[1]:null}
+function resultsHTML(){const t=todayStr(),past=EVT.filter(e=>e.fecha<t).sort((a,b)=>a.fecha<b.fecha?1:-1);if(!past.length)return '';
+  const pb={};past.filter(e=>e.res).forEach(e=>{const k=(e.tipo||'Otra').toLowerCase();if(!pb[k]||e.res<pb[k].res)pb[k]=e});
+  return `<div class="glass card anim"><div class="hd"><h3>Mis carreras</h3><span class="xs mut">${past.filter(e=>e.res).length} con resultado</span></div><div class="obj" style="margin-top:8px">${past.map(e=>{const isPB=e.res&&pb[(e.tipo||'Otra').toLowerCase()]===e,obj=hms2s(e.objetivo),dif=e.res&&obj?e.res-obj:null;
+    return `<div class="ob" style="cursor:default;border-left:3px solid ${isPB?'var(--y)':'var(--line)'}"><div class="t1"><b>${esc(e.nombre)}${isPB?' <span class="tk2" style="margin-left:4px">Mejor marca</span>':''}</b><span class="num">${e.res?hmsS(e.res):'–'}</span></div><div class="t2">${fd(e.fecha)} · ${esc(e.tipo||'')}${dif!=null?` · <span style="color:${dif<=0?'var(--good)':'var(--z4)'}">${dif<=0?'−':'+'}${hmsS(Math.abs(dif))} vs objetivo</span>`:''}${e.pos?` · puesto ${esc(e.pos)}`:''}</div><div class="row" style="justify-content:flex-end;margin-top:6px"><button type="button" class="xs" data-evres="${esc(e.id)}" style="min-height:34px;padding:0 12px">${e.res?'Editar resultado':'Añadir resultado'}</button></div></div>`}).join('')}</div></div>`}
+function openRes(id){const e=EVT.find(x=>x.id===id);if(!e)return;$('#shB').innerHTML=`<h2 id="shT">${esc(e.nombre)}</h2><p class="small mut" style="margin:2px 0 10px">${fdy(e.fecha)} · ${esc(e.tipo||'')}</p><form class="form" id="resF" data-id="${esc(id)}"><div class="row" style="flex-wrap:nowrap"><label style="flex:1.3">Tiempo final<input id="resT" inputmode="numeric" placeholder="1:28:45" value="${e.res?hmsS(e.res):''}" required></label><label style="flex:1">Puesto<input id="resP" inputmode="numeric" placeholder="opcional" value="${esc(e.pos||'')}"></label></div><label>Cómo fue (opcional)<input id="resN" maxlength="120" value="${esc(e.nota||'')}" placeholder="Sled pull muy duro; salí rápido"></label><button type="submit" class="pri" style="width:100%;margin-top:6px">Guardar resultado</button></form>`;openSheet()}
+async function saveRes(id){const e=EVT.find(x=>x.id===id),s=hms2s($('#resT').value);if(!e)return;if(!s||s<300){toast('Escribe el tiempo como 1:28:45');return}const {id:_,...rest}=e,doc={...rest,res:s,pos:($('#resP').value||'').trim(),nota:($('#resN').value||'').trim()};
+  if(db){try{await db.collection('eventos').doc(id).set(doc)}catch(err){toast('No se pudo guardar');return}}closeSheet();toast('Resultado guardado')}
+const _rpf13=renderPerfil;
+renderPerfil=function(){_rpf13();if(PT!=='yo'||!A)return;const h=resultsHTML();if(!h)return;const box=$('#perfil'),rt=box&&[...box.children].find(x=>/Próximas carreras/.test(x.textContent||''));rt?rt.insertAdjacentHTML('afterend',h):box&&box.insertAdjacentHTML('beforeend',h)};
+
 async function saveHealth(d){
   const years={};d.daily.forEach(r=>{(years[r.d.slice(0,4)]=years[r.d.slice(0,4)]||{rows:[],walks:[]}).rows.push(r)});
   d.workouts.filter(w=>w.type==='Walking').forEach(w=>{const y=w.start.slice(0,4);(years[y]=years[y]||{rows:[],walks:[]}).walks.push(w)});
@@ -2123,6 +2139,7 @@ document.addEventListener('click',async e=>{
   if(t.closest('[data-shweek]')){shareWeek();return}if(t.closest('[data-shrank]')){shareRank();return}if(t.closest('[data-shprof]')){shareProfile();return}
   if(t.closest('[data-pubx]')){history.replaceState(null,'',location.pathname+'#inicio');checkPub();route();return}
   if(t.closest('[data-medcode]')){medFromCode();return}
+  {const er=t.closest('[data-evres]');if(er){openRes(er.dataset.evres);return}}
   {const av=t.closest('[data-aview]');if(av){AVIEW=av.dataset.aview;store.set('hl-aview',AVIEW);renderSes();return}const cm=t.closest('[data-calm]');if(cm){let [y,m]=CALM;m+=+cm.dataset.calm;if(m<0){m=11;y--}if(m>11){m=0;y++}CALM=[y,m];const c=$('.calm');if(c)c.outerHTML=calHTML();return}
   if(t.closest('[data-newmeta]')){openMeta();return}const dm=t.closest('[data-delmeta]');if(dm){delete METAS[dm.dataset.delmeta];saveMetas();return}}
   {const wq=t.closest('[data-wq]');if(wq){setWq(wq.dataset.wq);return}if(t.closest('[data-wedit]')){WEDIT=true;const c=$('.wl1');if(c)c.outerHTML=wellHTML();return}const co=t.closest('[data-cmpo]');if(co){e.preventDefault();e.stopPropagation();openCompare(co.dataset.cmpo);return}}
@@ -2200,6 +2217,7 @@ if(t.id==='pjf'){PJF=+t.value/100;const c=$('.proj');if(c){c.outerHTML=projHTML(
 });
 document.addEventListener('submit',async e=>{const t=e.target;
   if(t.id==='rtF'){e.preventDefault();saveReto();return}
+  if(t.id==='resF'){e.preventDefault();saveRes(t.dataset.id);return}
   if(t.id==='metaF'){e.preventDefault();const ex=$('#mEx').value,k=+$('#mKg').value;if(ex&&k>0){METAS[ex]=k;closeSheet();saveMetas();toast('Objetivo guardado')}return}
   if(t.id==='calF'){e.preventDefault();makeCal();return}
   if(t.id==='objF'){e.preventDefault();OBJ={...OD,note:($('#oNote')||{}).value||''};pcfg={...pcfg,start:todayStr()};PW=null;PDAY=null;if(db){try{await db.doc('planning/config').set(pcfg)}catch(err){}}if(db){try{await db.doc('perfil/objetivos').set(OBJ)}catch(err){}}EDITOBJ=false;OD=null;_plan=null;renderEntrenar();window.scrollTo(0,0);return}
