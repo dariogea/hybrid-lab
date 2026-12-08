@@ -1911,7 +1911,7 @@ renderPerfil=function(){_rpf9();if(PT!=='yo'||!A)return;const box=$('#perfil'),s
 Object.defineProperty(window.HL,'R',{get(){return RETOS}});
 
 /* =================== v14 · sincronización con un Atajo de iPhone =================== */
-const SYNC_TYPES=[[/carrera|correr|running|run\b/i,'Running'],[/fuerza tradicional|traditional/i,'TraditionalStrengthTraining'],[/fuerza funcional|functional/i,'FunctionalStrengthTraining'],[/cruzad|cross/i,'CrossTraining'],[/intervalos|hiit|high intensity/i,'HighIntensityIntervalTraining'],[/cardio mixto|mixed/i,'MixedCardio'],[/core|abdominal/i,'CoreTraining'],[/caminar|camina|andar|walking|walk/i,'Walking'],[/remo|rowing/i,'Rowing'],[/ciclismo|bici|cycling/i,'Cycling']];
+const SYNC_TYPES=[[/carrera|correr|running|run\b/i,'Running'],[/fuerza tradicional|traditional/i,'TraditionalStrengthTraining'],[/fuerza funcional|functional/i,'FunctionalStrengthTraining'],[/cruzad|cross/i,'CrossTraining'],[/intervalos|hiit|high ?intensity/i,'HighIntensityIntervalTraining'],[/cardio mixto|mixed/i,'MixedCardio'],[/core|abdominal/i,'CoreTraining'],[/caminar|camina|andar|walking|walk/i,'Walking'],[/remo|rowing/i,'Rowing'],[/ciclismo|bici|cycling/i,'Cycling']];
 function syncDate(s){s=String(s||'').trim();if(!s)return null;let m=s.match(/^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})(?::(\d{2}))?(?:\.\d+)?\s*(Z|[+-]\d{2}:?\d{2})?$/);
   if(m){const off=m[7]?(m[7]==='Z'?'Z':m[7].replace(/(\d{2})(\d{2})$/,'$1:$2')):'';const ms=Date.parse(`${m[1]}-${m[2]}-${m[3]}T${m[4]}:${m[5]}:${m[6]||'00'}${off}`);return isNaN(ms)?null:{ms,day:`${m[1]}-${m[2]}-${m[3]}`,local:`${m[1]}-${m[2]}-${m[3]} ${m[4]}:${m[5]}:${m[6]||'00'}`,off:m[7]&&m[7]!=='Z'?m[7].replace(':',''):'+0000'}}
   m=s.match(/^(\d{4})-(\d{2})-(\d{2})$/);if(m)return {ms:Date.parse(s+'T12:00:00'),day:s,local:s+' 12:00:00',off:'+0000'};
@@ -2146,6 +2146,50 @@ function showNews(){if(store.get('hl-ver')===VER||!A)return;store.set('hl-ver',V
 
 function afterBoot(){const r=store.get(RKEY);if(r&&r.t0&&Date.now()-r.t0<6*36e5){RACE=r;openRace()}else{if(r)store.set(RKEY,null);setTimeout(showNews,900)}}
 
+/* =================== v20 · app nativa: lectura automática de Apple Salud / Health Connect =================== */
+const CAP=window.Capacitor,NATIVE=!!(CAP&&CAP.isNativePlatform&&CAP.isNativePlatform()),NPLAT=NATIVE?CAP.getPlatform():'web';
+let _HP=null;const HPlug=()=>{if(_HP)return _HP;if(!CAP)return null;_HP=(CAP.Plugins&&CAP.Plugins.Health)||(CAP.registerPlugin?CAP.registerPlugin('Health'):null);return _HP};const APlug=()=>CAP&&((CAP.Plugins&&CAP.Plugins.App)||(CAP.registerPlugin?CAP.registerPlugin('App'):null));
+const NREAD=['steps','heartRate','restingHeartRate','heartRateVariability','sleep','vo2Max','weight','workouts'];
+const NWT={running:'Running',runningTreadmill:'Running',trackAndField:'Running',traditionalStrengthTraining:'TraditionalStrengthTraining',strengthTraining:'TraditionalStrengthTraining',weightlifting:'TraditionalStrengthTraining',functionalStrengthTraining:'FunctionalStrengthTraining',crossTraining:'CrossTraining',highIntensityIntervalTraining:'HighIntensityIntervalTraining',bootCamp:'HighIntensityIntervalTraining',mixedCardio:'MixedCardio',coreTraining:'CoreTraining',walking:'Walking',hiking:'Walking',rowing:'Rowing',rowingMachine:'Rowing',cycling:'Cycling',bikingStationary:'Cycling',elliptical:'Elliptical',stairClimbing:'StairClimbing'};
+const pad2=n=>String(n).padStart(2,'0');
+function locISO(s){const d=new Date(s);if(isNaN(d))return null;const o=-d.getTimezoneOffset(),sg=o>=0?'+':'-',a=Math.abs(o);return `${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}T${pad2(d.getHours())}:${pad2(d.getMinutes())}:${pad2(d.getSeconds())}${sg}${pad2(Math.floor(a/60))}:${pad2(a%60)}`}
+const nd8=s=>syncDate(locISO(s));
+let NSYNC=false;
+async function nRead(dataType,from,to,limit=5000){const P=HPlug();try{const r=await P.readSamples({dataType,startDate:new Date(from).toISOString(),endDate:new Date(to).toISOString(),limit,ascending:true});return r.samples||[]}catch(e){return []}}
+async function nativeSync(opts={}){const P=HPlug();if(!NATIVE||!P||NSYNC)return;NSYNC=true;const msg=$('#pmsg')||$('#syMsg');
+  try{const av=await P.isAvailable();if(av&&av.available===false){toast(NPLAT==='android'?'Instala Health Connect para leer tus datos':'Salud no está disponible en este dispositivo');return}
+    if(!store.get('hl-nauth')||opts.ask){await P.requestAuthorization({read:NREAD,write:[],requestHistoryAccess:true});store.set('hl-nauth',1)}
+    const now=Date.now(),last=store.get('hl-nlast'),first=!H||!H.daily||!H.daily.length,from=first?now-180*864e5:Math.max(now-30*864e5,(last||now-7*864e5)-2*864e5);
+    if(msg)msg.textContent='Leyendo tus datos de salud…';
+    const [hrv,rhr,vo2,wt,sl]=await Promise.all([nRead('heartRateVariability',from,now),nRead('restingHeartRate',from,now),nRead('vo2Max',from,now),nRead('weight',from,now),nRead('sleep',from,now,10000)]);
+    let steps=[];try{const r=await P.queryAggregated({dataType:'steps',startDate:new Date(from).toISOString(),endDate:new Date(now).toISOString(),bucket:'day',aggregation:'sum'});steps=(r.samples||r.aggregatedData||[]).map(x=>({startDate:x.startDate,value:x.value}))}catch(e){}
+    let wk=[];try{let anchor,guard=0;do{const r=await P.queryWorkouts({startDate:new Date(from).toISOString(),endDate:new Date(now).toISOString(),limit:50,anchor});wk=wk.concat(r.workouts||[]);anchor=r.anchor;guard++}while(anchor&&guard<20)}catch(e){}
+    const S={hrv:[],rhr:[],hr:[],steps:[],kcal:[],sleep:[],vo2:[],peso:[],w:[],bad:0},add=(k,arr)=>arr.forEach(x=>{const d=nd8(x.startDate);if(d&&x.value!=null)S[k].push({d,v:+x.value})});
+    add('hrv',hrv);add('rhr',rhr);add('vo2',vo2);add('peso',wt);add('steps',steps);
+    sl.forEach(x=>{const a=nd8(x.startDate),b=nd8(x.endDate);if(a&&b&&b.ms>a.ms)S.sleep.push({a,b,s:String(x.sleepState||'asleep').toLowerCase()})});
+    for(const w of wk){const a=nd8(w.startDate),b=nd8(w.endDate);if(!a||!b||b.ms<=a.ms)continue;const t=NWT[w.workoutType]||'Other';if(t==='Walking'&&(b.ms-a.ms)<15*6e4)continue;
+      S.w.push({a,b,type:t,km:w.totalDistance?w.totalDistance/1000:null,kcal:w.totalEnergyBurned||null});
+      if(t!=='Walking'){const hr=await nRead('heartRate',a.ms,b.ms,20000);hr.forEach(x=>{const d=nd8(x.startDate);if(d)S.hr.push({d,v:+x.value})})}}
+    if(first){H={v:2,generated:new Date().toISOString(),sex:H&&H.sex||'Male',hrmax:H&&H.hrmax||null,daily:[],workouts:[],vo2:[],hrr:[],mass:[],height:[],fat:[],lean:[],src:NPLAT}}
+    const r=applySync(S);if(r.err){if(msg)msg.textContent=r.err;return}
+    await saveAllHealth(first);store.set('hl-nlast',now);store.set('hl-lastsync',now);
+    if(first&&!H.hrmax){const mx=Math.max(0,...H.workouts.map(w=>w.hrMax||0));H.hrmax=mx>150?mx:190}
+    renderAll();if(!opts.quiet||r.added)toast(r.added?`${r.added} entreno${r.added>1?'s':''} nuevo${r.added>1?'s':''}`:'Datos al día')}
+  catch(e){if(msg)msg.textContent='No se pudieron leer los datos de salud. Revisa los permisos en Ajustes.';console.error(e)}
+  finally{NSYNC=false}}
+async function saveAllHealth(full){if(!db||!H)return;const cut=full?'0000':nd(dn(todayStr())-40),years=[...new Set(H.daily.filter(x=>x.d>=cut).map(x=>x.d.slice(0,4)))];
+  for(const y of years)await db.doc('salud/y'+y).set({rows:H.daily.filter(x=>x.d.startsWith(y)),walks:H.workouts.filter(w=>w.type==='Walking'&&w.start.startsWith(y))});
+  for(const w of H.workouts.filter(w=>w.src==='atajo'&&w.type!=='Walking'))await db.collection('entrenos').doc(w.id).set(w);
+  const {daily,workouts,...meta}=H;let ys=years;try{const m=await db.doc('salud/meta').get();if(m.exists)ys=[...new Set([...(m.data().years||[]),...years])]}catch(e){}await db.doc('salud/meta').set({...meta,years:ys})}
+function nativeSetup(){if(!NATIVE)return;document.documentElement.classList.add('native');
+  const ob=$('#onb');if(ob){const card=ob.querySelector('.glass.card');if(card)card.innerHTML=`<h3>Conecta ${NPLAT==='ios'?'Apple Salud':'Health Connect'}</h3><p class="small" style="margin:6px 0 12px">Hybrid Lab lee tu pulso, variabilidad, sueño, pasos y entrenos${NPLAT==='ios'?' del Apple Watch':' de tu reloj o pulsera'}. Todo se queda en tu teléfono.</p><button type="button" class="pri" data-nconnect="1" style="width:100%;min-height:52px">Conectar y leer mis datos</button><p class="small" id="pmsg" aria-live="polite" style="margin:8px 0 0"></p><details class="acc" style="margin-top:10px;background:var(--p2)"><summary style="font-size:14px">Tengo una exportación .zip</summary><div class="in2"><label class="btnl">Elegir exportación.zip<input type="file" id="zip" accept=".zip,application/zip" hidden></label><div class="prog" hidden id="prog"><i></i></div></div></details>`;ob.classList.remove('noinst')}
+  const run=()=>{if(H)nativeSync({quiet:true})};
+  try{const ap=APlug();ap&&ap.addListener('appStateChange',s=>{if(s.isActive)run()})}catch(e){}
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')run()});
+  setTimeout(run,1500)}
+const _sc20=syncCardHTML;
+syncCardHTML=function(){if(!NATIVE)return _sc20();const ls=store.get('hl-lastsync');return `<div class="glass card anim" id="syCard"><div class="hd"><h3>${NPLAT==='ios'?'Apple Salud':'Health Connect'}</h3><span class="xs" style="color:var(--good)">● Automático</span></div><p class="small" style="margin:6px 0 10px">Se actualiza cada vez que abres la app. ${ls?'Última lectura: '+new Date(ls).toLocaleString('es-ES',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+'.':''}</p><button type="button" class="pri" data-nsync="1" style="width:100%;min-height:48px">Actualizar ahora</button><p class="small" id="syMsg" aria-live="polite" style="margin:8px 0 0"></p><button type="button" class="xs" data-nperm="1" style="margin-top:8px;min-height:36px;padding:0 12px">Revisar permisos</button></div>`};
+
 async function saveHealth(d){
   const years={};d.daily.forEach(r=>{(years[r.d.slice(0,4)]=years[r.d.slice(0,4)]||{rows:[],walks:[]}).rows.push(r)});
   d.workouts.filter(w=>w.type==='Walking').forEach(w=>{const y=w.start.slice(0,4);(years[y]=years[y]||{rows:[],walks:[]}).walks.push(w)});
@@ -2213,6 +2257,7 @@ document.addEventListener('click',async e=>{
   if(t.closest('[data-shweek]')){shareWeek();return}if(t.closest('[data-shrank]')){shareRank();return}if(t.closest('[data-shprof]')){shareProfile();return}
   if(t.closest('[data-pubx]')){history.replaceState(null,'',location.pathname+'#inicio');checkPub();route();return}
   if(t.closest('[data-medcode]')){medFromCode();return}
+  if(t.closest('[data-nconnect]')||t.closest('[data-nperm]')){nativeSync({ask:true});return}if(t.closest('[data-nsync]')){nativeSync({});return}
   {const sd=t.closest('[data-swapday]');if(sd){e.preventDefault();const [d,k]=sd.dataset.swapday.split('|');swapDay(d,k);return}const rc=t.closest('[data-rc]');if(rc){if(rc.dataset.rc==='start'){startRace()}else raceAct(rc.dataset.rc,rc);return}if(t.closest('[data-newsok]')){closeSheet();return}}
   {const er=t.closest('[data-evres]');if(er){openRes(er.dataset.evres);return}}
   {const av=t.closest('[data-aview]');if(av){AVIEW=av.dataset.aview;store.set('hl-aview',AVIEW);renderSes();return}const cm=t.closest('[data-calm]');if(cm){let [y,m]=CALM;m+=+cm.dataset.calm;if(m<0){m=11;y--}if(m>11){m=0;y++}CALM=[y,m];const c=$('.calm');if(c)c.outerHTML=calHTML();return}
@@ -2314,7 +2359,7 @@ let cur='resumen';
 function moveInd(){const a=$('.tabs a.on'),i=$('#ind');if(!i)return;if(a){i.style.left=a.offsetLeft+'px';i.style.width=a.offsetWidth+'px'}else i.style.width='0'}
 function route(){checkSyncHash();if(checkPub()||checkReto())return;if(location.hash==='#logros'||location.hash==='#ranking'){PT=location.hash.slice(1);store.set&&store.set('hl-pt',PT)}const hh=location.hash.slice(1),v=VIEWS.includes(hh)?hh:({resumen:'inicio',sesiones:'inicio',fuerza:'entrenar',planning:'entrenar',datos:'perfil',logros:'perfil'})[hh]||'inicio';closeSheet();cur=v;$$('.view').forEach(x=>{const on=x.id==='v-'+v;x.classList.toggle('on',on)});$$('.tabs a').forEach(a=>{a.classList.toggle('on',a.dataset.v===v);a.setAttribute('aria-current',a.dataset.v===v?'page':'false')});moveInd();window.scrollTo(0,0);animate($('#v-'+v));if(A)R[v]()}
 addEventListener('hashchange',route);
-function isInstalled(){return !STANDALONE||matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}addEventListener('resize',moveInd);
+function isInstalled(){return !STANDALONE||NATIVE||matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}addEventListener('resize',moveInd);
 function renderAll(){if(!H)return;if(/^#r=/.test(location.hash))setTimeout(checkReto,0);{const o=$('#onb');if(o)o.remove();const s=$('#splash');if(s){s.classList.add('off');setTimeout(()=>s.remove(),500)}}A=analyze();_plan=null;$('#stamp').textContent='Datos · '+fd(A.last);R[cur]()}
 route();
 
@@ -2323,7 +2368,8 @@ route();
   if(!db){try{await LocalDB.init();db=LocalDB}catch(e){db=null}}
   if(db){try{const r=await db.doc('ajustes/metas').get();if(r.exists)METAS=r.data()||{}}catch(e){}}
   if(db){try{const r=await db.doc('ajustes/rutinas').get();if(r.exists){RUT={gymA:{},gymB:{},...(r.data()||{})};applyRut()}}catch(e){}}
-  if(STANDALONE){try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').then(r=>{r.addEventListener('updatefound',()=>{const w=r.installing;w&&w.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller){const b=document.createElement('button');b.className='upd';b.textContent='Nueva versión · tocar para actualizar';b.onclick=()=>location.reload();document.body.appendChild(b)}})})}).catch(()=>{})}}
+  try{nativeSetup()}catch(e){}
+  if(STANDALONE&&!NATIVE){try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').then(r=>{r.addEventListener('updatefound',()=>{const w=r.installing;w&&w.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller){const b=document.createElement('button');b.className='upd';b.textContent='Nueva versión · tocar para actualizar';b.onclick=()=>location.reload();document.body.appendChild(b)}})})}).catch(()=>{})}}
   if(db){try{const [z,p,hc,ob,pf]=await Promise.all(['ajustes/zonas','planning/config','planning/hechos','perfil/objetivos','perfil/datos'].map(k=>db.doc(k).get()));if(z.exists)cfg=z.data()||{};if(p.exists)pcfg=p.data()||{};if(hc.exists)hechos=hc.data().map||{};if(ob.exists)OBJ=ob.data()||{};if(pf.exists)PERF=pf.data()||{}}catch(e){}}
   let ready=false,deb=null;const first=[];const sub=(fn)=>{let r;first.push(new Promise(x=>r=x));return s=>{fn(s);if(r){r();r=null}if(ready)later()}};
   const later=()=>{clearTimeout(deb);deb=setTimeout(()=>{if(!H)return;const ae=document.activeElement;if(ae&&ae.tagName==='INPUT'&&(ae.closest('#fSess')||ae.closest('form')))return;QUIET=true;try{renderAll()}finally{QUIET=false}},200)};

@@ -1,0 +1,8 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Hybrid Lab</string>
+    <string name="title_activity_main">Hybrid Lab</string>
+    <string name="package_name">io.github.dariogea.hybridlab</string>
+    <string name="custom_url_scheme">io.github.dariogea.hybridlab</string>
+    <string name="health_connect_privacy_policy_url">https://dariogea.github.io/hybrid-lab/privacidad.html</string>
+</resources>
