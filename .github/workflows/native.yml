@@ -69,6 +69,9 @@ jobs:
         run: |
           mkdir -p Payload
           cp -R build/Build/Products/Release-iphoneos/App.app Payload/
+          # Firma ad hoc con los permisos de HealthKit: AltStore y Sideloadly los conservan al volver a firmar
+          codesign --force --sign - --entitlements ios/App/App/App.entitlements --timestamp=none Payload/App.app
+          codesign -d --entitlements - Payload/App.app
           zip -qry HybridLab.ipa Payload
       - uses: actions/upload-artifact@v4
         with:
