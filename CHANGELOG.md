@@ -2,6 +2,29 @@
 
 Un solo contador de versiones para todo el equipo. Debe coincidir con `VER` en `index.html` y con `V` en `sw.js`.
 
+## v40 · Claude — preparación freemium (sin cobros)
+- **Infraestructura Pro:**
+  - `PRO_ENFORCED=false` (no se bloquea nada), `PRO_FEATURES` (9 funciones según `monetizacion.md`), `isPro()` y `canUse(feature)`.
+  - Caché sin conexión en `ajustes/pro`, leída de `public.entitlements` al abrir y al volver a la app.
+  - El perfil de ejemplo cuenta como Pro.
+- **Etiqueta «Pro»** discreta y accesible (contraste AA, nombre para lectores de pantalla) en:
+  - comparativa por sesión, estado de forma, predicciones y techo de VO₂máx;
+  - desglose de la batería y reprogramar sesión (funciones de Codex, etiquetadas por DOM sin tocar su código);
+  - sincronización de la cuenta.
+  - Al tocarla se abre una hoja breve con lo que incluye, los precios previstos y «Disponible pronto».
+- **Perfil → Ajustes → «Hybrid Lab Pro»:** gratis frente a Pro, precios (4,99 €/mes, 34,99 €/año, 14 días de prueba), Fundador (59 €, 200 plazas), tarjeta regalo y compromiso con los usuarios actuales.
+- **Límite de avisos programado** (solo actúa con `PRO_ENFORCED=true`):
+  - momentos permitidos: final del onboarding (una vez), fin de prueba y novedades;
+  - como máximo uno por semana, y 30 días de silencio si se cierra;
+  - se guarda en `ajustes/app`.
+- **Aviso de cambio de zapatillas** a los km elegidos (650 por defecto, entre 400 y 1.200), con interruptor. `AFF_URL` está vacío, así que sale sin enlace; con enlace se marcará «enlace patrocinado».
+- **Estadísticas anónimas de uso**, apagadas por defecto: contadores por pantalla y pestaña al día, sin identificadores ni salud. Se envían a `public.usage_counts` (solo inserción).
+- `showNews` ya no borra el resto de campos de `ajustes/app`.
+- **Supabase (migración `v40_pro_entitlements_and_usage`):**
+  - `public.entitlements`: el usuario solo lee su fila y no hay política de escritura.
+  - `private.mark_legacy_users()`: no accesible desde el cliente. Se lanza con `supabase/mark_legacy_users.sql` antes de activar Pro.
+  - `public.usage_counts`: inserción anónima con validación y sin lectura.
+
 ## v37 · Claude — «Tu año» y arreglo de navegación
 - **«Tu 2026 en Hybrid Lab»:** tarjeta en Inicio durante diciembre y enero, y botón en Perfil.
   - Muestra sesiones, horas, días activos, km corriendo, en bici y nadando, sesiones de HYROX, toneladas, el mes más fuerte (con gráfica), la disciplina principal, la racha máxima, la tirada más larga, la mejor temporada y las carreras del año.

@@ -57,3 +57,46 @@ create or replace function public.leaderboard_touch() returns trigger language p
 begin new.updated_at := now(); return new; end $$;
 revoke execute on function public.leaderboard_touch() from public, anon, authenticated;
 create trigger leaderboard_touch before insert or update on public.leaderboard for each row execute function public.leaderboard_touch();
+
+-- ---------- Freemium (v40): derechos Pro y estadísticas anónimas ----------
+create table if not exists public.entitlements (
+  user_id    uuid primary key references auth.users(id) on delete cascade,
+  plan       text not null default 'free' check (plan in ('free','pro','founder','gift')),
+  source     text check (source in ('legacy','apple','google','web','gift','manual')),
+  expires_at timestamptz,
+  legacy     boolean not null default false,
+  updated_at timestamptz not null default now()
+);
+alter table public.entitlements enable row level security;
+revoke all on public.entitlements from anon, authenticated;
+grant select on public.entitlements to authenticated;
+create policy ent_read_own on public.entitlements for select to authenticated using ((select auth.uid()) = user_id);
+-- Sin políticas de escritura: escribirá una Edge Function cuando haya pagos.
+
+create schema if not exists private;
+revoke all on schema private from public, anon, authenticated;
+create or replace function private.mark_legacy_users() returns integer
+language sql security invoker set search_path = '' as $$
+  with ins as (
+    insert into public.entitlements (user_id, plan, source, legacy)
+    select u.id, 'free', 'legacy', true from auth.users u
+    on conflict (user_id) do update set legacy = true, updated_at = now()
+    returning 1
+  ) select count(*)::int from ins;
+$$;
+revoke execute on function private.mark_legacy_users() from public, anon, authenticated;
+
+create table if not exists public.usage_counts (
+  id       bigint generated always as identity primary key,
+  day      date not null check (day between date '2026-01-01' and current_date),
+  feature  text not null check (feature ~ '^[a-z0-9_]{2,32}$'),
+  n        integer not null check (n between 1 and 500),
+  ver      text check (char_length(ver) <= 8),
+  platform text not null default 'web' check (platform in ('web','ios','android')),
+  created_at timestamptz not null default now()
+);
+alter table public.usage_counts enable row level security;
+revoke all on public.usage_counts from anon, authenticated;
+grant insert (day, feature, n, ver, platform) on public.usage_counts to anon, authenticated;
+create policy usage_insert on public.usage_counts for insert to anon, authenticated with check (true);
+create index if not exists usage_counts_day_feature on public.usage_counts (day, feature);
