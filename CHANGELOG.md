@@ -3,6 +3,10 @@
 Un solo contador de versiones para todo el equipo. Debe coincidir con `VER` en `index.html` y con `V` en `sw.js`.
 
 
+## v57 · Codex — recordatorios del calendario
+- Elige un recordatorio de 15 minutos, 30 minutos, 1 hora, 1 día o desactívalo al exportar la rutina.
+- Las sesiones usan su duración prevista. Los eventos que terminan pasada la medianoche llevan la fecha correcta.
+
 ## v55 · Claude — actualización automática de la app web
 - La app (web y PWA instalada) busca versión nueva al abrirse, al volver a primer plano (si han pasado 10 min), al recuperar conexión y cada 30 min. El service worker se registra con `updateViaCache:'none'`.
 - Cuando hay versión nueva, se aplica sola: al pasar la app a segundo plano o en cuanto no estás en mitad de algo (formulario con foco, hoja abierta, onboarding, inicio de sesión, importación o celebración). Avisa con «Actualizando a la última versión…» y recarga.
