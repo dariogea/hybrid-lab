@@ -35,7 +35,7 @@ self.addEventListener('fetch',event=>{
     }
     return;
   }
-  event.respondWith(caches.open(V).then(cache=>cache.match(request,{ignoreSearch:true})).then(cached=>cached||fetch(request)));
+  event.respondWith(caches.match(request,{cacheName:V,ignoreSearch:true}).then(cached=>cached||fetch(request)));
 });
 self.addEventListener('message',event=>{
   if(event.data?.type==='HL_ACTIVATE_UPDATE')event.waitUntil(self.skipWaiting());
