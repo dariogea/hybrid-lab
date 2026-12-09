@@ -2,6 +2,11 @@
 
 Un solo contador de versiones para todo el equipo. Debe coincidir con `VER` en `index.html` y con `V` en `sw.js`.
 
+## v51 · Codex — legibilidad, movimiento reducido y acceso sin conexión
+- Texto más legible en la navegación y la comparativa de Inicio.
+- El visor 3D mantiene una pose fija con movimiento reducido y permite girarla manualmente.
+- La PWA guarda el perfil de ejemplo para uso sin conexión y conserva una copia válida al fallar el servidor.
+
 ## v46 · Claude — Ajustes ordenados y notificaciones
 - **Perfil → Ajustes sin ruido:** la cuenta va arriba y el resto en cuatro grupos plegables que recuerdan si estaban abiertos: Notificaciones, Entrenamiento, Datos y privacidad, e Hybrid Lab Pro. Al final se muestra la versión.
 - **Notificaciones** (apagadas por defecto; el permiso se pide solo al activarlas):
