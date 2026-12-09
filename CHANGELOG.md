@@ -2,6 +2,16 @@
 
 Un solo contador de versiones para todo el equipo. Debe coincidir con `VER` en `index.html` y con `V` en `sw.js`.
 
+## v46 · Claude — Ajustes ordenados y notificaciones
+- **Perfil → Ajustes sin ruido:** la cuenta va arriba y el resto en cuatro grupos plegables que recuerdan si estaban abiertos: Notificaciones, Entrenamiento, Datos y privacidad, e Hybrid Lab Pro. Al final se muestra la versión.
+- **Notificaciones** (apagadas por defecto; el permiso se pide solo al activarlas):
+  - logros, cambios de división, tu sesión (la víspera a la hora elegida y la mañana), retos de la semana (viernes), resumen semanal (domingo) y sincronización;
+  - cada tipo se puede desactivar y hay un botón de prueba;
+  - se guardan en `ajustes/app.notif`.
+- **Puente `window.HLNotify`** (`show`, `schedule`, `cancel`, `request`, `permission`):
+  - en la web usa la API Notification con el service worker (pulsar la notificación abre la app);
+  - en las apps nativas lo sustituirá Codex con notificaciones locales (`native:true`), incluido el aviso de sincronización en segundo plano.
+
 ## v45 · Claude — retos de la semana (dinámicos, con patrocinio opcional)
 - **Inicio → «Retos de la semana»:** tres objetivos que cambian cada lunes. Son deterministas por semana y se adaptan a las 4 semanas anteriores (km medios, tirada larga, fuerza y HYROX si los haces).
   - Cada uno suma +40 a +80 LP en la temporada y completar los tres da +50 extra.

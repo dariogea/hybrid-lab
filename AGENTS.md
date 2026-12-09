@@ -25,6 +25,7 @@ Idioma de la interfaz: **español**. Se escribe «HYROX» en mayúsculas. El ton
 - **Nube opcional:** Supabase, tabla `docs(user_id, path, data, updated_at)` con RLS por usuario. La sincronización se hace por documento.
 - `sw.js`: caché versionada `hl-<versión>`. **Cambia `V` en cada versión** o los móviles seguirán con la vieja.
 - `demo/demo.json`: perfil de ejemplo sintético.
+- **Notificaciones (v46):** `window.HLNotify` con `show({title,body,tag})`, `schedule({id,title,body,at,kind})`, `cancel(id)`, `request()` y `permission()`. Los tipos (`kind`) son `logros`, `ranking`, `sesion`, `retos`, `semana` y `sync`, con las preferencias en `ajustes/app.notif`. La implementación nativa debe poner `native:true`.
 - **Freemium (v40):** `PRO_ENFORCED=false`, `PRO_FEATURES`, `isPro()` y `canUse(feature)`. Con `PRO_ENFORCED=false` no se bloquea nada. Si añades una función que deba ser Pro, consulta `claude/monetizacion.md` en el proyecto y usa `canUse('<clave>')`; la etiqueta se añade con `data-pro-area="<clave>"`. Lo gratis nunca pasa a Pro.
 
 ## 4. Cómo trabajamos
