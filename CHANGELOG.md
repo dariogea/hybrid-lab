@@ -2,6 +2,18 @@
 
 Un solo contador de versiones para todo el equipo. Debe coincidir con `VER` en `index.html` y con `V` en `sw.js`.
 
+## v36 · Claude — temporadas
+- **Perfil → Ranking → «Tus temporadas»:** historial de hasta 8 temporadas cerradas, calculado con tus datos. Muestra el rango final, los LP, las sesiones y la mejor temporada destacada.
+  - Los logros no cuentan en temporadas pasadas: su bonificación es solo de la temporada en curso.
+- **Logros (categoría Temporadas):**
+  - Primera temporada.
+  - Cuatro estaciones (4 seguidas con 12 sesiones o más).
+  - Temporada de oro.
+  - Doble platino.
+  - Temporada de diamante.
+- **Recompensas:** marco «Temporadas» y títulos «Veterano», «Cuatro estaciones» y «Campeón de temporada».
+- **Cierre de temporada:** al empezar una nueva temporada, la app muestra cómo terminaste la anterior y guarda el resumen en `perfil/temporadas`.
+
 ## v35 · Claude — ranking público mundial, por país y por región
 - **Perfil → Ranking → «Ranking mundial»:** pestañas Mundial, País y Región con los 50 primeros de la temporada y tu posición («#14 de 61»).
 - **Participación opcional:** necesita cuenta. Desde «Ajustes del ranking» se elige alias, país (35 países) y región (comunidades autónomas en España, texto libre en el resto).
