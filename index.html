@@ -6,6 +6,13 @@
 <meta name="theme-color" content="#0B0D17">
 <title>Hybrid Lab</title>
 <style>span.ib{display:inline-grid;place-items:center;height:28px;border:1px solid #343E55}
+.fm31 .fmz{margin-top:8px}.fm31 .fmz b{display:block;font:700 26px/1.1 'Barlow Condensed',sans-serif;text-transform:uppercase}
+.fmscale{position:relative;display:flex;gap:2px;height:8px;margin:14px 0 4px}.fmscale i{display:block;opacity:.75}.fmscale em{position:absolute;top:-5px;width:4px;height:18px;margin-left:-2px;background:var(--ink);box-shadow:0 0 0 2px var(--p1)}
+.fmlab{display:flex;justify-content:space-between;font:500 10px 'IBM Plex Mono',monospace;color:var(--mut);text-transform:uppercase}
+.fmk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:12px}.fmk div{background:var(--p2);padding:9px 10px;display:flex;flex-direction:column;gap:2px}.fmk span{font:500 11px Inter,sans-serif;color:var(--mut)}.fmk b{font-size:22px}.fmk em{font:500 11px Inter,sans-serif;font-style:normal;color:var(--mut)}.fmk em.up{color:var(--good)}.fmk em.dn{color:var(--z4)}
+.fmrace{margin-top:12px;padding:10px 12px;background:var(--p2);border-left:3px solid var(--y)}
+.pr31{display:grid;grid-template-columns:minmax(0,1.2fr) auto auto minmax(70px,auto);gap:4px 12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font:400 13.5px Inter,sans-serif}
+.pr31 .num{white-space:nowrap}.pr31>b.num{font-size:17px}.pr31 .dlt{margin:0;justify-self:end}.pr31.ph{font:600 10px 'IBM Plex Mono',monospace;text-transform:uppercase;color:var(--mut);padding-top:4px}.pr31.hy>span.mut{font-size:11.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 :root{--sat:var(--safe-area-inset-top,env(safe-area-inset-top,0px));--sab:var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px));--sal:var(--safe-area-inset-left,env(safe-area-inset-left,0px));--sar:var(--safe-area-inset-right,env(safe-area-inset-right,0px))}
 @font-face{font-family:'Space Grotesk';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/space-grotesk-latin-500-normal.woff2) format('woff2')}@font-face{font-family:'Space Grotesk';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/space-grotesk-latin-600-normal.woff2) format('woff2')}@font-face{font-family:'Space Grotesk';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/space-grotesk-latin-700-normal.woff2) format('woff2')}@font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/ibm-plex-mono-latin-500-normal.woff2) format('woff2')}@font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/ibm-plex-mono-latin-600-normal.woff2) format('woff2')}@font-face{font-family:'Inter';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/inter-latin-400-normal.woff2) format('woff2')}@font-face{font-family:'Inter';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/inter-latin-500-normal.woff2) format('woff2')}@font-face{font-family:'Inter';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/inter-latin-600-normal.woff2) format('woff2')}
 
@@ -2501,7 +2508,7 @@ const _hy14=hyHTML;
 hyHTML=function(){const h=_hy14();if(!h)return h;return h.replace('<div class="hyseg">',`<button type="button" class="rcstart" data-rc="start">${dIcon('hyrox',18)} Empezar modo carrera</button><p class="xs mut" style="margin:6px 0 10px">Cronómetro por tramos que compara en directo con este plan. Sirve para el día de la carrera y para simulacros.</p>${simsHTML()}<div class="hyseg">`)};
 
 /* ---------- novedades ---------- */
-const VER='29';
+const VER='31';
 function showNews(){if(store.get('hl-ver')===VER||!A||document.getElementById('pfOn'))return;store.set('hl-ver',VER);
   $('#shB').innerHTML=`<span class="tk2">Novedades</span><h2 id="shT" style="margin-top:4px">Gran actualización</h2><ol class="steps" style="margin-top:12px">
   <li><span><b>Tus zapatillas.</b> Kilómetros, carreras, entrenos y vida útil de cada par, con historial. En Perfil.</span></li>
@@ -3760,9 +3767,11 @@ showNews=async function(){if(!A||$('#pfOn')||$('#authOn'))return;if(store.get('h
   if(APPSEEN==null&&db){try{const d=await db.doc('ajustes/app').get();APPSEEN=d.exists?(d.data().ver||''):''}catch(e){APPSEEN=''}}
   store.set('hl-ver',VER);if(APPSEEN===VER)return;APPSEEN=VER;if(db){db.doc('ajustes/app').set({ver:VER,at:new Date().toISOString()}).catch(()=>{})}
   $('#shB').innerHTML=NEWS_HTML();openSheet()};
-const NEWS_HTML=()=>`<span class="tk2">Novedades</span><h2 id="shT">Tu rutina, con o sin reloj</h2><ul class="steps">
-<li><span>Marca una sesión como hecha y anota los minutos si los tienes.</span></li>
-<li><span>Cambia de semana para revisar tus sesiones y el tiempo que dedicaste.</span></li></ul>
+const NEWS_HTML=()=>`<span class="tk2">Novedades</span><h2 id="shT">Llega en tu mejor forma</h2><ul class="steps">
+<li><span><b>Tu estado de forma</b> en Estadísticas → Rendimiento: si estás construyendo, en equilibrio o fresco, y cuándo bajar la carga para llegar a tope a tu próxima carrera.</span></li>
+<li><span><b>Predicciones de carrera</b> para 5 km, 10 km, media y maratón según tus carreras y tu VO₂máx, con la evolución de los dos últimos meses.</span></li>
+<li><span><b>Rutina con o sin reloj:</b> marca sesiones como hechas y revisa otras semanas.</span></li>
+<li><span>Inicio va más rápido y la app funciona mejor con lectores de pantalla.</span></li></ul>
 <button type="button" class="pri" style="width:100%;margin-top:12px" data-newsok="1">Entendido</button>`;
 
 /* 5 km: tres números claros */
@@ -4239,6 +4248,47 @@ route();
 })();
 /* v29 · cada vista anuncia su nombre (título de la página) para lectores de pantalla */
 {const VT={inicio:'Inicio',entrenar:'Entrenar',metricas:'Estadísticas',perfil:'Perfil'};const setT=()=>{try{const v=location.hash.slice(1);const k=VT[v]?v:(typeof cur==='string'&&VT[cur]?cur:(/^(logros|ranking)$/.test(v)?'perfil':''));document.title=(VT[k]?VT[k]+' · ':'')+'Hybrid Lab'}catch(e){}};addEventListener('hashchange',()=>setTimeout(setT,0));setTimeout(setT,800)}
+/* =================== v31 · Claude · estado de forma y predicciones de carrera =================== */
+{
+const ZTSB=[[-99,-30,'Sobrecarga','var(--z5)','Más fatiga de la que puedes absorber. Baja la carga 3-5 días.'],[-30,-10,'Construyendo','var(--z4)','Zona productiva: entrenas duro y el cuerpo se adapta.'],[-10,5,'En equilibrio','var(--good)','Carga y recuperación compensadas.'],[5,25,'Fresco','var(--cy)','Buen momento para competir o para una sesión exigente.'],[25,99,'Perdiendo forma','var(--mut)','Mucho descanso: la forma física empieza a bajar.']];
+const sg0=x=>{const v=Math.round(x||0);return v===0?'0':(v>0?'+':'−')+Math.abs(v)};
+const zOf=t=>ZTSB.find(z=>t>=z[0]&&t<z[1])||ZTSB[2];
+const ddmm=x=>fd(nd(x));
+const nextRace=()=>{try{const t=todayStr();return (typeof EVT!=='undefined'?EVT:[]).filter(e=>e.fecha>=t&&!e.res).sort((a,b)=>a.fecha<b.fecha?-1:1)[0]||null}catch(e){return null}};
+/* simula la carga hasta el día de la carrera: carga media de 28 días y, los últimos 10, al 55 % */
+function raceDay(a,ev){const p=a.pmc;if(!p||!p.length||!ev)return null;const last=p[p.length-1],t=dn(todayStr()),r=dn(ev.fecha),days=r-last.x;if(days<1||days>180)return null;
+  const L28=avg(p.slice(-28).map(x=>x.L))||0,k42=1-Math.exp(-1/42),k7=1-Math.exp(-1/7),tap=Math.min(10,Math.max(0,days-1));
+  const sim=f=>{let c=last.ctl,at=last.atl;for(let d=1;d<=days;d++){const L=d>days-tap?L28*f:L28;const tsb=c-at;if(d===days)return {ctl:c,tsb};c+=(L-c)*k42;at+=(L-at)*k7}return {ctl:c,tsb:c-at}};
+  return {days,keep:sim(1),taper:sim(.55),from:r-tap,ev}}
+function formaHTML(){const a=A,p=a.pmc;if(!p||p.length<30)return '';const P=a.P,z=zOf(P.tsb),c7=P.ctl-(p[p.length-8]||p[0]).ctl,c28=P.ctl-(p[p.length-29]||p[0]).ctl;
+  const pos=v=>clamp((v+40)/65*100,0,100),rd=raceDay(a,nextRace());
+  const ramp=c7>8?['Subida brusca','var(--z5)','Más de 8 puntos en una semana: riesgo de lesión.']:c7>=2?['Progresión sana','var(--good)','Entre 2 y 8 puntos por semana.']:c7>-2?['Estable','var(--mut)','Mantienes tu nivel de carga.']:['Bajando','var(--z4)','Menos carga que tu media: descanso o parón.'];
+  let h=`<div class="glass card anim fm31"><div class="hd"><h3>Tu estado de forma</h3><span class="xs mut">Modelo de carga</span></div>
+  <div class="fmz"><b style="color:${z[3]}">${z[2]}</b><span class="small mut">${z[4]}</span></div>
+  <div class="fmscale" role="img" aria-label="Balance de forma ${sg0(P.tsb)}: ${z[2]}">${ZTSB.map(q=>`<i style="background:${q[3]};flex:${Math.min(q[1],25)-Math.max(q[0],-40)}"></i>`).join('')}<em style="left:${pos(P.tsb)}%"></em></div>
+  <div class="fmlab"><span>Sobrecarga</span><span>Construyendo</span><span>Equilibrio</span><span>Fresco</span></div>
+  <div class="fmk"><div><span>Forma física</span><b class="num">${f(P.ctl,0)}</b><em class="${c28>=0?'up':'dn'}">${sg0(c28)} en 4 sem</em></div><div><span>Fatiga</span><b class="num">${f(P.atl,0)}</b><em>últimos 7 días</em></div><div><span>Balance</span><b class="num" style="color:${z[3]}">${sg0(P.tsb)}</b><em>forma − fatiga</em></div></div>
+  <p class="small" style="margin:10px 0 0"><b style="color:${ramp[1]}">${ramp[0]}</b> <span class="mut">· ${sg(c7,1)} puntos esta semana. ${ramp[2]}</span></p>`;
+  if(rd){const ok=rd.taper.tsb>=5&&rd.taper.tsb<=25;h+=`<div class="fmrace"><span class="tk2">${esc(rd.ev.nombre)} · en ${rd.days} días</span>
+    <p class="small" style="margin:6px 0 0">Si sigues como ahora llegarías con balance <b>${sg0(rd.keep.tsb)}</b> (${zOf(rd.keep.tsb)[2].toLowerCase()}). ${rd.days>3?`Bajando la carga a la mitad desde el <b>${ddmm(rd.from)}</b>, llegarías con <b style="color:${zOf(rd.taper.tsb)[3]}">${sg0(rd.taper.tsb)}</b> (${zOf(rd.taper.tsb)[2].toLowerCase()})${ok?': el punto ideal para competir.':'.'}`:'Ya estás en la semana de la carrera: descansa y mantén solo activaciones cortas.'}</p></div>`}
+  return h+'</div>'}
+/* predicciones: mejor esfuerzo (Riegel) en una ventana de 60 días, frente a los 60 anteriores */
+const DIST=[[5000,'5 km'],[10000,'10 km'],[21097,'Media maratón'],[42195,'Maratón']];
+const riegel=(w,D)=>w.min*60*Math.pow(D/(w.km*1000),D>21100?1.08:1.06);
+function bestIn(from,to){const rs=A.wk.filter(w=>w.disc==='run'&&w.km>=3&&w.min>0&&dn(w.day)>from&&dn(w.day)<=to);if(!rs.length)return null;return rs.reduce((b,w)=>riegel(w,10000)<riegel(b,10000)?w:b)}
+function predHTML(){const a=A,t=dn(todayStr()),now=bestIn(t-60,t),old=bestIn(t-120,t-60);if(!now&&!a.VD)return '';
+  const rows=DIST.map(([D,n])=>{const r=now?riegel(now,D):null,o=old?riegel(old,D):null,v=a.VD?a.predict(D):null,d=r!=null&&o!=null?r-o:null;
+    const tr=d==null?'<span class="mut">–</span>':Math.abs(d)<D/1000*1.5?'<span class="dlt neu"><b>= igual</b></span>':`<span class="dlt ${d<0?'good':'bad'}"><b>${d<0?'▼':'▲'} ${mmss(Math.abs(d))}</b></span>`;
+    return `<div class="pr31"><span>${n}</span><b class="num">${r!=null?hms(r):'–'}</b><span class="mut num">${v!=null?hms(v):'–'}</span>${tr}</div>`}).join('');
+  const hyEv=(typeof EVT!=='undefined'?EVT:[]).filter(e=>e.res&&/hyrox/i.test(e.tipo||e.nombre)).sort((x,y)=>x.fecha<y.fecha?1:-1),hl=hyEv[0],hp=hyEv[1];
+  const hy=hl?`<div class="pr31 hy"><span>HYROX</span><b class="num">${hms(hl.res)}</b><span class="mut">${esc(hl.nombre)}</span>${hp?`<span class="dlt ${hl.res<hp.res?'good':'bad'}"><b>${hl.res<hp.res?'▼':'▲'} ${mmss(Math.abs(hl.res-hp.res))}</b></span>`:'<span></span>'}</div>`:'';
+  return `<div class="glass card anim pr31c"><div class="hd"><h3>Predicciones de carrera</h3><span class="xs mut">Hoy</span></div>
+  <div class="pr31 ph"><span></span><span>Tus carreras</span><span>VO₂máx</span><span>vs hace 2 meses</span></div>${rows}${hy}
+  <p class="xs mut" style="margin:8px 0 0">«Tus carreras» parte de tu mejor esfuerzo de los últimos 60 días${now?` (${f(now.km,1)} km a ${mmss(now.min*60/now.km)}/km, ${ddmm(dn(now.day))})`:''}, extrapolado con la fórmula de Riegel. «VO₂máx» es el techo teórico con tu VO₂máx actual. La diferencia entre ambas es lo que puedes ganar con ritmo y resistencia específica.</p></div>`}
+const _rm31=renderMets;
+renderMets=function(){_rm31.apply(this,arguments);try{if(!A||MT!=='rendimiento'||FL.disc!=='all')return;const c=$('#mets [data-i="ctl"]');const h=formaHTML()+predHTML();if(!h)return;if(c)c.insertAdjacentHTML('beforebegin',h);else{const g=$('#mets .grid');if(g)g.insertAdjacentHTML('afterbegin',h)}animate($('#mets'))}catch(e){}};
+}
+
 
 }
 </script>
