@@ -2,6 +2,11 @@
 
 Un solo contador de versiones para todo el equipo. Debe coincidir con `VER` en `index.html` y con `V` en `sw.js`.
 
+## v53 · Codex — pantallas más claras
+- Inicio prioriza lo de hoy. El progreso, los retos y el registro de bienestar se pueden desplegar.
+- Entrenar deja a mano la sesión y la rutina. Las estadísticas tienen un selector para saltar a cada tema.
+- Perfil agrupa trayectoria, equipamiento y opciones para compartir. El ranking y la cuenta quedan más accesibles.
+
 ## v52 · Codex — perfil de ejemplo aislado
 - La demo funciona con almacenamiento temporal y se abre desde Ajustes o con un enlace directo. Al salir, el perfil guardado sigue disponible.
 
