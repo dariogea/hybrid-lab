@@ -2,6 +2,11 @@
 
 Un solo contador de versiones para todo el equipo. Debe coincidir con `VER` en `index.html` y con `V` en `sw.js`.
 
+## v33 · Claude — liga de amigos
+- Al abrir el perfil de otra persona (enlace `#p=`), botón «Añadir a mi liga de amigos» o «Actualizar sus datos». Se guarda en `amigos/<pid>` y se sincroniza con tu cuenta.
+- **Perfil → Ranking → «Tu liga de amigos»:** clasificación por puntos de temporada con emblema de rango, sesiones y km de 30 días, y antigüedad de los datos de cada amigo. Tocar uno abre la comparativa; desde ahí se le puede quitar. Botones para invitar y para lanzar un reto.
+- Cada perfil compartido lleva un identificador anónimo y estable (`pid`, en `perfil/datos`) para reconocer al mismo amigo cuando envía un enlace nuevo. No incluye datos de salud: solo los agregados que ya llevaba el enlace.
+
 ## v31 · Claude — estado de forma y predicciones de carrera
 - **Estadísticas → Rendimiento → «Tu estado de forma»:** zona actual según el balance (sobrecarga, construyendo, equilibrio, fresco, perdiendo forma) en una escala visual, más forma física, fatiga y balance con su cambio en 4 semanas.
   - Ritmo de progresión semanal: sana, brusca, estable o bajando.
