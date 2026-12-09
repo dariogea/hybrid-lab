@@ -2,6 +2,10 @@
 
 Un solo contador de versiones para todo el equipo. Debe coincidir con `VER` en `index.html` y con `V` en `sw.js`.
 
+## v36 · Codex — preparación del conector de salud
+- Las fichas de analíticas muestran las marcas y los rangos del informe importado. Se retiran las referencias personalizadas incluidas por defecto.
+- Se prepara el conector de Apple Salud y Health Connect. La compilación mantiene la conexión nativa desactivada hasta validar la activación del lanzamiento.
+
 ## v35 · Claude — ranking público mundial, por país y por región
 - **Perfil → Ranking → «Ranking mundial»:** pestañas Mundial, País y Región con los 50 primeros de la temporada y tu posición («#14 de 61»).
 - **Participación opcional:** necesita cuenta. Desde «Ajustes del ranking» se elige alias, país (35 países) y región (comunidades autónomas en España, texto libre en el resto).
