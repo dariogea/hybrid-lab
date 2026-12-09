@@ -464,6 +464,27 @@ input[type=date]{font-size:15px}
 #lpt.dn{border-left-color:var(--z5)}#lpt.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}#lpt b{font:600 17px 'IBM Plex Mono',monospace}#lpt.up b{color:var(--good)}#lpt.dn b{color:var(--z5)}#lpt span{font:400 12px Inter,sans-serif;color:var(--mut)}
 .bat .fx>div{cursor:pointer}.bat .fx>div:hover,.bat .fx>div:focus-visible{border-color:var(--y)}
 .mtl{font:600 18px/1.25 'Space Grotesk',sans-serif;margin-top:6px}.mtl b{color:var(--y)}
+/* v23 comparativas */
+.dlt{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 6px;margin-top:6px}.dlt b{font:600 12px 'IBM Plex Mono',monospace;padding:2px 6px}.dlt span{font:400 11px Inter,sans-serif;color:var(--mut)}
+.dlt.good b{color:var(--good);background:color-mix(in srgb,var(--good) 14%,transparent)}.dlt.bad b{color:var(--z5);background:color-mix(in srgb,var(--z5) 14%,transparent)}.dlt.neu b{color:var(--mut);background:var(--p2)}
+.cmpc .cml2{display:flex;gap:14px;margin:6px 0 4px}.cmpc .cml2 span{display:flex;align-items:center;gap:6px;font:400 11px Inter,sans-serif;color:var(--mut)}.cmpc .cml2 i{width:14px;height:6px;display:inline-block}
+.cmr{display:grid;grid-template-columns:92px minmax(0,1fr) auto auto;align-items:center;gap:8px;padding:7px 0;border-top:1px solid var(--line)}.cmr:first-of-type{border-top:0}
+.cml{font:500 13px Inter,sans-serif;color:var(--ink)}.cmv{font:600 14px 'IBM Plex Mono',monospace;text-align:right;white-space:nowrap}.cmv small{font-size:10px;color:var(--mut)}
+.cmb{display:grid;gap:3px}.cmb i,.cml2 i{height:6px;display:block}.cmb i.p,.cml2 i.p{background:var(--p3)}.cmb i.n.good,.cml2 i.n.good{background:var(--good)}.cmb i.n.bad{background:var(--z5)}.cmb i.n.neu{background:var(--mut)}
+.cmr .dlt{margin:0;justify-content:flex-end;min-width:70px}
+.cmpi .cmr{grid-template-columns:64px auto minmax(0,1fr) auto}.cmpi .cmr .xs{text-align:right}
+/* mapa */
+.mapw{position:relative;margin-top:10px}.mtg{display:inline-grid;grid-template-columns:1fr 1fr;gap:4px;margin-bottom:6px}.mtg button{min-height:34px;padding:0 14px;font-size:12px;background:var(--p2);border:1px solid var(--line);color:var(--ink)}.mtg button.on{background:var(--y);color:#0B0D17;border-color:var(--y)}
+.map2{position:relative;overflow:hidden;background:#11141f;border:1px solid var(--line)}.mtile{display:block;width:100%;height:auto}
+.mzb{position:absolute;right:8px;top:8px;display:grid;gap:4px}.mzb button{width:34px;height:34px;min-height:34px;padding:0;font:600 18px 'IBM Plex Mono',monospace;background:rgba(11,13,23,.85);border:1px solid var(--line);color:var(--ink)}
+.matt{position:absolute;right:6px;bottom:4px;font:400 9px Inter,sans-serif;color:rgba(255,255,255,.65);background:rgba(11,13,23,.6);padding:1px 4px}
+.elev{margin-top:8px}.elev svg{display:block;width:100%;height:70px;margin-top:4px}
+/* cuenta */
+.cld{margin-top:12px;padding:12px;background:var(--p2);border:1px solid var(--line)}.cdot{width:10px;height:10px;border-radius:50%;flex:none}.cdot.ok{background:var(--good)}.cdot.busy{background:var(--y);animation:pulse 1s infinite alternate}.cdot.err{background:var(--z5)}
+@keyframes pulse{to{opacity:.35}}
+.pwr{display:flex;gap:6px}.pwr input{flex:1;min-width:0}.pwr button{min-height:44px;padding:0 12px}
+.onbl{display:grid;gap:4px;padding:12px;margin-bottom:12px;background:var(--p2);border:1px solid var(--y)}.onbl button{margin-top:6px;min-height:46px}
+.sheet{z-index:92}
 </style>
 <div class="timer" id="timer" role="status" aria-live="polite"><div class="tr2"><svg viewBox="0 0 56 56"><circle cx="28" cy="28" r="24" fill="none" stroke="var(--p3)" stroke-width="5"/><circle id="tArc" cx="28" cy="28" r="24" fill="none" stroke="var(--y)" stroke-width="5" stroke-dasharray="151 200"/></svg><div class="tn" id="tNum">1:30</div></div><div><b style="font:600 16px 'Space Grotesk','Helvetica Neue',Arial,sans-serif;text-transform:none">Descanso</b><div class="xs mut" id="tLab">Siguiente serie</div></div><div class="row" style="flex-wrap:nowrap;gap:6px"><button type="button" id="tAdd" style="min-height:40px;padding:0 10px">+15 s</button><button type="button" id="tStop" style="min-height:40px;padding:0 10px">Fin</button></div></div>
 <script>
@@ -480,18 +501,20 @@ const LocalDB=(()=>{
   const snap=(c,ord)=>{let docs=[...mem.entries()].filter(([k])=>colOf(k)===c).map(([k,v])=>({id:k.slice(c.length+1),data:()=>v}));if(ord){const [f,dir]=ord;docs.sort((a,b)=>{const x=a.data()[f],y=b.data()[f];return (x>y?1:x<y?-1:0)*(dir==='desc'?-1:1)})}return {docs,size:docs.length,empty:!docs.length}};
   const notify=c=>{(subs[c]||[]).forEach(s=>{try{s.cb(snap(c,s.ord))}catch(e){}})};
   const clone=v=>JSON.parse(JSON.stringify(v));
+  const hooks=[];const hook=(p,ex)=>{hooks.forEach(h=>{try{h(p,ex)}catch(e){}})};
   function doc(path){return {id:path.slice(path.lastIndexOf('/')+1),
     async get(){const v=mem.get(path);return {exists:v!==undefined,id:path.slice(path.lastIndexOf('/')+1),data:()=>v}},
-    async set(data){const v=clone(data);mem.set(path,v);await tx('readwrite',s=>s.put(v,path));persistLS();notify(colOf(path))},
-    async delete(){mem.delete(path);await tx('readwrite',s=>s.delete(path));persistLS();notify(colOf(path))}}}
+    async set(data){const v=clone(data);mem.set(path,v);await tx('readwrite',s=>s.put(v,path));persistLS();notify(colOf(path));hook(path,true)},
+    async delete(){mem.delete(path);await tx('readwrite',s=>s.delete(path));persistLS();notify(colOf(path));hook(path,false)}}}
   function collection(c,ord){return {doc:id=>doc(c+'/'+id),
     async add(data){const id=Date.now().toString(36)+Math.random().toString(36).slice(2,8);await doc(c+'/'+id).set(data);return {id}},
     async get(){return snap(c,ord)},orderBy:(f,dir)=>collection(c,[f,dir||'asc']),
     onSnapshot(cb){const s={cb,ord};(subs[c]=subs[c]||[]).push(s);setTimeout(()=>cb(snap(c,ord)),0);return ()=>{subs[c]=subs[c].filter(x=>x!==s)}}}}
   async function exportAll(){return Object.fromEntries(mem)}
-  async function importAll(obj,replace){if(replace){mem.clear();await tx('readwrite',s=>s.clear())}for(const [k,v] of Object.entries(obj||{})){mem.set(k,v);await tx('readwrite',s=>s.put(v,k))}persistLS();Object.keys(subs).forEach(notify)}
+  async function importAll(obj,replace){if(replace){mem.clear();await tx('readwrite',s=>s.clear())}for(const [k,v] of Object.entries(obj||{})){mem.set(k,v);await tx('readwrite',s=>s.put(v,k));hook(k,true)}persistLS();Object.keys(subs).forEach(notify)}
+  async function putRaw(k,v){if(v===null){mem.delete(k);await tx('readwrite',s=>s.delete(k))}else{mem.set(k,v);await tx('readwrite',s=>s.put(v,k))}persistLS();notify(colOf(k))}
   async function wipe(){mem.clear();await tx('readwrite',s=>s.clear());persistLS();Object.keys(subs).forEach(notify)}
-  return {init,doc,collection,exportAll,importAll,wipe,local:true};
+  return {init,doc,collection,exportAll,importAll,wipe,putRaw,keys:()=>[...mem.keys()],raw:k=>mem.get(k),onWrite:f=>hooks.push(f),local:true};
 })();
 
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
@@ -2197,14 +2220,13 @@ const _hy14=hyHTML;
 hyHTML=function(){const h=_hy14();if(!h)return h;return h.replace('<div class="hyseg">',`<button type="button" class="rcstart" data-rc="start">${dIcon('hyrox',18)} Empezar modo carrera</button><p class="xs mut" style="margin:6px 0 10px">Cronómetro por tramos que compara en directo con este plan. Sirve para el día de la carrera y para simulacros.</p>${simsHTML()}<div class="hyseg">`)};
 
 /* ---------- novedades ---------- */
-const VER='22';
+const VER='23';
 function showNews(){if(store.get('hl-ver')===VER||!A||document.getElementById('pfOn'))return;store.set('hl-ver',VER);
   $('#shB').innerHTML=`<span class="tk2">Novedades</span><h2 id="shT" style="margin-top:4px">Gran actualización</h2><ol class="steps" style="margin-top:12px">
-  <li><span><b>Plan que se adapta.</b> Si un día no entrenas, pásala a otro día, sáltala o cuenta lo que hiciste. Cualquier actividad del reloj cuenta.</span></li>
-  <li><span><b>Objetivos semanales</b> fácil, medio o difícil, que dan puntos de ranking y logros.</span></li>
-  <li><span><b>Ranking vivo.</b> Avisos de subidas y bajadas, 45 logros nuevos y recompensas: marcos, títulos y temas.</span></li>
-  <li><span><b>Tarjeta de atleta</b> con tu foto, rango y estadísticas, lista para compartir.</span></li>
-  <li><span><b>Progreso</b> de HYROX, running y fuerza, y la batería explicada por partes.</span></li></ol>
+  <li><span><b>Comparativas.</b> Cada dato se compara con el periodo anterior: verde si mejoras, rojo si empeoras.</span></li>
+  <li><span><b>Mapa real</b> debajo de tus rutas, con perfil de desnivel. La vista 3D sigue disponible.</span></li>
+  <li><span><b>Datos que no se pierden.</b> Corregido: al subir el zip a veces no se guardaba.</span></li>
+  <li><span><b>Cuentas</b> para entrar desde cualquier dispositivo (en cuanto se active el servidor).</span></li></ol>
   <button type="button" class="pri" style="width:100%;margin-top:12px" data-newsok="1">Entendido</button>`;openSheet()}
 
 function afterBoot(){const r=store.get(RKEY);if(r&&r.t0&&Date.now()-r.t0<6*36e5){RACE=r;openRace()}else{if(r)store.set(RKEY,null);setTimeout(showNews,900)}}
@@ -2290,10 +2312,10 @@ async function pfSubmit(){pfRead();const edit=$('#pfOn').dataset.edit==='1',msg=
   const el=$('#pfOn');if(el)el.remove();_plan=null;renderAll();toast(edit?'Perfil actualizado':`¡Bienvenido, ${P.nombre.split(' ')[0]}!`)}
 async function pfPhoto(file){if(!file)return;try{const url=URL.createObjectURL(file),im=new Image();await new Promise((ok,ko)=>{im.onload=ok;im.onerror=ko;im.src=url});const S=256,c=document.createElement('canvas');c.width=c.height=S;const g=c.getContext('2d'),m=Math.min(im.width,im.height);g.drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,S,S);URL.revokeObjectURL(url);pfRead();PFS.foto=c.toDataURL('image/jpeg',.82);pfDraw($('#pfOn').dataset.edit==='1')}catch(e){toast('No se pudo leer la foto')}}
 function accountHTML(){const nm=PERF.nombre||'Atleta',a=pfAge(PERF.nac);
-  return `<div class="glass card anim acct"><div class="row" style="gap:12px;flex-wrap:nowrap;align-items:center"><div class="pfav sm">${PERF.foto?`<img src="${PERF.foto}" alt="">`:`<span>${esc(initials(nm))}</span>`}</div><div style="min-width:0;flex:1"><b style="font:700 19px 'Space Grotesk',sans-serif">${esc(nm)}</b><div class="xs mut">${PERF.usuario?'@'+esc(PERF.usuario)+' · ':''}${a?a+' años · ':''}${PERF.altura?PERF.altura+' cm · ':''}${PERF.peso?f(PERF.peso,1)+' kg':''}</div></div></div>
+  return `<div class="glass card anim acct"><div class="row" style="gap:12px;flex-wrap:nowrap;align-items:center"><div class="pfav sm">${PERF.foto?`<img src="${PERF.foto}" alt="">`:`<span>${esc(initials(nm))}</span>`}</div><div style="min-width:0;flex:1"><b style="font:700 19px 'Space Grotesk',sans-serif">${esc(nm)}</b><div class="xs mut">${[PERF.usuario?'@'+esc(PERF.usuario):'',a?a+' años':'',PERF.altura?PERF.altura+' cm':'',PERF.peso?f(PERF.peso,1)+' kg':''].filter(Boolean).join(' · ')}</div></div></div>
   <div class="acgrid"><button type="button" data-pfedit="0">Datos personales</button><button type="button" data-pfedit="1">Cuerpo</button><button type="button" data-pfedit="2">Deporte y objetivos</button><button type="button" data-pfedit="3">Privacidad</button></div>
   <div class="row" style="gap:8px;margin-top:10px">${STANDALONE?'<button type="button" class="xs" data-bkp="1" style="min-height:38px;padding:0 12px">Exportar mis datos</button>':''}<button type="button" class="xs" data-pfreset="1" style="min-height:38px;padding:0 12px">Repetir configuración inicial</button></div>
-  <p class="xs mut" style="margin:8px 0 0">Perfil local: vive en este dispositivo. Para usarlo en varios dispositivos a la vez hará falta una cuenta en la nube (pendiente).</p></div>`}
+  <div id="acctCloud">${typeof cloudHTML==='function'?cloudHTML():''}</div></div>`}
 const _rpf21=renderPerfil;
 renderPerfil=function(){_rpf21();if(PT!=='ajustes')return;const box=$('#perfil');if(box)box.insertAdjacentHTML('afterbegin',accountHTML())};
 function checkProfileSetup(){if(PERF.onb||!H||$('#pfOn')||$('#race')||$('#pub')||$('#rto'))return;openProfileSetup(false,0)}
@@ -2568,11 +2590,161 @@ document.addEventListener('click',async e=>{const t=e.target;if(!t.closest)retur
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#celeb'))closeCeleb()});
 
+/* =================== v23 · comparativas con el periodo anterior, mapa real de la ruta =================== */
+const avgF=(rows,k)=>{const v=rows.map(r=>r[k]).filter(x=>x!=null&&isFinite(x));return v.length?avg(v):null};
+function perAt(from,to,disc){const inR=d=>{const x=dn(d);return x>=from&&x<=to};const allW=A.wk.filter(w=>inR(w.day)),tr=allW.filter(w=>w.disc!=='walk'),ws=!disc||disc==='all'?tr:tr.filter(w=>w.disc===disc);
+  return {from,to,inR,allW,tr,ws,days:H.daily.filter(r=>inR(r.d)),weeks:Math.max(1,(to-from+1)/7)}}
+const lastIn=(arr,P)=>{const v=(arr||[]).filter(p=>P.inR(p[0]));return v.length?v[v.length-1][1]:null};
+const runPace=P=>{const r=P.tr.filter(w=>w.disc==='run'&&w.km>=1&&w.min);const km=sum(r.map(w=>w.km));return km?sum(r.map(w=>w.min))*60/km:null};
+/* [valor, mejor: 1 sube / -1 baja / 0 neutro, decimales, unidad, modo: '%' o 'abs'] */
+const CM={
+ 'Sesiones':[P=>P.ws.length,1,0,'','%'],'Tiempo':[P=>sum(P.ws.map(w=>w.min||0))/60,1,1,'h','%'],'Carga':[P=>sum(P.ws.map(w=>w.trimp||0)),1,0,'','%'],
+ 'Distancia':[P=>sum(P.tr.filter(w=>w.disc==='run').map(w=>w.km||0)),1,1,'km','%'],'Kilómetros':[P=>sum(P.tr.filter(w=>w.disc==='run').map(w=>w.km||0)),1,1,'km','%'],
+ 'HRV':[P=>avgF(P.days,'hrv'),1,0,'ms','abs'],'Pulso en reposo':[P=>avgF(P.days,'rhr'),-1,0,'ppm','abs'],'Pasos':[P=>avgF(P.days,'steps'),1,0,'','%'],
+ 'Kcal activas':[P=>avgF(P.days,'kcal'),1,0,'','%'],'Ejercicio':[P=>avgF(P.days,'exmin'),1,0,'min','%'],'Pulso caminando':[P=>avgF(P.days,'walkhr'),-1,0,'ppm','abs'],
+ 'Respiración':[P=>avgF(P.days,'resp'),0,1,'rpm','abs'],'VO₂ máx':[P=>lastIn(H.vo2,P),1,1,'','abs'],'Peso':[P=>lastIn(H.mass,P),0,1,'kg','abs'],
+ 'Ritmo medio':[P=>runPace(P),-1,0,'pace','abs'],'Carga por sesión':[P=>P.ws.length?sum(P.ws.map(w=>w.trimp||0))/P.ws.length:null,0,0,'','%'],
+ 'Densidad':[P=>{const v=P.ws.filter(w=>w.tpm);return v.length?avg(v.map(w=>w.tpm)):null},1,2,'','abs'],'Días sin entrenar':[P=>{const s=new Set(P.tr.map(w=>w.day));return (P.to-P.from+1)-s.size},-1,0,'','abs']};
+function cmpVal(def,now,prev){const [,better,dec,unit,mode]=def;if(now==null||prev==null||!isFinite(now)||!isFinite(prev))return null;const d=now-prev;
+  const pct=prev?d/Math.abs(prev)*100:null,small=mode==='%'?(pct!=null&&Math.abs(pct)<2):Math.abs(d)<(unit==='pace'?2:dec?.05:.5);
+  const cls=small||!better?'neu':(d*better>0?'good':'bad'),ar=small?'=':d>0?'▲':'▼';
+  let txt;if(small)txt='igual';else if(unit==='pace')txt=(d>0?'+':'−')+mmss(Math.abs(d))+'/km';else if(mode==='%'&&pct!=null)txt=(d>0?'+':'−')+f(Math.abs(pct),0)+' %';else txt=(d>0?'+':'−')+f(Math.abs(d),dec)+(unit&&unit!=='pace'?' '+unit:'');
+  return {cls,ar,txt,d,pct}}
+const fmtV=(def,v)=>v==null?'–':def[3]==='pace'?mmss(v):f(v,def[2]);
+function prevOf(Pd){if(!Pd||Pd.per==='all')return null;const L=Pd.to-Pd.from+1;return {P:perAt(Pd.from-L,Pd.from-1,Pd.disc),L}}
+const perLab=L=>L===7?'la semana anterior':L===30?'los 30 días anteriores':L===90?'los 90 días anteriores':L===365?'el año anterior':`los ${L} días anteriores`;
+function decorate(root,Pd){if(!root||!A)return;const pv=prevOf(Pd);if(!pv)return;const cur=perAt(Pd.from,Pd.to,Pd.disc);
+  root.querySelectorAll('.card').forEach(c=>{if(c.querySelector('.dlt'))return;const h=c.querySelector('.hd h3');if(!h)return;const def=CM[h.textContent.trim()];if(!def)return;
+    const r=cmpVal(def,def[0](cur),def[0](pv.P));const host=c.querySelector('.hd > div');if(!host)return;
+    host.insertAdjacentHTML('beforeend',r?`<div class="dlt ${r.cls}" title="Frente a ${perLab(pv.L)}"><b>${r.ar} ${r.txt}</b><span>vs ${pv.L===7?"semana anterior":pv.L+" d anteriores"}</span></div>`:`<div class="dlt neu"><span>Sin datos de ${perLab(pv.L)}</span></div>`)})}
+function cmpCardHTML(Pd){const pv=prevOf(Pd);if(!pv)return '';const cur=perAt(Pd.from,Pd.to,'all');
+  const keys=['Sesiones','Tiempo','Carga','Distancia','Ritmo medio','HRV','Pulso en reposo','Pasos'];let good=0,bad=0;
+  const rows=keys.map(k=>{const d=CM[k],a=d[0](cur),b=d[0](pv.P),r=cmpVal(d,a,b);if(!r)return '';if(r.cls==='good')good++;if(r.cls==='bad')bad++;
+    const mx=Math.max(Math.abs(a||0),Math.abs(b||0))||1,inv=d[3]==='pace';const wa=inv?(Math.min(a,b)/a)*100:Math.abs(a)/mx*100,wb=inv?(Math.min(a,b)/b)*100:Math.abs(b)/mx*100;
+    return `<div class="cmr"><span class="cml">${k}</span><div class="cmb"><i class="p" style="width:${wb}%"></i><i class="n ${r.cls}" style="width:${wa}%"></i></div><b class="cmv">${fmtV(d,a)}${d[3]&&d[3]!=='pace'?`<small> ${d[3]}</small>`:''}</b><span class="dlt ${r.cls}"><b>${r.ar} ${r.txt}</b></span></div>`}).join('');
+  if(!rows)return '';
+  return `<div class="glass card anim cmpc" style="grid-column:1/-1"><div class="hd"><h3>Frente a ${perLab(pv.L)}</h3><span class="xs"><b style="color:var(--good)">${good} mejor</b> · <b style="color:var(--z5)">${bad} peor</b></span></div><div class="cml2"><span><i class="p"></i>Antes</span><span><i class="n good"></i>Ahora</span></div>${rows}</div>`}
+const _rr23=renderResumen;
+renderResumen=function(){_rr23();const g=$('#rGrid');if(!g||!A)return;const Pd=period({per:RP,disc:'all',ex:''});const h=cmpCardHTML(Pd);
+  if(h){const car=g.firstElementChild&&g.firstElementChild.querySelector('#car')?g.firstElementChild:null;car?car.insertAdjacentHTML('afterend',h):g.insertAdjacentHTML('afterbegin',h)}decorate(g,Pd);animate(g)};
+const _rm23=renderMets;
+renderMets=function(){_rm23();const dm=MT==='rendimiento'||MT==='avanzado';decorate($('#mets'),period({disc:dm?FL.disc:'all',ex:''}))};
+/* en la ficha de cada métrica: 7, 30 y 90 días frente al periodo anterior */
+const IK={hrv:'HRV',rhr:'Pulso en reposo',steps:'Pasos',walkhr:'Pulso caminando',resp:'Respiración',vo2:'VO₂ máx',freq:'Sesiones',load:'Tiempo',trimp:'Carga',paces:'Ritmo medio',tpm:'Densidad',peso:'Peso'};
+const _oi23=openInfo;
+openInfo=function(k,v){_oi23(k,v);const key=IK[k],b=$('#shB');if(!key||!b||!A)return;const d=CM[key],t=A.end;
+  const rows=[7,30,90].map(L=>{const a=d[0](perAt(t-L+1,t,'all')),p=d[0](perAt(t-2*L+1,t-L,'all')),r=cmpVal(d,a,p);return `<div class="cmr"><span class="cml">${L} días</span><b class="cmv">${fmtV(d,a)}${d[3]&&d[3]!=='pace'?`<small> ${d[3]}</small>`:''}</b><span class="xs mut">antes ${fmtV(d,p)}</span>${r?`<span class="dlt ${r.cls}"><b>${r.ar} ${r.txt}</b></span>`:'<span class="dlt neu"><b>–</b></span>'}</div>`}).join('');
+  const h=`<h4>Comparado con el periodo anterior</h4><div class="cmpi">${rows}</div>`;const y=b.querySelector('.you');y?y.insertAdjacentHTML('afterend',h):b.insertAdjacentHTML('beforeend',h)};
+
+/* ---------- mapa real debajo de la ruta ---------- */
+const MZ={};
+const lon2x=(lon,z)=>(lon+180)/360*256*2**z,lat2y=(lat,z)=>{const s=Math.sin(lat*Math.PI/180);return (.5-Math.log((1+s)/(1-s))/(4*Math.PI))*256*2**z};
+function mapTiles(w){const T=w.track;if(!T||T.length<3)return '';const W=400,Hh=300,pd=16,la=T.map(p=>p[1]),lo=T.map(p=>p[2]);
+  let z=17;for(;z>3;z--){const dx=lon2x(Math.max(...lo),z)-lon2x(Math.min(...lo),z),dy=lat2y(Math.min(...la),z)-lat2y(Math.max(...la),z);if(dx<=W-2*pd&&dy<=Hh-2*pd)break}
+  z=clamp(z+(MZ[w.id]||0),3,18);const cx=(lon2x(Math.min(...lo),z)+lon2x(Math.max(...lo),z))/2,cy=(lat2y(Math.min(...la),z)+lat2y(Math.max(...la),z))/2,x0=cx-W/2,y0=cy-Hh/2;
+  const n=2**z,tiles=[];for(let tx=Math.floor(x0/256);tx<=Math.floor((x0+W)/256);tx++)for(let ty=Math.floor(y0/256);ty<=Math.floor((y0+Hh)/256);ty++){if(ty<0||ty>=n)continue;const s='abcd'[(tx+ty)%4&3];tiles.push(`<image href="https://${s}.basemaps.cartocdn.com/dark_all/${z}/${((tx%n)+n)%n}/${ty}@2x.png" x="${(tx*256-x0).toFixed(1)}" y="${(ty*256-y0).toFixed(1)}" width="256.5" height="256.5" onerror="this.remove()"/>`)}
+  const X=p=>(lon2x(p[2],z)-x0).toFixed(1),Y=p=>(lat2y(p[1],z)-y0).toFixed(1);
+  const R=cfg.rhr||w.rhrRef||A.RHR,MX=A.M,hz=t=>{if(!w.hr)return null;let b=w.hr[0];for(const q of w.hr){if(q[0]>t)break;b=q}const x=(b[1]-R)/(MX-R);return x<.6?0:x<.7?1:x<.8?2:x<.9?3:4};
+  let seg='';for(let i=1;i<T.length;i++){const zz=hz(T[i][0]),col=zz==null?'var(--y)':ZC[zz];seg+=`<line x1="${X(T[i-1])}" y1="${Y(T[i-1])}" x2="${X(T[i])}" y2="${Y(T[i])}" stroke="${col}" stroke-width="4" stroke-linecap="round"/>`}
+  const km=(w.splits||[]).filter(s=>!s.part).map(s=>{let i=0;for(let k=0;k<T.length;k++){if(T[k][0]>s.t1)break;i=k}return `<g><circle cx="${X(T[i])}" cy="${Y(T[i])}" r="8" fill="#0B0D17" stroke="var(--y)" stroke-width="2"/><text x="${X(T[i])}" y="${+Y(T[i])+3.5}" text-anchor="middle" font-size="9" font-weight="700" fill="var(--y)" font-family="IBM Plex Mono">${s.km}</text></g>`}).join('');
+  const L=T.length-1;
+  return `<svg viewBox="0 0 ${W} ${Hh}" class="mtile" role="img" aria-label="Mapa del recorrido"><rect width="${W}" height="${Hh}" fill="#11141f"/><g opacity=".95">${tiles.join('')}</g><path d="M${T.map(p=>X(p)+','+Y(p)).join('L')}" fill="none" stroke="#0B0D17" stroke-width="8" stroke-linejoin="round" stroke-linecap="round" opacity=".7"/>${seg}${km}<circle cx="${X(T[0])}" cy="${Y(T[0])}" r="7" fill="var(--good)" stroke="#0B0D17" stroke-width="2.5"/><rect x="${X(T[L])-6}" y="${Y(T[L])-6}" width="12" height="12" fill="var(--z5)" stroke="#0B0D17" stroke-width="2.5"/></svg>
+  <div class="mzb"><button type="button" data-mz="1" data-mzid="${esc(w.id)}" aria-label="Acercar">+</button><button type="button" data-mz="-1" data-mzid="${esc(w.id)}" aria-label="Alejar">−</button></div><span class="matt">© OpenStreetMap · © CARTO</span>`}
+function elevHTML(w){const T=w.track;if(!T||T.length<3)return '';const e=T.map(p=>p[3]??0),W=400,Hh=70,t0=T[0][0],t1=T[T.length-1][0]||1,mn=Math.min(...e),mx=Math.max(...e),sp=mx-mn||1;
+  let up=0,dn2=0;for(let i=1;i<e.length;i++){const d=e[i]-e[i-1];if(d>0)up+=d;else dn2-=d}
+  const pts=T.map((p,i)=>`${((p[0]-t0)/(t1-t0)*W).toFixed(1)},${(Hh-4-(e[i]-mn)/sp*(Hh-14)).toFixed(1)}`).join(' ');
+  return `<div class="elev"><div class="row" style="justify-content:space-between"><span class="xs mut">Perfil de desnivel</span><span class="xs"><b style="color:var(--good)">▲ ${f(up,0)} m</b> · <b style="color:var(--z5)">▼ ${f(dn2,0)} m</b> · ${f(mn,0)}–${f(mx,0)} m</span></div><svg viewBox="0 0 ${W} ${Hh}" preserveAspectRatio="none"><polygon points="0,${Hh} ${pts} ${W},${Hh}" fill="var(--cy)" opacity=".18"/><polyline points="${pts}" fill="none" stroke="var(--cy)" stroke-width="1.6"/></svg></div>`}
+const _mb23=mapBox;
+mapBox=function(w){if(!w.track)return '';const v=store.get('hl-mview')||'map';
+  return `<div class="mapw" data-mw="${esc(w.id)}"><div class="mtg" role="tablist" aria-label="Vista del recorrido"><button type="button" role="tab" data-mview="map" class="${v==='map'?'on':''}" aria-selected="${v==='map'}">Mapa</button><button type="button" role="tab" data-mview="3d" class="${v==='3d'?'on':''}" aria-selected="${v==='3d'}">3D</button></div><div class="mvmap map2" ${v==='map'?'':'hidden'}>${mapTiles(w)}</div><div class="mv3d" ${v==='3d'?'':'hidden'}>${_mb23(w)}</div>${elevHTML(w)}</div>`};
+document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;
+  const mv=t.closest('[data-mview]');if(mv){e.preventDefault();const v=mv.dataset.mview;store.set('hl-mview',v);$$('.mapw').forEach(m=>{m.querySelector('.mvmap').hidden=v!=='map';m.querySelector('.mv3d').hidden=v!=='3d';m.querySelectorAll('[data-mview]').forEach(b=>{const on=b.dataset.mview===v;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)})});return}
+  const mz=t.closest('[data-mz]');if(mz){e.preventDefault();const id=mz.dataset.mzid;MZ[id]=clamp((MZ[id]||0)+(+mz.dataset.mz),-6,4);const w=A.wk.find(x=>String(x.id)===id)||(H.workouts||[]).find(x=>String(x.id)===id);const box=mz.closest('.mvmap');if(w&&box)box.innerHTML=mapTiles(w);return}});
+const _ra23=renderAll;
+renderAll=function(){_ra23();if(H&&!PERF.onb&&!$('#pfOn'))setTimeout(()=>{try{checkProfileSetup()}catch(e){}},900)};
+
+/* =================== v23 · cuentas de usuario y copia en la nube (Supabase) =================== */
+/* La URL y la clave pública (anon) del proyecto son públicas por diseño: la seguridad la ponen
+   las políticas RLS de la tabla, que solo dejan leer y escribir las filas del propio usuario. */
+const CLOUD_DEF={url:'',key:''};
+const cloudCfg=()=>{const o=store.get('hl-cloudcfg')||{};return {url:(o.url||CLOUD_DEF.url||'').trim().replace(/\/+$/,''),key:(o.key||CLOUD_DEF.key||'').trim()}};
+const cloudReady=()=>STANDALONE&&!!cloudCfg().url&&!!cloudCfg().key&&typeof LocalDB!=='undefined';
+const AUTH_HASH=/access_token=|error_description=|type=recovery/.test(location.hash)?location.hash:null;
+let SB=null,CUSER=null,CQ2=new Set(),CAPPLY=false,_cpT=null;const CS={busy:false,last:store.get('hl-csync')||0,err:''};
+let DBTS=store.get('hl-dbts')||{};const saveTS=()=>store.set('hl-dbts',DBTS);
+if(typeof LocalDB!=='undefined'&&LocalDB.onWrite)LocalDB.onWrite(p=>{if(CAPPLY)return;DBTS[p]=Date.now();saveTS();if(CUSER){CQ2.add(p);clearTimeout(_cpT);_cpT=setTimeout(cloudPush,2500)}});
+const AUERR=e=>{const m=String((e&&e.message)||e||'');return /Invalid login/i.test(m)?'Email o contraseña incorrectos.':/already registered|already exists/i.test(m)?'Ya existe una cuenta con ese email. Inicia sesión.':/not confirmed/i.test(m)?'Confirma tu email con el enlace que te hemos enviado y vuelve a entrar.':/Password should|at least/i.test(m)?'La contraseña debe tener al menos 8 caracteres.':/rate limit|too many/i.test(m)?'Demasiados intentos. Espera unos minutos.':/Failed to fetch|NetworkError|network/i.test(m)?'Sin conexión con el servidor. Revisa tu internet.':/relation .*docs.* does not exist|schema cache/i.test(m)?'Falta crear la tabla en el servidor (paso SQL).':'No se pudo completar: '+m.slice(0,120)};
+async function sbInit(){if(SB)return SB;if(!cloudReady())return null;
+  try{if(!window.supabase)await loadScript('vendor/supabase.js');const c=cloudCfg();if(AUTH_HASH&&location.hash!==AUTH_HASH)history.replaceState(null,'',location.pathname+location.search+AUTH_HASH);
+    SB=window.supabase.createClient(c.url,c.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:'hl-auth'}});
+    const {data}=await SB.auth.getSession();CUSER=data&&data.session?data.session.user:null;
+    SB.auth.onAuthStateChange((ev,s)=>{const was=CUSER&&CUSER.id;CUSER=s?s.user:null;if(ev==='PASSWORD_RECOVERY')setTimeout(()=>openAuth('newpass'),300);if(CUSER&&CUSER.id!==was)cloudPull(true);refreshAcct()});
+    return SB}catch(e){SB=null;CS.err=AUERR(e);return null}}
+async function cloudPull(reload){if(!SB||!CUSER||CS.busy||!db||!db.local)return;CS.busy=true;CS.err='';refreshAcct();let changed=0;
+  try{const remote={};for(let i=0;;i+=1000){const {data,error}=await SB.from('docs').select('path,updated_at').range(i,i+999);if(error)throw error;data.forEach(r=>remote[r.path]=Date.parse(r.updated_at));if(data.length<1000)break}
+    const get=Object.keys(remote).filter(p=>LocalDB.raw(p)===undefined||remote[p]>(DBTS[p]||0)+1000);
+    for(let i=0;i<get.length;i+=40){const {data,error}=await SB.from('docs').select('path,data,updated_at').in('path',get.slice(i,i+40));if(error)throw error;CAPPLY=true;try{for(const r of data){await LocalDB.putRaw(r.path,r.data);DBTS[r.path]=Date.parse(r.updated_at);changed++}}finally{CAPPLY=false}}
+    LocalDB.keys().filter(p=>!(p in remote)||(DBTS[p]||0)>remote[p]+1000).forEach(p=>CQ2.add(p));saveTS();CS.last=Date.now();store.set('hl-csync',CS.last)}
+  catch(e){CS.err=AUERR(e)}finally{CS.busy=false}
+  if(!CS.err&&CQ2.size)await cloudPush();refreshAcct();
+  if(changed&&reload){toast(`Datos de tu cuenta descargados (${changed})`);setTimeout(()=>location.reload(),900)}}
+async function cloudPush(){if(!SB||!CUSER||CS.busy||!CQ2.size)return;if(!navigator.onLine){CS.err='Sin conexión: se subirá al volver internet.';refreshAcct();return}
+  CS.busy=true;refreshAcct();const paths=[...CQ2];CQ2.clear();
+  try{const up=[],del=[];paths.forEach(p=>{const v=LocalDB.raw(p);if(v===undefined)del.push(p);else up.push({user_id:CUSER.id,path:p,data:v,updated_at:new Date(DBTS[p]||Date.now()).toISOString()})});
+    let b=[],sz=0;const flush=async()=>{if(!b.length)return;const {error}=await SB.from('docs').upsert(b,{onConflict:'user_id,path'});if(error)throw error;b=[];sz=0};
+    for(const r of up){const s=JSON.stringify(r.data).length;if(sz+s>1.5e6)await flush();b.push(r);sz+=s}await flush();
+    for(let i=0;i<del.length;i+=100){const {error}=await SB.from('docs').delete().in('path',del.slice(i,i+100));if(error)throw error}
+    CS.last=Date.now();store.set('hl-csync',CS.last);CS.err=''}
+  catch(e){paths.forEach(p=>CQ2.add(p));CS.err=AUERR(e)}finally{CS.busy=false;refreshAcct()}}
+addEventListener('online',()=>{if(CUSER&&CQ2.size)cloudPush()});
+const ago=t=>{if(!t)return 'nunca';const s=(Date.now()-t)/1000;return s<60?'ahora mismo':s<3600?`hace ${Math.round(s/60)} min`:s<86400?`hace ${Math.round(s/3600)} h`:new Date(t).toLocaleDateString('es-ES',{day:'numeric',month:'short'})};
+function cloudHTML(){if(!STANDALONE)return '';
+  if(!cloudReady())return `<p class="xs mut" style="margin:10px 0 0">Tu perfil y tus datos viven en este dispositivo. Las cuentas en la nube aún no están activadas. <a href="#" class="y" data-cfgcloud="1">Configurar servidor</a></p>`;
+  if(!CUSER)return `<div class="cld"><b>Guarda tus datos en tu cuenta</b><p class="xs mut" style="margin:4px 0 10px">Entra desde el móvil, el ordenador o la app con tu email y tus datos aparecen solos, sin volver a subir el zip.</p><div class="row" style="gap:8px"><button type="button" class="pri" data-auth="signup" style="flex:1">Crear cuenta</button><button type="button" data-auth="login" style="flex:1">Iniciar sesión</button></div></div>`;
+  return `<div class="cld"><div class="row" style="justify-content:space-between;align-items:center;gap:8px"><span><b>${esc(CUSER.email||'Cuenta')}</b><span class="xs mut" style="display:block">${CS.busy?'Sincronizando…':'Sincronizado '+ago(CS.last)}${CQ2.size&&!CS.busy?` · ${CQ2.size} cambios pendientes`:''}</span></span><span class="cdot ${CS.err?'err':CS.busy?'busy':'ok'}" aria-hidden="true"></span></div>${CS.err?`<p class="xs" style="color:var(--z5);margin:6px 0 0">${esc(CS.err)}</p>`:''}
+  <div class="row" style="gap:8px;margin-top:10px"><button type="button" class="xs" data-csync="1" style="min-height:38px;padding:0 12px">Sincronizar ahora</button><button type="button" class="xs" data-auth="logout" style="min-height:38px;padding:0 12px">Cerrar sesión</button><button type="button" class="xs" data-auth="pass" style="min-height:38px;padding:0 12px">Cambiar contraseña</button><button type="button" class="xs" data-cdel="1" style="min-height:38px;padding:0 12px;color:var(--z5)">Borrar cuenta</button></div></div>`}
+function refreshAcct(){const el=$('#acctCloud');if(el)el.innerHTML=cloudHTML()}
+function openAuth(mode){if(!SB){toast('Servidor no disponible');return}const T={signup:'Crear cuenta',login:'Iniciar sesión',reset:'Recuperar contraseña',newpass:'Nueva contraseña',pass:'Cambiar contraseña',logout:'Cerrar sesión'}[mode];
+  const em=mode==='signup'||mode==='login'||mode==='reset',pw=mode!=='reset'&&mode!=='logout';
+  $('#shB').innerHTML=`<h2 id="shT">${T}</h2>${mode==='logout'?`<p class="small" style="margin:6px 0 12px">Tus datos siguen guardados en tu cuenta. Puedes conservar también la copia de este dispositivo o borrarla (recomendado en un dispositivo compartido).</p><div class="row" style="gap:8px"><button type="button" data-out="keep" style="flex:1">Cerrar sesión</button><button type="button" class="pri" data-out="wipe" style="flex:1">Cerrar y borrar de aquí</button></div>`:
+  `<form class="form" id="auF" data-mode="${mode}" novalidate>${em?`<label>Email<input type="email" id="auE" autocomplete="email" inputmode="email" autocapitalize="off" required></label>`:''}${pw?`<label>Contraseña<span class="pwr"><input type="password" id="auP" autocomplete="${mode==='login'?'current-password':'new-password'}" minlength="8" required><button type="button" class="xs" data-pwv="1" aria-label="Mostrar contraseña">Ver</button></span></label>`:''}
+  ${mode==='signup'?`<label class="ck"><input type="checkbox" id="auC"><span>Acepto que mis datos de entrenamiento y salud se guarden en mi cuenta para usarlos en mis dispositivos. Puedo borrar la cuenta y todo su contenido cuando quiera. <a href="privacidad.html" target="_blank" class="y">Privacidad</a></span></label>`:''}
+  <p class="small" id="auM" aria-live="polite" style="margin:4px 0 0;color:var(--z5)"></p><button type="submit" class="pri" style="width:100%;margin-top:6px">${mode==='signup'?'Crear cuenta':mode==='login'?'Entrar':mode==='reset'?'Enviar enlace':'Guardar'}</button>
+  ${mode==='login'?`<p class="xs" style="margin:10px 0 0;text-align:center"><a href="#" class="y" data-auth="reset">¿Has olvidado la contraseña?</a> · <a href="#" class="y" data-auth="signup">Crear cuenta</a></p>`:mode==='signup'?`<p class="xs" style="margin:10px 0 0;text-align:center"><a href="#" class="y" data-auth="login">Ya tengo cuenta</a></p>`:''}</form>`}`;openSheet();setTimeout(()=>{const i=$('#auE')||$('#auP');i&&i.focus()},80)}
+async function authSubmit(f){const mode=f.dataset.mode,m=$('#auM'),E=$('#auE'),P=$('#auP'),btn=f.querySelector('[type=submit]'),email=E?E.value.trim():'',pw=P?P.value:'';m.textContent='';
+  if(E&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){m.textContent='Escribe un email válido.';return}if(P&&pw.length<8){m.textContent='La contraseña debe tener al menos 8 caracteres.';return}
+  if(mode==='signup'&&!$('#auC').checked){m.textContent='Necesitamos tu consentimiento para guardar tus datos en la cuenta.';return}
+  btn.disabled=true;const back=location.origin+location.pathname;
+  try{if(mode==='signup'){const {data,error}=await SB.auth.signUp({email,password:pw,options:{emailRedirectTo:back}});if(error)throw error;if(!data.session){$('#shB').innerHTML=`<h2 id="shT">Revisa tu email</h2><p class="small" style="margin:6px 0 0">Te hemos enviado un enlace a <b>${esc(email)}</b>. Ábrelo para activar la cuenta y vuelve a entrar.</p>`;return}closeSheet();toast('Cuenta creada: subiendo tus datos…')}
+    else if(mode==='login'){const {error}=await SB.auth.signInWithPassword({email,password:pw});if(error)throw error;closeSheet();toast('Sesión iniciada')}
+    else if(mode==='reset'){const {error}=await SB.auth.resetPasswordForEmail(email,{redirectTo:back});if(error)throw error;$('#shB').innerHTML=`<h2 id="shT">Revisa tu email</h2><p class="small" style="margin:6px 0 0">Si existe una cuenta con <b>${esc(email)}</b>, te llegará un enlace para elegir una contraseña nueva.</p>`;return}
+    else{const {error}=await SB.auth.updateUser({password:pw});if(error)throw error;closeSheet();toast('Contraseña actualizada')}}
+  catch(e){m.textContent=AUERR(e)}finally{if(document.body.contains(btn))btn.disabled=false}}
+async function signOut(wipe){try{if(CQ2.size)await cloudPush()}catch(e){}try{await SB.auth.signOut({scope:'local'})}catch(e){}CUSER=null;closeSheet();
+  if(wipe){await LocalDB.wipe();try{const keep=localStorage.getItem('hl-cloudcfg');localStorage.clear();if(keep)localStorage.setItem('hl-cloudcfg',keep)}catch(e){}location.reload();return}toast('Sesión cerrada. Tus datos siguen en este dispositivo.');refreshAcct()}
+async function deleteAccount(){try{const {error}=await SB.rpc('delete_user');if(error)throw error;await SB.auth.signOut({scope:'local'}).catch(()=>{});CUSER=null;toast('Cuenta y datos de la nube borrados. Este dispositivo conserva su copia.');refreshAcct()}catch(e){toast(AUERR(e))}}
+function openCloudCfg(){const c=cloudCfg();$('#shB').innerHTML=`<h2 id="shT">Servidor de cuentas</h2><p class="small mut" style="margin:4px 0 10px">Datos del proyecto de Supabase (Ajustes → API). La clave «anon» es pública; nunca pegues aquí la «service_role».</p><form class="form" id="cfF"><label>URL del proyecto<input id="cfU" value="${esc(c.url)}" placeholder="https://xxxx.supabase.co" autocapitalize="off" spellcheck="false"></label><label>Clave anon (pública)<input id="cfK" value="${esc(c.key)}" autocapitalize="off" spellcheck="false"></label><p class="small" id="cfM" style="color:var(--z5);margin:0"></p><button type="submit" class="pri" style="width:100%">Guardar y recargar</button></form>`;openSheet()}
+/* pantalla de bienvenida: entrar con la cuenta en vez de subir el zip */
+function onbLogin(){const ob=$('#onb');if(!ob||ob.hidden||ob.querySelector('.onbl')||!cloudReady())return;const c=ob.querySelector('.glass.card')||ob;
+  c.insertAdjacentHTML('afterbegin',`<div class="onbl"><b>¿Ya tienes cuenta?</b><span class="xs mut">Entra y tus datos se descargan solos.</span><button type="button" class="pri" data-auth="login">Iniciar sesión</button></div>`)}
+async function cloudBoot(){if(!STANDALONE)return;for(let i=0;i<40&&!db;i++)await new Promise(r=>setTimeout(r,250));if(!db||!db.local||!cloudReady()){return}
+  await sbInit();refreshAcct();onbLogin();if(CUSER)cloudPull(true)}
+setTimeout(cloudBoot,600);
+document.addEventListener('click',async e=>{const t=e.target;if(!t.closest)return;const q=(s,fn)=>{const el=t.closest(s);if(el){e.preventDefault();fn(el);return true}return false};
+  if(q('[data-auth]',async el=>{if(!SB)await sbInit();openAuth(el.dataset.auth)}))return;
+  if(q('[data-out]',el=>signOut(el.dataset.out==='wipe')))return;
+  if(q('[data-csync]',()=>cloudPull(true)))return;
+  if(q('[data-cdel]',el=>{if(arm2(el,'Toca otra vez: se borra la cuenta y todos sus datos en la nube'))deleteAccount()}))return;
+  if(q('[data-cfgcloud]',()=>openCloudCfg()))return;
+  if(q('[data-pwv]',el=>{const i=el.previousElementSibling;i.type=i.type==='password'?'text':'password';el.textContent=i.type==='password'?'Ver':'Ocultar'}))return});
+document.addEventListener('submit',e=>{const t=e.target;if(t.id==='auF'){e.preventDefault();authSubmit(t);return}
+  if(t.id==='cfF'){e.preventDefault();const u=$('#cfU').value.trim(),k=$('#cfK').value.trim();if(u&&!/^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/i.test(u)){$('#cfM').textContent='La URL debe ser https://xxxx.supabase.co';return}let pl='';try{pl=atob((k.split('.')[1]||'').replace(/-/g,'+').replace(/_/g,'/'))}catch(err){}if(/service_role/.test(pl)){$('#cfM').textContent='Esa es la clave secreta service_role: no la uses aquí.';return}store.set('hl-cloudcfg',{url:u,key:k});location.reload()}});
+
 async function saveHealth(d){
   const years={};d.daily.forEach(r=>{(years[r.d.slice(0,4)]=years[r.d.slice(0,4)]||{rows:[],walks:[]}).rows.push(r)});
   d.workouts.filter(w=>w.type==='Walking').forEach(w=>{const y=w.start.slice(0,4);(years[y]=years[y]||{rows:[],walks:[]}).walks.push(w)});
   const tr=d.workouts.filter(w=>w.type!=='Walking');let n=0;const tot=Object.keys(years).length+tr.length+1;
-  const step=()=>{n++;$('#pmsg').textContent=`Guardando… ${Math.round(n/tot*100)} %`;$('#prog i').style.width=(n/tot*100)+'%'};
+  const step=()=>{n++;const pm=$('#pmsg'),pi=$('#prog i');if(pm)pm.textContent=`Guardando… ${Math.round(n/tot*100)} %`;if(pi)pi.style.width=(n/tot*100)+'%';const st=$('#stamp');if(st&&n<tot)st.textContent=`Guardando ${Math.round(n/tot*100)} %`};
   for(const y of Object.keys(years)){await db.doc('salud/y'+y).set({rows:years[y].rows,walks:years[y].walks});step()}
   for(const w of tr){await db.collection('entrenos').doc(w.id).set(w);step()}
   const {daily,workouts,...meta}=d;await db.doc('salud/meta').set({...meta,years:Object.keys(years)});step();
@@ -2600,9 +2772,9 @@ document.addEventListener('change',async e=>{if(e.target.id!=='zip')return;const
     if(err&&err.message&&err.message!=='worker'){$('#pmsg').textContent='No se pudo leer el archivo: '+err.message+'. ¿Es el zip de Apple Salud?';e.target.value='';return}
     try{$('#pmsg').textContent='Procesando en la página…';res=await parseInPage(file,onProg)}catch(err2){$('#pmsg').textContent='No se pudo procesar el archivo en este navegador.';e.target.value='';return}}
   if(!res||!res.daily.length){$('#pmsg').textContent='El zip no contiene datos de Salud reconocibles.';e.target.value='';return}
-  H=res;renderAll();
-  if(db){try{await saveHealth(res);$('#pmsg').textContent=`Listo en ${Math.round((Date.now()-t0)/1000)} s: ${res.workouts.length} entrenos y ${res.daily.length} días guardados.`}catch(err){$('#pmsg').textContent='Datos cargados, pero no se pudieron guardar ('+(err.code||'error')+').'}}
-  else $('#pmsg').textContent='Datos cargados (sin guardado en la nube).';
+  H=res;
+  if(db){try{await saveHealth(res);renderAll();toast('Datos guardados en este dispositivo');const pm=$('#pmsg');if(pm)pm.textContent=`Listo en ${Math.round((Date.now()-t0)/1000)} s: ${res.workouts.length} entrenos y ${res.daily.length} días guardados.`}catch(err){renderAll();toast('Datos cargados, pero no se pudieron guardar: '+(err.message||err.code||'error'))}}
+  else{renderAll();toast('Datos cargados sin guardar')}
   e.target.value=''});
 
 
