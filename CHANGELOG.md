@@ -2,6 +2,12 @@
 
 Un solo contador de versiones para todo el equipo. Debe coincidir con `VER` en `index.html` y con `V` en `sw.js`.
 
+## v37 · Claude — «Tu año» y arreglo de navegación
+- **«Tu 2026 en Hybrid Lab»:** tarjeta en Inicio durante diciembre y enero, y botón en Perfil.
+  - Muestra sesiones, horas, días activos, km corriendo, en bici y nadando, sesiones de HYROX, toneladas, el mes más fuerte (con gráfica), la disciplina principal, la racha máxima, la tirada más larga, la mejor temporada y las carreras del año.
+  - «Compartir mi año» genera una imagen de 1080×1350 con el mismo estilo que el resto de plantillas.
+- **Arreglo importante:** la barra inferior llamaba a `R[vista]`, que guardaba las funciones de render originales, así que las ampliaciones añadidas después (rutina, temporadas, ranking, liga…) no salían al entrar en una sección hasta tocar una pestaña interna. Ahora `R` apunta siempre a la versión más reciente.
+
 ## v36 · Claude — temporadas
 - **Perfil → Ranking → «Tus temporadas»:** historial de hasta 8 temporadas cerradas, calculado con tus datos. Muestra el rango final, los LP, las sesiones y la mejor temporada destacada.
   - Los logros no cuentan en temporadas pasadas: su bonificación es solo de la temporada en curso.
