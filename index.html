@@ -169,6 +169,17 @@ button:active:not(:disabled),.ob:active,[role=button]:active,.nd:active{transfor
 .routine-completion{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin-top:8px}
 .routine-completion button{min-height:40px;padding:0 10px}
 </style>
+<style>
+.activity-options{justify-content:flex-end}.activity-options button,.activity-back,#wl .seg2 button,.calm .wnav button{min-height:44px;padding:0 12px}
+.activity-legend{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:8px}.activity-legend .cd{margin-right:4px}
+.activity-empty-month{margin:8px 0 0}.activity-day-list:not(:empty){display:grid;gap:8px;margin:12px 0}
+.activity-session-link{display:grid;grid-template-columns:38px minmax(0,1fr) 12px;gap:8px;align-items:center;width:100%;text-align:left;padding:8px 10px;min-height:56px}
+.activity-session-link small{display:block;margin-top:4px}.activity-back{margin-bottom:10px}
+.activity-strength h3{margin:12px 0 6px}.activity-strength ul{margin:0;padding:0;list-style:none;display:grid;gap:6px}
+.activity-strength li{display:grid;gap:4px;padding:8px 10px;background:var(--p2);border-radius:8px}
+.activity-session-details{margin-top:8px}
+.activity-calendar-actions{display:flex;justify-content:flex-end;margin-bottom:8px}.activity-calendar-actions button{min-height:44px;padding:0 12px}
+</style>
 </head>
 <body>
 
@@ -1614,17 +1625,48 @@ function mapSVG(w){const T=w.track;if(!T||T.length<3)return '';const lat0=avg(T.
   const km=(w.splits||[]).filter(s=>!s.part).map(s=>{let b=P[0];for(const p of P){if(p[2]>s.t1)break;b=p}return `<g><circle cx="${X(b)}" cy="${Y(b)}" r="9" fill="#000" stroke="var(--y)" stroke-width="2"/><text x="${X(b)}" y="${Y(b)+4}" text-anchor="middle" font-size="10" font-weight="700" fill="var(--y)" font-family="Space Grotesk","Helvetica Neue",Arial,sans-serif>${s.km}</text></g>`}).join('');
   const path='M'+P.map(p=>X(p).toFixed(1)+','+Y(p).toFixed(1)).join('L');
   return `<div class="map"><svg viewBox="0 0 ${W} ${Hh}" role="img" aria-label="Recorrido"><path d="${path}" fill="none" stroke="var(--p3)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><g class="fa">${seg}</g><path class="ln" pathLength="1" d="${path}" fill="none" stroke="#fff" stroke-width="1.2" opacity=".55"/>${km}<circle cx="${X(P[0])}" cy="${Y(P[0])}" r="7" fill="var(--good)" stroke="#000" stroke-width="2"/><rect x="${X(P[P.length-1])-6}" y="${Y(P[P.length-1])-6}" width="12" height="12" fill="var(--z5)" stroke="#000" stroke-width="2"/></svg><div class="xs mut" style="position:absolute;left:8px;bottom:6px">Color = zona de pulso · números = km · sin mapa base</div></div>`}
-const SBODY=new Map();
-function renderSes(){
-  SBODY.clear();
-  const Pd=period({ex:''}),list=Pd.ws.slice().reverse();$('#sP').innerHTML=psel();$('#sF').innerHTML=dtiles();
-  $('#sSub').textContent=`${list.length} sesiones · ${Pd.lab}. Toca una para abrirla.`;
-  $('#wl').innerHTML=`<div class="row" style="justify-content:flex-end"><button type="button" id="editK" class="xs" style="min-height:34px;padding:0 12px">Personalizar datos</button></div>`+(list.map((w,i)=>{const D=DISC[w.disc],zt=w.zones?sum(w.zones):0;
-    SBODY.set(String(w.id),()=>`<div>${heroOf(w)}${sessionReport(w)}${mapBox(w)}${w.hr?`<div class="fig" data-w="${esc(w.id)}" style="min-height:170px"><svg></svg></div>`:''}${zt?zoneBar({z:w.zones,t:zt,p:w.zones.map(v=>v/zt*100)}):''}${w.splits?`<div class="scroll" style="margin-top:10px"><table><thead><tr><th>Km</th><th class="r">Ritmo</th><th class="r">FC</th><th style="width:40%"></th></tr></thead><tbody>${(()=>{const mx=Math.max(...w.splits.map(s=>s.sec/(s.part?s.part/1000:1)));return w.splits.map(s=>{const k=s.part?s.part/1000:1,p=s.sec/k;return `<tr><td>${s.part?s.part+' m':s.km}</td><td class="r">${mmss(p)}</td><td class="r">${s.hr??'–'}</td><td><div style="height:8px;background:var(--cy);width:${p/mx*100}%;transform-origin:left;animation:gx .8s var(--ease) both"></div></td></tr>`}).join('')})()}</tbody></table></div>`:''}<details class="acc" style="margin-top:10px"><summary>Más datos</summary><div class="in2"><div class="kv">${kvOf(w)||'<span class="xs mut">Elige qué datos ver en «Personalizar datos».</span>'}</div>${typeof sesCmpHTML==='function'?sesCmpHTML(w):''}<p class="xs mut" style="margin:6px 0 0">Tipo registrado por el reloj: ${esc(TN[w.type]||w.type)}</p></div></details></div>`);return `<div class="glass w anim" data-wid="${esc(String(w.id))}"><button aria-expanded="false"><span class="ico" style="background:${D.c}">${D.i}</span><span><span class="t">${esc(wName(w))}</span><br><span class="xs mut">${DIA[new Date(dn(w.day)*864e5).getUTCDay()]} ${fd(w.day)} · ${w.start.slice(11,16)} · ${f(w.min,0)} min</span></span><span class="row" style="flex-wrap:nowrap;gap:8px"><span class="m num" style="color:${D.c}">${w.trimp??'–'}</span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></span></button><div class="body"><div data-lazy="1"></div></div></div>`}).join('')||'<div class="glass empty anim">Sin sesiones con este filtro.</div>');
-  $$('#wl .w').forEach(el=>{const b=el.querySelector(':scope>button');let fg=el.querySelector('[data-w]');const fill=()=>{const lz=el.querySelector('[data-lazy]');if(!lz)return;const mk=SBODY.get(el.dataset.wid);if(!mk)return;const t=document.createElement('div');t.innerHTML=mk();lz.replaceWith(...t.childNodes);fg=el.querySelector('[data-w]');try{animate(el)}catch(e){}};const go=()=>{if(fg&&el.classList.contains('open')&&!fg._d){const w=A.wk.find(x=>x.id===fg.dataset.w),R=cfg.rhr||w.rhrRef||A.RHR,M=A.M;chart(fg,{series:[{name:'FC',pts:w.hr.map(p=>({x:p[0]/60,y:p[1]})),c:DISC[w.disc].c,w:2}],hl:[.6,.7,.8,.9].map((p,j)=>({y:R+p*(M-R),c:ZC[j+1],l:'Z'+(j+2)})),y0:Math.min(90,...w.hr.map(p=>p[1]))-5,y1:Math.max(M,...w.hr.map(p=>p[1]))+2,xf:x=>Math.round(x)+'′',yf:v=>f(v,0),pl:32,tip:p=>`min ${f(p.x,1)} · ${p.y} ppm`});fg._d=1}};
-    if(b)b.onclick=()=>{if(!el.classList.contains('open'))fill();el.classList.toggle('open');b.setAttribute('aria-expanded',el.classList.contains('open'));go()};go()});
-  animate($('#v-sesiones'));
+function sessionDetailsHTML(w) {
+  const zt=w.zones?sum(w.zones):0;
+  return `${heroOf(w)}${sessionReport(w)}${mapBox(w)}${w.hr?.length?`<div class="fig" data-w="${esc(w.id)}" style="min-height:170px"><svg></svg></div>`:''}${zt?zoneBar({z:w.zones,t:zt,p:w.zones.map(v=>v/zt*100)}):''}${w.splits?.length?`<div class="scroll" style="margin-top:10px"><table><thead><tr><th>Km</th><th class="r">Ritmo</th><th class="r">FC</th><th style="width:40%"></th></tr></thead><tbody>${(()=>{const mx=Math.max(...w.splits.map(s=>s.sec/(s.part?s.part/1000:1)));return w.splits.map(s=>{const k=s.part?s.part/1000:1,p=s.sec/k;return `<tr><td>${s.part?s.part+' m':s.km}</td><td class="r">${mmss(p)}</td><td class="r">${s.hr??'–'}</td><td><div style="height:8px;background:var(--cy);width:${p/mx*100}%;transform-origin:left;animation:gx .8s var(--ease) both"></div></td></tr>`}).join('')})()}</tbody></table></div>`:''}<details class="acc" style="margin-top:10px"><summary>Más datos</summary><div class="in2"><div class="kv">${kvOf(w)||'<span class="xs mut">Elige qué datos ver en «Personalizar datos».</span>'}</div>${typeof sesCmpHTML==='function'?sesCmpHTML(w):''}<p class="xs mut" style="margin:6px 0 0">Tipo registrado por el reloj: ${esc(TN[w.type]||w.type)}</p></div></details>`;
 }
+
+function renderSessionPulse(container,w) {
+  const fg=container.querySelector('[data-w]');
+  if (!fg||fg._d||!w.hr?.length) return;
+  const R=cfg.rhr||w.rhrRef||A.RHR,M=A.M;
+  chart(fg,{series:[{name:'FC',pts:w.hr.map(p=>({x:p[0]/60,y:p[1]})),c:DISC[w.disc].c,w:2}],hl:[.6,.7,.8,.9].map((p,j)=>({y:R+p*(M-R),c:ZC[j+1],l:'Z'+(j+2)})),y0:Math.min(90,...w.hr.map(p=>p[1]))-5,y1:Math.max(M,...w.hr.map(p=>p[1]))+2,xf:x=>Math.round(x)+'′',yf:v=>f(v,0),pl:32,tip:p=>`min ${f(p.x,1)} · ${p.y} ppm`});
+  fg._d=1;
+}
+
+const SBODY=new Map();
+function renderActivityList(wl, periodData) {
+  const list=periodData.ws.slice().reverse();
+  $('#sSub').textContent=list.length+' '+(list.length===1?'sesión':'sesiones')+' · '+periodData.lab;
+  wl.insertAdjacentHTML('beforeend',`<div class="row activity-options"><button type="button" id="editK" class="xs">Personalizar datos</button></div>`+
+    (list.length?list.map(w=>{
+      const D=DISC[w.disc], id=String(w.id);
+      SBODY.set(id,w);
+      return `<div class="glass w anim" data-wid="${esc(String(w.id))}"><button type="button" aria-expanded="false"><span class="ico" style="background:${D.c}">${D.i}</span><span><span class="t">${esc(wName(w))}</span><br><span class="xs mut">${DIA[new Date(dn(w.day)*864e5).getUTCDay()]} ${fd(w.day)} · ${w.start.slice(11,16)} · ${f(w.min,0)} min</span></span><span class="row" style="flex-wrap:nowrap;gap:8px"><span class="m num" style="color:${D.c}">${w.trimp??'–'}</span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span></button><div class="body"><div data-lazy="1"></div></div></div>`
+    }).join(''):'<div class="glass empty anim">Sin sesiones con este filtro.</div>'));
+  for (const card of wl.querySelectorAll('.w[data-wid]')) {
+    const button=card.querySelector(':scope>button');
+    button.onclick=()=>{
+      const open=card.classList.toggle('open');
+      button.setAttribute('aria-expanded',open);
+      if (!open) return;
+      const workout=SBODY.get(card.dataset.wid);
+      if (!workout) return;
+      const placeholder=card.querySelector('[data-lazy]');
+      if (placeholder) {
+        placeholder.innerHTML=sessionDetailsHTML(workout);
+        placeholder.removeAttribute('data-lazy');
+        animate(card);
+      }
+      renderSessionPulse(card,workout);
+    };
+  }
+}
+
 function openKeys(){$('#shB').innerHTML=`<h2 id="shT">Datos de cada sesión</h2><p class="mut small">Elige qué aparece en «Más datos». Se guarda en este dispositivo.</p><div class="chips" id="kchips">${SK.map(([k,l])=>`<button type="button" data-k="${k}" class="${SEL.includes(k)?'on':''}">${esc(l)}</button>`).join('')}</div><div class="row" style="margin-top:14px"><button type="button" data-kall="1">Todos</button><button type="button" data-knone="1">Ninguno</button></div>`;openSheet()}
 
 /* ---------- FUERZA (solo gimnasio) ---------- */
@@ -2411,17 +2453,96 @@ function openCompare(id,otherId){const w=A.wk.find(x=>x.id===id);if(!w)return;co
   openSheet();if(w.hr&&o.hr)setTimeout(()=>chart($('#cmpFig'),{series:[{name:'Esta',pts:w.hr.map(p=>({x:p[0]/60,y:p[1]})),c:D.c,w:2},{name:fd(o.day),pts:o.hr.map(p=>({x:p[0]/60,y:p[1]})),c:'var(--mut)',w:1.5}],xf:x=>Math.round(x)+'′',yf:v=>f(v,0),pl:32,tip:p=>`min ${f(p.x,1)} · ${p.y} lpm`}),60)}
 
 /* =================== v17 · calendario de actividad y objetivos de fuerza =================== */
-let AVIEW=store.get('hl-aview')||'lista',CALM=null;
+let AVIEW=store.get('hl-aview')==='cal'?'cal':'lista',CALM=null;
 const MESES=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
-function calHTML(){const t=new Date(todayStr()+'T12:00:00');if(!CALM)CALM=[t.getFullYear(),t.getMonth()];const [y,m]=CALM,first=new Date(Date.UTC(y,m,1)),days=new Date(Date.UTC(y,m+1,0)).getUTCDate(),off=(first.getUTCDay()+6)%7,today=todayStr();
-  const byDay={};A.wk.filter(w=>w.disc!=='walk').forEach(w=>{(byDay[w.day]=byDay[w.day]||[]).push(w.disc)});fuerza.forEach(x=>{const a=byDay[x.date]=byDay[x.date]||[];if(!a.includes('gym'))a.push('gym')});
-  let cells='',n=0,min=0;for(let i=0;i<off;i++)cells+='<i></i>';
-  for(let d=1;d<=days;d++){const ds=`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`,L=[...new Set(byDay[ds]||[])];if(L.length)n++;min+=sum(A.wk.filter(w=>w.day===ds&&w.disc!=='walk').map(w=>w.min));
-    cells+=`<button type="button" class="${ds===today?'tod':''} ${L.length?'has':''}" ${L.length?`data-h="${ds}"`:'disabled'} aria-label="${d} ${MESES[m]}${L.length?': '+L.map(k=>DISC[k].n).join(', '):''}"><b>${d}</b><span>${L.slice(0,3).map(k=>`<em style="background:${DISC[k].c}"></em>`).join('')}</span></button>`}
-  return `<div class="glass card anim calm"><div class="wnav"><button type="button" data-calm="-1" aria-label="Mes anterior">‹</button><div><b>${MESES[m]} ${y}</b><span class="xs mut">${n} días entrenados · ${f(min/60,1)} h</span></div><button type="button" data-calm="1" aria-label="Mes siguiente">›</button></div><div class="calg"><span>L</span><span>M</span><span>X</span><span>J</span><span>V</span><span>S</span><span>D</span>${cells}</div><div class="row xs mut" style="gap:12px;margin-top:8px">${['hyrox','run','gym'].map(k=>`<span><em class="cd" style="background:${DISC[k].c}"></em>${DISC[k].n}</span>`).join('')}</div></div>`}
-const _rses12=renderSes;
-renderSes=function(){_rses12();const wl=$('#wl');if(!wl)return;const tg=`<div class="seg2" role="tablist" aria-label="Vista de actividad"><button type="button" role="tab" data-aview="lista" class="${AVIEW==='lista'?'on':''}" aria-selected="${AVIEW==='lista'}">Lista</button><button type="button" role="tab" data-aview="cal" class="${AVIEW==='cal'?'on':''}" aria-selected="${AVIEW==='cal'}">Calendario</button></div>`;
-  if(AVIEW==='cal'){wl.innerHTML=tg+calHTML()}else wl.insertAdjacentHTML('afterbegin',tg)};
+
+function activityDays(from,to,disc) {
+  const days=new Map();
+  const entry=date=>{
+    if (!days.has(date)) days.set(date,{workouts:[],strength:[]});
+    return days.get(date);
+  };
+  for (const w of A.wk) {
+    if (w.day>=from&&w.day<=to&&w.disc!=='walk'&&(disc==='all'||w.disc===disc)) entry(w.day).workouts.push(w);
+  }
+  if (disc==='all'||disc==='gym') {
+    for (const exercise of fuerza) {
+      if (exercise.date>=from&&exercise.date<=to) entry(exercise.date).strength.push(exercise);
+    }
+  }
+  return days;
+}
+
+function latestActivityDate(disc) {
+  let latest='';
+  for(const w of A.wk){
+    if(w.day>latest&&w.disc!=='walk'&&(disc==='all'||w.disc===disc))latest=w.day;
+  }
+  if(disc==='all'||disc==='gym'){
+    for(const entry of fuerza)if(entry.date>latest)latest=entry.date;
+  }
+  return latest;
+}
+
+function openLatestActivity() {
+  const date=latestActivityDate(FL.disc);
+  if(!date)return;
+  const [year,month]=date.split('-').map(Number);
+  CALM=[year,month-1];
+  renderSes();
+  openDay(date,FL.disc);
+}
+
+function activityMonth(offset=0) {
+  const [nowYear,nowMonth]=todayStr().split('-').map(Number);
+  const [year,month]=CALM||[nowYear,nowMonth-1];
+  const date=new Date(Date.UTC(year,month+offset,1));
+  return [date.getUTCFullYear(),date.getUTCMonth()];
+}
+
+function activityMonthKey(year,month) {
+  return nd(Date.UTC(year,month,1)/864e5);
+}
+
+function calHTML() {
+  const today=todayStr();
+  if (!CALM) CALM=activityMonth();
+  const latest=latestActivityDate(FL.disc);
+  const [year,month]=CALM, first=activityMonthKey(year,month), last=nd(Date.UTC(year,month+1,0)/864e5);
+  const offset=(new Date(first+'T00:00:00Z').getUTCDay()+6)%7, byDay=activityDays(first,last,FL.disc);
+  let min=0;
+  const disciplines=new Set(), cells=Array.from({length:offset},()=>'<i aria-hidden="true"></i>');
+  for (let day=1;day<=Number(last.slice(8));day++) {
+    const date=first.slice(0,8)+pad(day), entry=byDay.get(date), kinds=new Set();
+    if (entry) {
+      entry.workouts.forEach(w=>{kinds.add(w.disc);min+=w.min||0});
+      if (entry.strength.length) kinds.add('gym');
+      kinds.forEach(disc=>disciplines.add(disc));
+    }
+    const marks=[...kinds];
+    cells.push(`<button type="button" class="${date===today?'tod':''} ${entry?'has':''}" ${entry?`data-activity-day="${date}"`:'disabled'} aria-label="${day} ${MESES[month]}${marks.length?' · '+marks.map(k=>DISC[k].n).join(', '):''}"><b>${day}</b><span>${marks.slice(0,3).map(k=>`<em style="background:${DISC[k].c}"></em>`).join('')}</span></button>`);
+  }
+  const monthLabel=MESES[month]+' '+year;
+  return `<div class="glass card anim calm">${latest?'<div class="activity-calendar-actions"><button type="button" class="xs" data-activity-latest="1">Último entreno</button></div>':''}<div class="wnav"><button type="button" data-calm="-1" aria-label="Mes anterior">‹</button><div><b role="status">${monthLabel}</b><span class="xs mut">${byDay.size} ${byDay.size===1?'día entrenado':'días entrenados'} · ${f(min/60,1)} h registradas</span></div><button type="button" data-calm="1" aria-label="Mes siguiente">›</button></div>
+    <div class="calg"><span>L</span><span>M</span><span>X</span><span>J</span><span>V</span><span>S</span><span>D</span>${cells.join('')}</div>
+    ${byDay.size?`<div class="activity-legend xs mut">${[...disciplines].map(k=>`<span><em class="cd" style="background:${DISC[k].c}"></em>${DISC[k].n}</span>`).join('')}</div>`:`<p class="xs mut activity-empty-month">Sin entrenos de esta selección en ${MESES[month].toLowerCase()}.</p>`}</div>`;
+}
+
+function renderSes() {
+  const wl=$('#wl');
+  if (!wl) return;
+  SBODY.clear();
+  $('#sF').innerHTML=dtiles();
+  $('#sP').innerHTML=AVIEW==='lista'?psel():'';
+  wl.innerHTML=`<div class="seg2" role="group" aria-label="Vista de actividad"><button type="button" data-aview="lista" class="${AVIEW==='lista'?'on':''}" aria-pressed="${AVIEW==='lista'}">Lista</button><button type="button" data-aview="cal" class="${AVIEW==='cal'?'on':''}" aria-pressed="${AVIEW==='cal'}">Calendario</button></div>`;
+  if (AVIEW==='cal') {
+    $('#sSub').textContent=FL.disc==='all'?'Actividad por mes':DISC[FL.disc].n+' · Actividad por mes';
+    wl.insertAdjacentHTML('beforeend',calHTML());
+  } else {
+    renderActivityList(wl,period({ex:''}));
+  }
+  animate(wl);
+}
 
 /* objetivos de fuerza */
 let METAS={};
@@ -2509,7 +2630,7 @@ const _hy14=hyHTML;
 hyHTML=function(){const h=_hy14();if(!h)return h;return h.replace('<div class="hyseg">',`<button type="button" class="rcstart" data-rc="start">${dIcon('hyrox',18)} Empezar modo carrera</button><p class="xs mut" style="margin:6px 0 10px">Cronómetro por tramos que compara en directo con este plan. Sirve para el día de la carrera y para simulacros.</p>${simsHTML()}<div class="hyseg">`)};
 
 /* ---------- novedades ---------- */
-const VER='38';
+const VER='39';
 function showNews(){if(store.get('hl-ver')===VER||!A||document.getElementById('pfOn'))return;store.set('hl-ver',VER);
   $('#shB').innerHTML=`<span class="tk2">Novedades</span><h2 id="shT" style="margin-top:4px">Gran actualización</h2><ol class="steps" style="margin-top:12px">
   <li><span><b>Tus zapatillas.</b> Kilómetros, carreras, entrenos y vida útil de cada par, con historial. En Perfil.</span></li>
@@ -3935,6 +4056,7 @@ showNews=async function(){if(!A||$('#pfOn')||$('#authOn'))return;if(store.get('h
   store.set('hl-ver',VER);if(APPSEEN===VER)return;APPSEEN=VER;if(db){db.doc('ajustes/app').set({ver:VER,at:new Date().toISOString()}).catch(()=>{})}
   $('#shB').innerHTML=NEWS_HTML();openSheet()};
 const NEWS_HTML=()=>`<span class="tk2">Novedades</span><h2 id="shT">Compite con el mundo</h2><ul class="steps">
+  <li><span>En Actividad, filtra el calendario, salta a tu último entreno y abre la ficha desde su fecha.</span></li>
   <li><span>En la app instalada, conecta Apple Salud o Health Connect para leer los entrenos al volver a Hybrid Lab.</span></li>
 <li><span><b>Tu año en Hybrid Lab:</b> sesiones, horas, tu mes más fuerte y tu disciplina, listo para compartir. En Inicio y en Perfil.</span></li>
 <li><span><b>Tus temporadas:</b> historial con el rango final de cada una, logros y recompensas de temporada, y aviso al cerrarla.</span></li>
@@ -4266,7 +4388,37 @@ function openInfo(k,v){const i=INFO[k];if(!i)return;const val=v===''||v==null||!
   openSheet();$('#shX').focus()}
 function openBadge(id){const b=achievements().find(x=>x.id===id);if(!b)return;const pinned=(PERF.vitrina||[]).includes(id);$('#shB').innerHTML=`<div style="text-align:center;margin-top:6px"><div class="bdg ${b.ok?'ok':''}" style="display:inline-block;flex:none"><div class="hx" style="width:112px;height:112px">${medal(b,112)}</div></div><h2 id="shT" style="margin-top:10px">${esc(b.t)}</h2><p class="mut">${esc(b.d)}</p><div class="pbar" style="height:10px;margin:14px auto 4px;max-width:280px"><i style="width:${b.pr*100}%"></i></div><p class="small">${b.ok?'Conseguido':`${f(Math.min(b.v,b.g),b.g<5?1:0)} de ${f(b.g,0)}`}</p>${b.ok?`<button type="button" class="${pinned?'':'pri'}" data-pin="${esc(id)}" style="margin-top:8px">${pinned?'Quitar de la vitrina':'Fijar en la vitrina'}</button>`:''}</div>`;openSheet()}
 function openAllBadges(){const B=achievements();$('#shB').innerHTML=`<h2 id="shT">Logros · ${B.filter(b=>b.ok).length}/${B.length}</h2><div class="bgrid">${B.map(badge).join('')}</div>`;openSheet()}
-function openDay(ds){const ws=A.wk.filter(w=>w.day===ds&&w.disc!=='walk');$('#shB').innerHTML=`<h2 id="shT">${DIA[new Date(dn(ds)*864e5).getUTCDay()]} ${fdy(ds)}</h2>${ws.length?`<div class="sl" style="margin-top:10px">${ws.map(w=>`<div class="si"><span class="ico" style="background:${DISC[w.disc].c}">${DISC[w.disc].i}</span><span><b style="font:600 16px 'Space Grotesk','Helvetica Neue',Arial,sans-serif;text-transform:none">${esc(wName(w))}</b><br><span class="xs mut">${w.start.slice(11,16)} · ${f(w.min,0)} min</span></span><b class="num" style="font-size:22px">${w.trimp??'–'}</b></div>`).join('')}</div>`:'<p class="mut">Sin entreno este día.</p>'}`;openSheet()}
+function strengthDayHTML(strength) {
+  if (!strength.length) return '';
+  return `<section class="activity-strength"><h3>Registro de fuerza</h3><ul>${strength.map(exercise=>
+    `<li><b>${esc(exercise.ex)}</b><span class="xs mut">${(exercise.sets||[]).map(set=>`${esc(set.r)} rep · ${esc(set.kg)} kg`).join(' / ')}</span></li>`).join('')}</ul></section>`;
+}
+
+function openDay(ds,disc='all') {
+  const entry=activityDays(ds,ds,disc).get(ds);
+  const list=entry?.workouts||[];
+  const items=list.slice().reverse().map(w=>{
+    const D=DISC[w.disc];
+    return `<button type="button" class="activity-session-link" data-activity-workout="${esc(w.id)}" data-activity-disc="${esc(disc)}">
+      <span class="ico" style="background:${D.c}">${D.i}</span><span><b>${esc(wName(w))}</b><small class="mut">${w.start.slice(11,16)} · ${f(w.min,0)} min</small></span><span class="y" aria-hidden="true">›</span></button>`;
+  }).join('');
+  $('#shB').innerHTML=`<h2 id="shT">${dayName(dn(ds))} ${fdy(ds)}</h2>${entry?`<div class="activity-day-list">${items}</div>${strengthDayHTML(entry.strength)}`:'<p class="mut">Sin entrenos de esta selección.</p>'}`;
+  openSheet();
+  $('#shX').focus();
+}
+
+function openActivityWorkout(id,disc) {
+  const workout=A.wk.find(w=>String(w.id)===id);
+  if (!workout) return;
+  const box=$('#shB');
+  box.innerHTML=`<button type="button" class="xs activity-back" data-activity-day="${esc(workout.day)}" data-activity-disc="${esc(disc)}">‹ Volver al día</button>
+    <h2 id="shT">${esc(wName(workout))}</h2><p class="xs mut">${fdy(workout.day)} · ${workout.start.slice(11,16)}</p>
+    <div class="activity-session-details">${sessionDetailsHTML(workout)}</div>`;
+  openSheet();
+  $('#shX').focus();
+  renderSessionPulse(box,workout);
+}
+
 function openRec(r){$('#shB').innerHTML=`<h2 id="shT">${esc(r.t)}</h2><div class="you"><p>${esc(r.p)}</p></div><h4>Por qué te lo digo</h4><p>${r.l>=3?'Prioridad alta: afecta directamente a tu rendimiento o a tu riesgo de lesión esta semana.':r.l===2?'Prioridad media: corregirlo mejora tu progresión en las próximas semanas.':'Mejora de fondo: pequeño cambio con efecto acumulado.'}</p><h4>Qué hacer ahora</h4><p>Revisa el Planning: las sesiones de esta semana ya tienen en cuenta tu carga, tu techo de Z2 y tus cargas de fuerza.</p>`;openSheet();$('#shX').focus()}
 let shY=0;
 function openSheet(){const s=$('#sheet'),inn=$('#shIn');if(!s.classList.contains('on')){shY=window.scrollY||0;document.documentElement.classList.add('lock');Object.assign(document.body.style,{position:'fixed',top:-shY+'px',left:'0',right:'0'})}inn.style.transform='';inn.scrollTop=0;s.classList.add('on')}
@@ -4290,7 +4442,18 @@ document.addEventListener('click',async e=>{
   if(t.closest('[data-nconnect]')||t.closest('[data-nperm]')){nativeSync({ask:true});return}if(t.closest('[data-nsync]')){nativeSync({});return}
   {const sd=t.closest('[data-swapday]');if(sd){e.preventDefault();const [d,k]=sd.dataset.swapday.split('|');swapDay(d,k);return}const rc=t.closest('[data-rc]');if(rc){if(rc.dataset.rc==='start'){startRace()}else raceAct(rc.dataset.rc,rc);return}if(t.closest('[data-newsok]')){closeSheet();return}}
   {const er=t.closest('[data-evres]');if(er){openRes(er.dataset.evres);return}}
-  {const av=t.closest('[data-aview]');if(av){AVIEW=av.dataset.aview;store.set('hl-aview',AVIEW);renderSes();return}const cm=t.closest('[data-calm]');if(cm){let [y,m]=CALM;m+=+cm.dataset.calm;if(m<0){m=11;y--}if(m>11){m=0;y++}CALM=[y,m];const c=$('.calm');if(c)c.outerHTML=calHTML();return}
+  {const av=t.closest('[data-aview]');
+  if(av){
+    AVIEW=av.dataset.aview;store.set('hl-aview',AVIEW);renderSes();
+    $('#wl [data-aview="'+AVIEW+'"]')?.focus({preventScroll:true});return;
+  }
+  const cm=t.closest('[data-calm]');
+  if(cm){
+    const step=Number(cm.dataset.calm),calendar=$('.calm');
+    CALM=activityMonth(step);
+    if(calendar)calendar.outerHTML=calHTML();
+    $('.calm [data-calm="'+step+'"]')?.focus({preventScroll:true});return;
+  }
   if(t.closest('[data-newmeta]')){openMeta();return}const dm=t.closest('[data-delmeta]');if(dm){delete METAS[dm.dataset.delmeta];saveMetas();return}}
   {const wq=t.closest('[data-wq]');if(wq){setWq(wq.dataset.wq);return}if(t.closest('[data-wedit]')){WEDIT=true;const c=$('.wl1');if(c)c.outerHTML=wellHTML();return}const co=t.closest('[data-cmpo]');if(co){e.preventDefault();e.stopPropagation();openCompare(co.dataset.cmpo);return}}
   {const so=t.closest('[data-swapo]');if(so){e.preventDefault();const [k,n]=so.dataset.swapo.split('|');openSwap(k,n);return}const sw2=t.closest('[data-swap]');if(sw2){doSwap(sw2.dataset.swap);return}if(t.closest('[data-cal]')){openCal();return}}
@@ -4351,9 +4514,12 @@ document.addEventListener('click',async e=>{
   const al=t.closest('[data-al]');if(al){const x=window._al[+al.dataset.al];openRec({t:x.t,p:x.p,l:x.sev});return}
   const bd=t.closest('[data-b]');if(bd){openBadge(bd.dataset.b);return}
   if(t.closest('#allB')){openAllBadges();return}
+  if(t.closest('[data-activity-latest]')){openLatestActivity();return}
+  const activityWorkout=t.closest('[data-activity-workout]');if(activityWorkout){openActivityWorkout(activityWorkout.dataset.activityWorkout,activityWorkout.dataset.activityDisc);return}
+  const activityDay=t.closest('[data-activity-day]');if(activityDay){openDay(activityDay.dataset.activityDay,activityDay.dataset.activityDisc||FL.disc);return}
   const hc=t.closest('[data-h]');if(hc){openDay(hc.dataset.h);return}
   if(t.closest('#editK')){openKeys();return}
-  const kk=t.closest('[data-k]');if(kk){const k=kk.dataset.k;SEL=SEL.includes(k)?SEL.filter(x=>x!==k):[...SEL,k];store.set('hl-sesk',SEL);kk.classList.toggle('on');if(cur==='sesiones')renderSes();return}
+  const kk=t.closest('[data-k]');if(kk){const k=kk.dataset.k;SEL=SEL.includes(k)?SEL.filter(x=>x!==k):[...SEL,k];store.set('hl-sesk',SEL);kk.classList.toggle('on');if(cur==='inicio'&&AVIEW==='lista')renderSes();return}
   if(t.closest('[data-kall]')){SEL=SK.map(x=>x[0]);store.set('hl-sesk',SEL);openKeys();renderSes();return}
   if(t.closest('[data-knone]')){SEL=[];store.set('hl-sesk',SEL);openKeys();renderSes();return}
   const rt=t.closest('[data-rest]');if(rt){const row=rt.closest('.set'),on=!row.classList.contains('ok');row.classList.toggle('ok',on);const ex=rt.closest('.ex');if(on&&row.querySelector('input').value){startTimer(+rt.dataset.rest,ex?ex.dataset.ex:'Siguiente serie');try{navigator.vibrate&&navigator.vibrate(30)}catch(err){}}if(ex&&rt.closest('#fSess'))saveDraft();if(on&&ex){const s=[...ex.querySelectorAll('.set')];if(s.every(r=>r.classList.contains('ok'))){ex.open=false;const nx=ex.nextElementSibling;if(nx&&nx.matches('details.ex')&&!nx.classList.contains('done'))nx.open=true}}return}
