@@ -378,11 +378,15 @@ details.more{margin-top:12px}details.more summary{cursor:pointer;font:600 15px "
   <div id="homeToday"></div>
   <div id="rHero"></div>
   <div class="grid" id="rGrid"></div>
-  <details class="acc focus-group" id="homeProgress" hidden><summary>Mi progreso</summary>
-    <div class="in2"><div class="focus-filter"><p class="mut small" id="rSub"></p><div id="rF"></div></div><div class="grid" id="homeProgressCards"></div></div>
+  <details class="acc focus-group" id="homeExtras" hidden><summary>Progreso y recomendaciones</summary>
+    <div class="in2 focus-stack">
+      <details class="acc focus-group" id="homeProgress" hidden><summary>Mi progreso</summary>
+        <div class="in2"><div class="focus-filter"><p class="mut small" id="rSub"></p><div id="rF"></div></div><div class="grid" id="homeProgressCards"></div></div>
+      </details>
+      <details class="acc focus-group" id="homeCommunity" hidden><summary>Retos y logros</summary><div class="in2 focus-stack" id="homeCommunityCards"></div></details>
+      <details class="acc anim" style="margin-top:12px"><summary>Recomendaciones <span class="xs mut" id="recCount" style="text-transform:none"></span></summary><div class="in2"><div class="recs" id="recs"></div></div></details>
+    </div>
   </details>
-  <details class="acc focus-group" id="homeCommunity" hidden><summary>Retos y logros</summary><div class="in2 focus-stack" id="homeCommunityCards"></div></details>
-  <details class="acc anim" style="margin-top:12px"><summary>Recomendaciones <span class="xs mut" id="recCount" style="text-transform:none"></span></summary><div class="in2"><div class="recs" id="recs"></div></div></details>
   <div class="sect anim"><h2>Actividad</h2></div>
   <div class="row" style="justify-content:space-between;align-items:center;gap:6px 12px"><p class="mut small" id="sSub" style="margin:0;min-width:0;flex:1 1 11rem"></p><div id="sP" style="flex:none"></div></div>
   <div id="sF" style="margin-top:8px"></div>
@@ -4837,6 +4841,7 @@ renderInicio=function(){
   community.replaceChildren(...communityCards);
   progress.replaceChildren(...cards.filter(card=>!communityCards.includes(card)));
   $('#homeCommunity').hidden=!community.children.length;
+  $('#homeExtras').hidden=false;
   $('#homeProgress').hidden=!progress.children.length;
   if(wellness)groupCards(grid,'home-wellness','Registro de bienestar',[wellness]);
 };
@@ -4861,8 +4866,10 @@ const renderMetsBase=renderMets;
 renderMets=function(){
   renderMetsBase();
   if(MT!=='destacado')return;
-  const grid=$('#mets > .grid');
+  const panel=$('#mets'),grid=panel.querySelector(':scope > .grid');
   if(grid)groupCards(grid,'metrics-extra','Más métricas',[...grid.children].slice(3),true);
+  const alerts=[...panel.children].filter(card=>card.matches('#car,#dots,.lg'));
+  if(alerts.some(card=>card.id==='car'))groupCards(panel,'metrics-alerts','Alertas de entrenamiento',alerts);
 };
 const renderPerfilBase=renderPerfil;
 renderPerfil=function(){
