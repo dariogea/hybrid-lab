@@ -2,6 +2,10 @@
 
 Un solo contador de versiones para todo el equipo. Debe coincidir con `VER` en `index.html` y con `V` en `sw.js`.
 
+## v50 · Codex — recordatorios del calendario
+- Al exportar la rutina, puedes elegir un recordatorio de 15 minutos, 30 minutos, 1 hora, 1 día o desactivarlo.
+- Los eventos usan la duración prevista de la sesión, incluso si termina al día siguiente.
+
 ## v41 · Codex — enlace directo al perfil de ejemplo
 - El enlace con `?demo=1` abre el perfil sintético en el navegador.
 - El ejemplo usa almacenamiento temporal propio y permite volver al perfil guardado.
