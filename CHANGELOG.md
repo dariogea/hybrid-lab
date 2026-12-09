@@ -2,6 +2,11 @@
 
 Un solo contador de versiones para todo el equipo. Debe coincidir con `VER` en `index.html` y con `V` en `sw.js`.
 
+## v38 · Codex — sincronización nativa de salud
+- Apple Salud y Health Connect se consultan al abrir o regresar a la app instalada después de conectarlos.
+- Se preservan entrenamientos y permisos, se evitan duplicados y se mantienen aislados los datos de ejemplo.
+- Las fichas de analíticas muestran las marcas y los rangos del informe importado. Se retiran las referencias personalizadas incluidas por defecto.
+
 ## v37 · Claude — «Tu año» y arreglo de navegación
 - **«Tu 2026 en Hybrid Lab»:** tarjeta en Inicio durante diciembre y enero, y botón en Perfil.
   - Muestra sesiones, horas, días activos, km corriendo, en bici y nadando, sesiones de HYROX, toneladas, el mes más fuerte (con gráfica), la disciplina principal, la racha máxima, la tirada más larga, la mejor temporada y las carreras del año.

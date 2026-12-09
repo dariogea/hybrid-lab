@@ -891,17 +891,9 @@ adh:{t:'Cumplimiento del plan',w:'Porcentaje de sesiones planificadas hechas.',h
 plan:{t:'Sesión del planning',w:'Cómo se ha decidido esta sesión.',h:'Ciclo de 8 días (HYROX, Fuerza A, Z2, descanso, HYROX, Fuerza B, calidad, descanso). Carga +7 % por semana con descarga cada 4. Z2 sube 5 min por semana desde lo que corres ahora. Fuerza por doble progresión con tus registros.',n:'',m:'Si tu preparación está por debajo de 45 ese día, cambia la sesión dura por Z2.',c:'',y:v=>''}
 };
 
-const bv=k=>{const a=anal[0];const i=a&&a.items.find(x=>x.k===k);return i?i.v:null};
 Object.assign(INFO,{
 fitage:{t:'Edad cardiorrespiratoria',w:'La edad que corresponde a tu VO₂ máx: con qué edad media encaja tu motor aeróbico.',h:'Se busca la edad cuyo VO₂ máx medio (percentil 50, hombres, tablas de referencia tipo Cooper Institute) coincide con el tuyo, interpolando entre décadas.',n:'Lo ideal es estar por debajo de tu edad real.',m:'Es la métrica que más rápido se mueve con base aeróbica: 8-12 semanas de Z2 constante más una sesión de intervalos por semana pueden quitarte varios años.',c:'Orientativa: depende de la estimación de VO₂ de Apple y de tablas de referencia generales.',y:v=>v==null?'Necesita VO₂ máx.':`Tu motor aeróbico corresponde a unos ${f(v,0)} años; tienes ${f(age(),0)}. ${v>age()+3?'Hay mucho margen: es lo primero que vas a notar mejorar.':'Vas bien.'}`},
-sangre:{t:'Salud en sangre y orina',w:'Porcentaje de parámetros de tu analítica dentro del rango de referencia, agrupados por sistemas y cruzados con tus datos de entreno.',h:'Parámetros sin marcar / total. Los sistemas restan más si hay valores claramente altos o bajos.',n:'>90 % es lo habitual en una persona sana; lo importante es qué parámetros fallan.',m:'Hidratación, sueño, menos alcohol y aerobio regular mejoran la mayoría de marcadores alterados en deportistas.',c:'No soy médico: los valores fuera de rango debe valorarlos tu médico.',y:v=>v==null?'':`${f(v,0)} % en rango. Lo que más pesa: GGT alta, hidratación (urea, ácido úrico, orina concentrada) y LDL por encima del objetivo.`},
-hig:{t:'Hígado',w:'Enzimas que reflejan cómo está trabajando tu hígado.',h:'GGT, GOT, GPT, fosfatasa alcalina, bilirrubina y LDH.',n:'GGT 2-55 U/L.',m:'Alcohol, ultraprocesados y algunos suplementos suben la GGT. El aerobio regular y perder grasa visceral la bajan.',c:'Valorar con tu médico.',y:v=>bv('GGT')!=null?`Tu GGT es ${bv('GGT')} U/L (límite 55), con GOT ${bv('GOT (AST)')} y GPT ${bv('GPT (ALT)')}.`:'Sin datos.'},
-hid:{t:'Riñón e hidratación',w:'Cómo filtran tus riñones y cuánta agua bebes.',h:'Creatinina, filtrado, urea, ácido úrico, sodio, potasio y densidad de la orina.',n:'Orina 1,015-1,025; urea 17-43; ácido úrico 3,5-7,2.',m:'Bebe de forma repartida durante el día y añade 500-750 ml por hora de entreno. Orina clara = bien hidratado.',c:'',y:v=>`Necesitas unos ${f(waterL(),1)} L al día. Tu orina estaba concentrada y la urea y el ácido úrico algo altos.`},
-lip:{t:'Corazón y lípidos',w:'Grasas en sangre relacionadas con el riesgo cardiovascular.',h:'Colesterol total, LDL, HDL y triglicéridos.',n:'LDL <116 (riesgo bajo) · HDL >40 · triglicéridos <150.',m:'150-300 min/semana de aerobio, más fibra (fruta, verdura, legumbre, avena) y menos grasa saturada.',c:'',y:v=>`Tu LDL es ${bv('LDL colesterol')??'–'} y tu HDL ${bv('HDL colesterol')??'–'}. Haces unos ${f(aeroMin(),0)} min activos por semana.`},
-oxi:{t:'Oxígeno y hierro',w:'Capacidad de tu sangre para transportar oxígeno a los músculos.',h:'Hemoglobina, hematíes, hematocrito, hierro, ferritina.',n:'Ferritina 20-250; para deportistas de resistencia, ideal >50.',m:'Mantén proteína y hierro en la dieta; revisa la ferritina cada 6-12 meses si corres mucho.',c:'',y:v=>`Ferritina ${bv('Ferritina')??'–'} y hemoglobina ${bv('Hemoglobina')??'–'}: muy buena base para subir tu VO₂ máx.`},
-def:{t:'Defensas',w:'Glóbulos blancos y plaquetas.',h:'Leucocitos, neutrófilos, linfocitos y su cociente, plaquetas.',n:'Todo en rango.',m:'Dormir bien y evitar picos de carga reduce los catarros.',c:'',y:v=>'Todo normal.'},
-met:{t:'Metabolismo',w:'Glucosa, proteínas y minerales.',h:'Glucosa, proteínas totales, albúmina, calcio y fósforo.',n:'Glucosa 74-100.',m:'',c:'',y:v=>`Glucosa ${bv('Glucosa')??'–'} · fósforo ${bv('Fósforo')??'–'}.`},
-vac:{t:'Vacunas e infecciones',w:'Protección frente a hepatitis y cribado de infecciones.',h:'Anticuerpos frente a hepatitis A y B; hepatitis B y C, VIH y sífilis.',n:'Anticuerpos HBs >10 = protegido.',m:'Pregunta en tu centro de salud por la vacunación de hepatitis A y B.',c:'',y:v=>'Sin infecciones, pero sin protección frente a hepatitis A ni B.'},
+sangre:{t:'Salud en sangre y orina',w:'Resumen de las marcas y rangos de referencia de la analítica importada.',h:'El porcentaje cuenta los parámetros sin marca en el informe.',c:'Consulta el informe con un profesional sanitario.',y:v=>v==null?'':`${f(v,0)} % de parámetros sin marca`},
 aero:{t:'Minutos activos por semana',w:'Tiempo de actividad física aeróbica semanal (entrenos y caminatas registradas).',h:'Media de las últimas 4 semanas.',n:'OMS: 150-300 min moderados o 75-150 intensos.',m:'Las caminatas registradas también cuentan: suman base sin fatiga.',c:'Solo cuenta lo que registras con el reloj.',y:v=>v==null?'':`Haces unos ${f(v,0)} min por semana.`},
 agua:{t:'Agua diaria',w:'Agua recomendada para tu peso y tu volumen de entreno.',h:'35 ml × kg + 0,7 L por hora media diaria de entreno.',n:'',m:'Reparte el agua durante el día; bebe 500 ml 2 h antes de entrenar.',c:'Con calor o mucho sudor, más.',y:v=>v==null?'':`Unos ${f(v,1)} L al día.`},
 prot:{t:'Proteína diaria',w:'Proteína para recuperar y ganar fuerza.',h:'1,6-2 g por kg de peso.',n:'',m:'Reparte en 3-4 tomas de 25-40 g.',c:'',y:v=>`Para ${f(lastKg(),0)} kg: ${f(lastKg()*1.6,0)}-${f(lastKg()*2,0)} g al día.`}
@@ -926,11 +918,6 @@ dec:v=>v==null?null:{now:v,goal:5,u:'%',lower:1,d:1,steps:['Rodajes largos y con
 fade:v=>v==null?null:{now:v,goal:0,u:'%',lower:1,steps:['Primer km 20-30 s más lento de lo que te pide el cuerpo.','Mira el pulso, no el ritmo, los primeros 10 min.','En HYROX, el primer km es el que más se paga.']},
 cad:v=>v==null?null:{now:v,goal:170,u:'p/min',steps:['Sube la cadencia un 5 % (metrónomo o música a ese ritmo).','Pasos más cortos, pie bajo la cadera.','Pliometría suave: saltos a la comba 3×1 min.']},
 pctmax:v=>null,
-sangre:v=>v==null?null:{now:v,goal:95,u:'%',steps:['Coméntale a tu médico la GGT y la vacunación de hepatitis.',`Bebe unos ${f(waterL(),1)} L al día.`,'Repite la analítica en 3-6 meses, con los análisis que faltan.']},
-hig:v=>bv('GGT')==null?null:({now:bv('GGT'),goal:55,u:'U/L GGT',lower:1,steps:['Consulta a tu médico y repite la analítica.','Reduce el alcohol al mínimo.','Mantén el aerobio regular: baja la grasa hepática.']}),
-hid:v=>bv('Densidad (orina)')==null?null:({now:bv('Densidad (orina)'),goal:1.015,u:'densidad orina',lower:1,d:3,steps:[`${f(waterL(),1)} L de agua al día, repartidos.`,'500-750 ml extra por hora de entreno.','Orina clara durante el día = bien.']}),
-lip:v=>bv('LDL colesterol')==null?null:({now:bv('LDL colesterol'),goal:115,u:'mg/dL LDL',lower:1,steps:[`Llega a 150-300 min activos por semana (ahora ${f(aeroMin(),0)}).`,'Más fibra: avena, legumbre, fruta y verdura a diario.','Menos embutido, bollería y fritos.']}),
-vac:v=>null,oxi:v=>null,def:v=>null,met:v=>null,
 e1rm:v=>null,
 hyrun:v=>v==null?null:{now:v,goal:v*.92,u:'',lower:1,fmt:hms,steps:['Base Z2 para correr más rápido con el mismo pulso.','Carrera comprometida: 1 km tras una estación, cada 2 semanas.','Fuerza de pierna: aguantas mejor las zancadas y el trineo.']}
 };
@@ -1090,24 +1077,14 @@ const DLIST=()=>{const o=['hyrox','run','gym','bike','swim','other'];const W=(ty
 const dtiles=()=>{const L=[['all','Todas','var(--ink)','∑']].concat(DLIST().map(k=>[k,DISC[k].n,DISC[k].c,DISC[k].i]));return `<div class="dtiles${L.length>4?' dt6':''}" role="group" aria-label="Disciplina">${L.map(([k,n,c,i])=>`<button type="button" data-dt="${k}" class="${FL.disc===k?'on':''}" aria-pressed="${FL.disc===k}"><i style="background:${c}">${i}</i>${n}</button>`).join('')}</div>`};
 const utabs=()=>`<div class="utabs" role="tablist" aria-label="Disciplina">${[['all','Todas']].concat(DLIST().map(k=>[k,DISC[k].n])).map(([k,n])=>`<button type="button" role="tab" data-dt="${k}" class="${FL.disc===k?'on':''}" aria-selected="${FL.disc===k}" style="--dc:${k==='all'?'var(--ink)':DISC[k].c}">${n}</button>`).join('')}</div>`;
 
-const ANOTE={
- 'GGT':'Elevada de forma aislada (con GOT y GPT normales). Las causas más habituales son alcohol, hígado graso, algunos medicamentos o suplementos. No la causa el entrenamiento. Coméntaselo a tu médico y repite la analítica.',
- 'Ácido úrico':'Ligeramente alto. Suben con deshidratación, mucha proteína animal, alcohol o fructosa. Bebe más agua, sobre todo en los días de entreno.',
- 'Urea':'Ligeramente alta. Es típico con dieta rica en proteína o poca hidratación; también tras esfuerzos intensos.',
- 'Fósforo':'Algo por encima del rango. En adultos jóvenes suele ser poco relevante; tu médico decidirá si hay que repetirlo.',
- 'Creatinina':'En el límite alto. Sube con más masa muscular, mucha proteína o creatina, y con deshidratación. El filtrado (CKD-EPI 86) es compatible con eso, pero que lo valore tu médico.',
- 'LDL colesterol':'Por encima del objetivo de riesgo bajo (<116) y subiendo respecto a julio (113). El ejercicio aeróbico regular, más fibra y menos grasa saturada ayudan.',
- 'Ferritina':'Buenos depósitos de hierro: importante para la capacidad aeróbica.',
- 'Hemoglobina':'Normal: buena capacidad de transporte de oxígeno.',
- 'Hepatitis B (Ac HBs)':'2,6 UI/L, por debajo de 10: no hay protección frente a la hepatitis B. Pregunta a tu médico por la vacunación.',
- 'Hepatitis A (IgG)':'Negativo: no estás protegido frente a la hepatitis A. Pregunta a tu médico si conviene vacunarte.',
- 'Filtrado glomerular (CKD-EPI)':'86 ml/min: el laboratorio lo clasifica como descenso ligero, pero la fórmula infraestima el filtrado en personas con más músculo o mucha proteína en la dieta. Junto a la creatinina en el límite, que lo valore tu médico. Repetirlo bien hidratado y sin entreno intenso el día antes da un dato más fiable.',
- 'Densidad (orina)':'En el límite alto: orina concentrada, típico de beber poca agua. Encaja con la urea y el ácido úrico algo altos.'
-};
+function labFlagText(flag) {
+  const labels={alto:'Por encima del rango de referencia.',bajo:'Por debajo del rango de referencia.',límite:'Marcado como limítrofe en el informe.','sin protección':'El informe marca ausencia de protección.'};
+  return labels[flag]||'Consulta el rango de referencia del informe.';
+}
 function renderAnal(){
   if(!anal.length)return `<div class="glass card anim w12"><div class="hd"><h3>Sin analíticas guardadas</h3><button class="ib" data-i="anal" aria-label="Sobre la analítica">i</button></div><p class="small mut">Pásale a Claude el PDF de tus análisis y los añadirá aquí.</p></div>`;
   const a=anal[0],gs=[...new Set(a.items.map(i=>i.g))],out=a.items.filter(i=>i.flag);
-  let h=card('anal',`Analítica del ${fdy(a.date)}`,cu(out.length),out.length===1?'valor fuera de rango':'valores fuera de rango',`${a.items.length} parámetros · ${esc(a.lab||'')}${anal.length>1?' · '+anal.length+' analíticas guardadas':''}`,{w:'w12',body:out.length?`<div class="recs" style="margin-top:12px">${out.map(i=>`<div class="rec" style="background:var(--gl2);border:1px solid var(--ed)"><div class="bar" style="background:${i.flag==='alto'?'var(--z5)':i.flag==='bajo'?'var(--z2)':'var(--amb)'}"></div><div><b>${esc(i.k)} · ${esc(i.v)} ${esc(i.u||'')}</b><p>${esc(ANOTE[i.k]||'Fuera del rango de referencia del laboratorio. Coméntalo con tu médico.')}</p></div></div>`).join('')}</div>`:''});
+  let h=card('anal',`Analítica del ${fdy(a.date)}`,cu(out.length),out.length===1?'valor fuera de rango':'valores fuera de rango',`${a.items.length} parámetros · ${esc(a.lab||'')}${anal.length>1?' · '+anal.length+' analíticas guardadas':''}`,{w:'w12',body:out.length?`<div class="recs" style="margin-top:12px">${out.map(i=>`<div class="rec" style="background:var(--gl2);border:1px solid var(--ed)"><div class="bar" style="background:${i.flag==='alto'?'var(--z5)':i.flag==='bajo'?'var(--z2)':'var(--amb)'}"></div><div><b>${esc(i.k)} · ${esc(i.v)} ${esc(i.u||'')}</b><p>${esc(labFlagText(i.flag))}</p></div></div>`).join('')}</div>`:''});
   gs.forEach(g=>{const it=a.items.filter(i=>i.g===g);h+=`<div class="glass card anim w6"><h3>${esc(g)}</h3><div style="display:grid;gap:10px;margin-top:10px">${it.map(i=>{const n=typeof i.v==='number';let pos=null;if(n&&i.lo!=null&&i.hi!=null){const span=i.hi-i.lo||1;pos=clamp((i.v-(i.lo-span*.25))/(span*1.5)*100,2,98)}else if(n&&i.hi!=null&&i.lo==null){pos=clamp(i.v/(i.hi*1.4)*100,2,98)}
     return `<div><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><span class="small">${esc(i.k)}</span><b class="small num" style="color:${i.flag?'var(--z5)':'inherit'}">${esc(n?f(i.v,i.v%1?(i.v<10?2:1):0):i.v)} <span class="xs mut">${esc(i.u||'')}</span></b></div>${pos!=null?`<div style="position:relative;height:8px;border-radius:4px;background:var(--line);margin-top:5px"><div class="grow" style="position:absolute;top:0;bottom:0;left:${i.lo!=null?(16.7):0}%;width:${i.lo!=null?66.6:71.4}%;background:var(--good);opacity:.35;border-radius:4px"></div><i style="position:absolute;top:-3px;width:4px;height:14px;border-radius:2px;background:${i.flag?'var(--z5)':'var(--ink)'};left:${pos}%;transform:translateX(-50%)"></i></div><div class="xs mut">Ref. ${i.lo!=null?esc(f(i.lo,i.lo%1?2:0))+' – ':'< '}${esc(f(i.hi,i.hi%1?2:0))}</div>`:i.ref?`<div class="xs mut">${esc(i.ref)}</div>`:''}</div>`}).join('')}</div></div>`});
   return h;
@@ -1379,14 +1356,12 @@ function bloodSys(){const a=anal[0];if(!a)return null;const it=a.items;
   const sys=SYSB.map(S=>{const m=it.filter(i=>S.ks.includes(i.k));const bad=m.filter(i=>i.flag);const hard=bad.filter(i=>i.flag==='alto'||i.flag==='bajo'||i.flag==='sin protección');return {...S,m,bad,score:m.length?Math.round((m.length-bad.length*.5-hard.length*.5)/m.length*100):null,st:hard.length?'Revisar':bad.length?'Vigilar':'Bien'}}).filter(s=>s.m.length);
   const tot=it.length,ok=it.filter(i=>!i.flag).length,score=Math.round(ok/tot*100),days=dn(todayStr())-dn(a.date);
   return {a,sys,score,days};}
-const PEND=[['Vitamina D (25-OH)','Muy frecuente que esté baja; afecta a fuerza, huesos y defensas.'],['Vitamina B12 y ácido fólico','Producción de glóbulos rojos y energía.'],['TSH y T4 libre','Tiroides: metabolismo, peso y fatiga. La última está a punto de cumplir un año.'],['HbA1c','Glucosa media de 3 meses: mejor que una glucosa suelta.'],['PCR ultrasensible','Inflamación de fondo; útil en épocas de mucha carga.'],['CK (creatina quinasa)','Daño muscular: indica si recuperas entre sesiones (hazla con 48 h sin entrenar duro).'],['Magnesio','Calambres, sueño y recuperación.'],['Testosterona total y SHBG','Recuperación y ganancia de fuerza; baja con sobreentrenamiento.'],['Repetir GGT y perfil hepático','Para confirmar si sigue alta y valorar causas con tu médico.']];
-
 /* ---------- alertas y sistemas ---------- */
 const ACAT={Salud:'#D6839E',Recuperación:'var(--good)',Carga:'var(--ink)',HYROX:'var(--y)',Running:'var(--cy)',Fuerza:'var(--or)',Actividad:'#9fb4ff',Cuerpo:'#9fb4ff'};
 function catOf(r){if(r.d)return DISC[r.d].n;if(/HRV|reposo|Duerme|sueño|recuper|bajar la intensidad|Fatiga/i.test(r.t))return 'Recuperación';if(/pasos|Muévete/i.test(r.t))return 'Actividad';if(/peso/i.test(r.t))return 'Cuerpo';if(/analítica/i.test(r.t))return 'Salud';return 'Carga'}
 function alerts(){
   const out=[],seen=new Set(),add=(sev,k,t,p)=>{if(seen.has(t))return;seen.add(t);out.push({sev,k,t,p,c:ACAT[k]||'var(--ink)'})};
-  const B=bloodSys();if(B)B.a.items.filter(i=>i.flag==='alto'||i.flag==='bajo'||i.flag==='sin protección').forEach(i=>add(i.k==='GGT'?3:2,'Salud',`${i.k}: ${typeof i.v==='number'?f(i.v,i.v%1?2:0):i.v} ${i.u||''}`.trim(),ANOTE[i.k]||'Fuera de rango. Coméntalo con tu médico.'));
+  const B=bloodSys();if(B)B.a.items.filter(i=>i.flag==='alto'||i.flag==='bajo'||i.flag==='sin protección').forEach(i=>add(i.k==='GGT'?3:2,'Salud',`${i.k}: ${typeof i.v==='number'?f(i.v,i.v%1?2:0):i.v} ${i.u||''}`.trim(),labFlagText(i.flag)));
   recommend(period({disc:'all'}),'all').filter(r=>r.l>=2&&!(B&&/analítica/i.test(r.t))).forEach(r=>add(r.l,catOf(r),r.t,r.p));
   const o=out.sort((x,y)=>y.sev-x.sev),g={};o.forEach(x=>(g[x.k]=g[x.k]||[]).push(x));const keys=Object.keys(g).sort((a,b)=>g[b][0].sev-g[a][0].sev),res=[];let i=0;while(res.length<8&&keys.some(k=>g[k].length)){const k=keys[i%keys.length];if(g[k].length)res.push(g[k].shift());i++}return res;
 }
@@ -1582,26 +1557,17 @@ function mBody(Pd){
   h+=card('fitage','Edad cardio',fitAge(a.voL?.y)?cu(fitAge(a.voL.y)):'–','años',`Real ${f(age(),0)}`,{half:1,v:fitAge(a.voL?.y)});
   return h+'</div>';
 }
-function sysLink(id){const am=aeroMin(),w=waterL(),kg=lastKg(),a=A;return ({
-  hig:`El ejercicio aeróbico regular baja la GGT ligada a hígado graso. Si bebes alcohol, recórtalo: también te baja la HRV y empeora la recuperación (tu HRV media es ${f(a.hrvRaw7,0)} ms).`,
-  hid:`Urea, ácido úrico y orina concentrada apuntan a poca agua. Con ${f(kg,0)} kg y tus entrenos necesitas unos ${f(w,1)} L al día, más 500-750 ml por hora de sesión. La creatinina en el límite también sube con poca hidratación.`,
-  lip:`Haces unos ${f(am,0)} min activos por semana. Llegar a 150-300 min de aerobio suave (tu Z2) es lo que más baja el LDL y sube el HDL.`,
-  oxi:`Ferritina y hemoglobina buenas: tu VO₂ máx (${a.voL?f(a.voL.y,1):'–'}) puede seguir subiendo sin freno por el hierro. Correr más gasta hierro: revísalo cada 6-12 meses.`,
-  def:`Defensas normales. Las semanas con pico de carga (tu ratio está en ${f(a.acwr,2)}) son las de más riesgo de catarro: duerme más esas semanas.`,
-  met:`Glucosa y proteínas en orden. El fósforo algo alto suele ser poco relevante; tu médico decidirá si se repite.`,
-  vac:'No tienes anticuerpos frente a hepatitis A ni B. Pregunta en tu centro de salud por la vacunación.'})[id]||''}
 function mHealth(Pd){
   const B=bloodSys();let h='<div class="grid" style="margin-top:6px">';
   const up=medUp(1)||`<label class="glass drop" style="display:block;padding:16px;position:relative;border-color:#D6839E;grid-column:span 2"><input type="file" id="med" accept="application/pdf,image/*" aria-label="Subir analítica en PDF o foto"><b style="font:600 17px 'Space Grotesk','Helvetica Neue',Arial,sans-serif;text-transform:none;color:#D6839E">+ Subir datos médicos</b><p class="xs mut" style="margin:4px 0 0">PDF o foto de una analítica. Claude la lee y la añade aquí.</p><p class="small" id="medMsg" aria-live="polite"></p></label><div id="medPrev" style="grid-column:span 2"></div>`;
   if(!B)return h+up+'</div>';
   h+=`<div class="glass card anim" data-i="sangre" data-v="${B.score}" tabindex="0" role="button"><h3>Salud en sangre y orina</h3><div class="row" style="flex-wrap:nowrap;gap:14px;align-items:center;margin-top:6px"><div class="big" style="color:${B.score>=85?'var(--good)':'var(--y)'}">${cu(B.score)}<span style="font-size:22px">%</span></div><div class="small">de parámetros en rango<br><span class="mut">Analítica del ${fdy(B.a.date)} · hace ${B.days} días</span></div></div><div class="row" style="gap:6px;margin-top:10px">${B.sys.map(s=>`<span class="bd" style="margin:0;background:${s.st==='Bien'?'var(--good)':s.st==='Vigilar'?'var(--y)':'var(--z5)'}">${esc(s.n)}</span>`).join('')}</div></div>`+up+'</div>';
-  h+=B.sys.map(s=>`<details class="acc anim"><summary><span><i style="display:inline-block;width:10px;height:10px;margin-right:8px;background:${s.st==='Bien'?'var(--good)':s.st==='Vigilar'?'var(--y)':'var(--z5)'}"></i>${esc(s.n)} <span class="xs mut" style="text-transform:none">· ${s.st}</span></span></summary><div class="in2"><div class="ob" data-i="${s.id}" data-v="${s.score}" role="button" tabindex="0"><div class="t2" style="color:var(--ink);font-size:14px">${esc(sysLink(s.id))}</div><div class="xs y" style="margin-top:6px">Ver plan de mejora →</div></div><div style="display:grid;gap:8px;margin-top:10px">${s.m.map(i=>markerRow(i)).join('')}</div></div></details>`).join('');
-  h+=`<details class="acc anim"><summary>Análisis que te recomiendo pedir</summary><div class="in2"><div class="obj">${PEND.map(([n,d])=>`<div class="ob"><div class="t1"><b>${esc(n)}</b></div><div class="t2">${esc(d)}</div></div>`).join('')}</div></div></details>`;
+  h+=B.sys.map(s=>`<details class="acc anim"><summary><span><i style="display:inline-block;width:10px;height:10px;margin-right:8px;background:${s.st==='Bien'?'var(--good)':s.st==='Vigilar'?'var(--y)':'var(--z5)'}"></i>${esc(s.n)} <span class="xs mut" style="text-transform:none">· ${s.st}</span></span></summary><div class="in2"><div style="display:grid;gap:8px;margin-top:10px">${s.m.map(i=>markerRow(i)).join('')}</div></div></details>`).join('');
   if(anal.length>1)h+=`<details class="acc anim"><summary>Analíticas guardadas · ${anal.length}</summary><div class="in2">${anal.map(x=>`<div class="ob" style="margin-bottom:6px"><div class="t1"><b>${fdy(x.date)}</b><span>${x.items.length} valores</span></div><div class="t2">${esc(x.lab||'')}</div></div>`).join('')}</div></details>`;
   return h;
 }
 function markerRow(i){const n=typeof i.v==='number';let pos=null;if(n&&i.lo!=null&&i.hi!=null){const sp=i.hi-i.lo||1;pos=clamp((i.v-(i.lo-sp*.25))/(sp*1.5)*100,2,98)}else if(n&&i.hi!=null&&i.lo==null)pos=clamp(i.v/(i.hi*1.4)*100,2,98);
-  return `<div><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><span class="small">${esc(i.k)}</span><b class="small num" style="color:${i.flag?'var(--z5)':'inherit'}">${esc(n?f(i.v,i.v%1?(i.v<10?2:1):0):i.v)} <span class="xs mut" style="font-style:normal">${esc(i.u||'')}</span></b></div>${pos!=null?`<div style="position:relative;height:8px;background:var(--p3);margin-top:5px"><div style="position:absolute;top:0;bottom:0;left:${i.lo!=null?16.7:0}%;width:${i.lo!=null?66.6:71.4}%;background:var(--good);opacity:.35"></div><i style="position:absolute;top:-3px;width:4px;height:14px;background:${i.flag?'var(--z5)':'var(--ink)'};left:${pos}%;transform:translateX(-50%)"></i></div><div class="xs mut">Ref. ${i.lo!=null?esc(f(i.lo,i.lo%1?2:0))+' – ':'< '}${esc(f(i.hi,i.hi%1?2:0))}</div>`:i.ref?`<div class="xs mut">${esc(i.ref)}</div>`:''}${i.flag&&ANOTE[i.k]?`<div class="xs" style="margin-top:4px;color:var(--mut)">${esc(ANOTE[i.k])}</div>`:''}</div>`}
+  return `<div><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><span class="small">${esc(i.k)}</span><b class="small num" style="color:${i.flag?'var(--z5)':'inherit'}">${esc(n?f(i.v,i.v%1?(i.v<10?2:1):0):i.v)} <span class="xs mut" style="font-style:normal">${esc(i.u||'')}</span></b></div>${pos!=null?`<div style="position:relative;height:8px;background:var(--p3);margin-top:5px"><div style="position:absolute;top:0;bottom:0;left:${i.lo!=null?16.7:0}%;width:${i.lo!=null?66.6:71.4}%;background:var(--good);opacity:.35"></div><i style="position:absolute;top:-3px;width:4px;height:14px;background:${i.flag?'var(--z5)':'var(--ink)'};left:${pos}%;transform:translateX(-50%)"></i></div><div class="xs mut">Ref. ${i.lo!=null?esc(f(i.lo,i.lo%1?2:0))+' – ':'< '}${esc(f(i.hi,i.hi%1?2:0))}</div>`:i.ref?`<div class="xs mut">${esc(i.ref)}</div>`:''}${i.flag?`<div class="xs" style="margin-top:4px;color:var(--mut)">${esc(labFlagText(i.flag))}</div>`:''}</div>`}
 function mAdv(Pd){
   const a=A,tr=Pd.tr,z=zoneSum(tr),z3=[z.z[0]+z.z[1],z.z[2],z.z[3]+z.z[4]].map(v=>z.t?v/z.t:0),pi=z3[1]>0&&z3[2]>0?Math.log10(z3[0]/z3[1]*z3[2]*100):null;
   const hvR=reg(a.hrvS.filter(p=>Pd.inR(nd(p.x))).map(p=>({x:p.x,y:p.y}))),rhR=reg(a.rh.filter(p=>Pd.inR(nd(p.x)))),S=pstats(Pd);
@@ -2331,8 +2297,22 @@ function applySync(S){if(!H)return {err:'Primero carga una exportación completa
   S.peso.forEach(x=>{H.mass=H.mass||[];if(!H.mass.some(v=>v[0]===x.d.day))H.mass.push([x.d.day,x.v])});
   const hrS=S.hr.map(x=>[x.d.ms,x.v]).sort((a,b)=>a[0]-b[0]),male=H.sex!=='Female',M=+H.hrmax||A&&A.M||190;let added=0;
   const rhrAt=d=>{const a=H.daily.filter(r=>r.rhr&&r.d<=d).slice(-30).map(r=>r.rhr).sort((x,y)=>x-y);return a.length?a[a.length>>1]:60};
-  S.w.forEach(x=>{const t=(SYNC_TYPES.find(([re])=>re.test(x.type))||[0,'Other'])[1],s0=x.a.ms,dup=H.workouts.some(w=>Math.abs(Date.parse(w.start.replace(' ','T').replace(/ ([+-]\d\d)(\d\d)$/,'$1:$2'))-s0)<180e3);if(dup)return;
-    const w={type:t,start:`${x.a.local} ${x.a.off}`,end:`${x.b.local} ${x.b.off}`,min:Math.round((x.b.ms-x.a.ms)/6e4),id:String(Math.round(s0/1000)),src:'atajo'};if(x.km)w.km=+x.km.toFixed(3);if(x.kcal)w.kcal=Math.round(x.kcal);
+  const workoutIds=new Set(H.workouts.map(w=>String(w.id)));
+  S.w.forEach(x=>{
+    const t=x.nativeType||(SYNC_TYPES.find(([re])=>re.test(x.type))||[0,'Other'])[1],s0=x.a.ms;
+    const dup=H.workouts.some(w=>{
+      if(x.nativeId&&w.nativeId===x.nativeId)return true;
+      if(x.nativeType&&w.type!==t&&!(w.type==='Other'&&w.src==='atajo'&&!w.nativeId))return false;
+      const start=Date.parse(w.start.replace(' ','T').replace(/ ([+-]\d\d)(\d\d)$/,'$1:$2'));
+      if(x.nativeType&&Number.isFinite(w.min)&&Math.abs(w.min-(x.b.ms-s0)/6e4)>3)return false;
+      return Math.abs(start-s0)<180e3;
+    });
+    if(dup)return;
+    const baseId=String(Math.round(s0/1000));
+    let id=baseId,suffix=1;
+    while(workoutIds.has(id))id=baseId+'.'+String(suffix++).padStart(3,'0');
+    workoutIds.add(id);
+    const w={type:t,start:`${x.a.local} ${x.a.off}`,end:`${x.b.local} ${x.b.off}`,min:Math.round((x.b.ms-x.a.ms)/6e4),id,src:'atajo'};if(x.nativeId)w.nativeId=x.nativeId;if(x.km)w.km=+x.km.toFixed(3);if(x.kcal)w.kcal=Math.round(x.kcal);
     const R=rhrAt(x.a.day),ser=hrS.filter(p=>p[0]>=s0&&p[0]<=x.b.ms);
     if(ser.length>=3){let tr=0,z=[0,0,0,0,0];ser.forEach((p,i)=>{const dt=i+1<ser.length?Math.min((ser[i+1][0]-p[0])/1e3,30):5,q=clamp((p[1]-R)/(M-R),0,1);tr+=dt/60*q*.64*Math.exp((male?1.92:1.67)*q);z[q<.6?0:q<.7?1:q<.8?2:q<.9?3:4]+=dt});
       w.hrAvg=Math.round(avg(ser.map(p=>p[1])));w.hrMax=Math.max(...ser.map(p=>p[1]));const cov=sum(z);if(cov<w.min*30){const xa=clamp((w.hrAvg-R)/(M-R),0,1);tr=w.min*xa*.64*Math.exp((male?1.92:1.67)*xa)}else w.zones=z.map(Math.round);w.trimp=Math.round(tr);w.hr=ser.map(p=>[Math.round((p[0]-s0)/1000),Math.round(p[1])])}
@@ -2355,7 +2335,7 @@ function syncCardHTML(){const ls=store.get('hl-lastsync');
   return `<div class="glass card anim" id="syCard"><div class="hd"><h3>Sincronizar con un Atajo</h3><span class="xs mut">${ls?'Última: '+new Date(ls).toLocaleString('es-ES',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'Sin usar'}</span></div>
   <p class="small" style="margin:6px 0 10px">Un Atajo de iPhone copia tus datos de Salud de los últimos días y abre la app. Tú solo tocas <b>Pegar</b>. No sustituye a la exportación completa (rutas GPS, historial largo), pero sí al día a día.</p>
   <button type="button" class="pri" data-sync-paste="1" style="width:100%;min-height:50px">Pegar datos del Atajo</button><p class="small" id="syMsg" aria-live="polite" style="margin:8px 0 0"></p>
-  <details class="acc" id="syManual" style="margin-top:8px;background:var(--p2)"><summary style="font-size:14px">Pegar a mano</summary><div class="in2"><textarea id="syTxt" rows="4" placeholder="hrv|2026-12-07T07:10:00+01:00|52" style="width:100%"></textarea><button type="button" data-sync-txt="1" style="width:100%;margin-top:8px">Importar</button></div></details>
+  <details class="acc" id="syManual" style="margin-top:8px;background:var(--p2)"><summary style="font-size:14px">Pegar a mano</summary><div class="in2"><textarea id="syTxt" rows="4" placeholder="tipo|fecha y hora|valor" style="width:100%"></textarea><button type="button" data-sync-txt="1" style="width:100%;margin-top:8px">Importar</button></div></details>
   <details class="acc" style="margin-top:8px;background:var(--p2)"><summary style="font-size:14px">Cómo crear el Atajo (10 min, una vez)</summary><div class="in2">${shortcutGuide()}</div></details></div>`}
 function shortcutGuide(){const blk=(n,tipo,linea,extra)=>`<li><b>${n}</b>: añade <b>Buscar muestras de salud</b> → tipo <b>${tipo}</b>, «Fecha de inicio está en los últimos <b>3 días</b>»${extra||''}. Debajo, <b>Repetir con cada</b> y dentro un <b>Texto</b> con: <code>${linea}</code>. Termina el bloque con <b>Combinar texto</b> (separador: Línea nueva).</li>`;
   return `<ol class="steps sg">
@@ -2529,7 +2509,7 @@ const _hy14=hyHTML;
 hyHTML=function(){const h=_hy14();if(!h)return h;return h.replace('<div class="hyseg">',`<button type="button" class="rcstart" data-rc="start">${dIcon('hyrox',18)} Empezar modo carrera</button><p class="xs mut" style="margin:6px 0 10px">Cronómetro por tramos que compara en directo con este plan. Sirve para el día de la carrera y para simulacros.</p>${simsHTML()}<div class="hyseg">`)};
 
 /* ---------- novedades ---------- */
-const VER='37';
+const VER='38';
 function showNews(){if(store.get('hl-ver')===VER||!A||document.getElementById('pfOn'))return;store.set('hl-ver',VER);
   $('#shB').innerHTML=`<span class="tk2">Novedades</span><h2 id="shT" style="margin-top:4px">Gran actualización</h2><ol class="steps" style="margin-top:12px">
   <li><span><b>Tus zapatillas.</b> Kilómetros, carreras, entrenos y vida útil de cada par, con historial. En Perfil.</span></li>
@@ -2543,45 +2523,211 @@ function afterBoot(){const r=store.get(RKEY);if(r&&r.t0&&Date.now()-r.t0<6*36e5)
 const CAP=window.Capacitor,NATIVE=!!(CAP&&CAP.isNativePlatform&&CAP.isNativePlatform()),NPLAT=NATIVE?CAP.getPlatform():'web';
 let _HP=null;const HPlug=()=>{if(_HP)return _HP;if(!CAP)return null;_HP=(CAP.Plugins&&CAP.Plugins.Health)||(CAP.registerPlugin?CAP.registerPlugin('Health'):null);return _HP};const APlug=()=>CAP&&((CAP.Plugins&&CAP.Plugins.App)||(CAP.registerPlugin?CAP.registerPlugin('App'):null));
 const NREAD=['steps','heartRate','restingHeartRate','heartRateVariability','sleep','vo2Max','weight','workouts'];
-const NWT={running:'Running',runningTreadmill:'Running',trackAndField:'Running',traditionalStrengthTraining:'TraditionalStrengthTraining',strengthTraining:'TraditionalStrengthTraining',weightlifting:'TraditionalStrengthTraining',functionalStrengthTraining:'FunctionalStrengthTraining',crossTraining:'CrossTraining',highIntensityIntervalTraining:'HighIntensityIntervalTraining',bootCamp:'HighIntensityIntervalTraining',mixedCardio:'MixedCardio',coreTraining:'CoreTraining',walking:'Walking',hiking:'Walking',rowing:'Rowing',rowingMachine:'Rowing',cycling:'Cycling',bikingStationary:'Cycling',elliptical:'Elliptical',stairClimbing:'StairClimbing'};
+const NWT={running:'Running',runningTreadmill:'Running',trackAndField:'Running',traditionalStrengthTraining:'TraditionalStrengthTraining',strengthTraining:'TraditionalStrengthTraining',weightlifting:'TraditionalStrengthTraining',functionalStrengthTraining:'FunctionalStrengthTraining',crossTraining:'CrossTraining',highIntensityIntervalTraining:'HighIntensityIntervalTraining',bootCamp:'HighIntensityIntervalTraining',mixedCardio:'MixedCardio',coreTraining:'CoreTraining',walking:'Walking',hiking:'Walking',rowing:'Rowing',rowingMachine:'Rowing',cycling:'Cycling',bikingStationary:'Cycling',swimming:'Swimming',swimmingPool:'Swimming',swimmingOpenWater:'Swimming',elliptical:'Elliptical',stairClimbing:'StairClimbing'};
 const pad2=n=>String(n).padStart(2,'0');
 function locISO(s){const d=new Date(s);if(isNaN(d))return null;const o=-d.getTimezoneOffset(),sg=o>=0?'+':'-',a=Math.abs(o);return `${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}T${pad2(d.getHours())}:${pad2(d.getMinutes())}:${pad2(d.getSeconds())}${sg}${pad2(Math.floor(a/60))}:${pad2(a%60)}`}
-const nd8=s=>syncDate(locISO(s));
-let NSYNC=false;
-async function nRead(dataType,from,to,limit=5000){const P=HPlug();try{const r=await P.readSamples({dataType,startDate:new Date(from).toISOString(),endDate:new Date(to).toISOString(),limit,ascending:true});return r.samples||[]}catch(e){return []}}
-async function nativeSync(opts={}){const P=HPlug();if(!NATIVE||!P||NSYNC)return;NSYNC=true;const msg=$('#pmsg')||$('#syMsg');
-  try{const av=await P.isAvailable();if(av&&av.available===false){toast(NPLAT==='android'?'Instala Health Connect para leer tus datos':'Salud no está disponible en este dispositivo');return}
-    if(!store.get('hl-nauth')||opts.ask){await P.requestAuthorization({read:NREAD,write:[],requestHistoryAccess:true});store.set('hl-nauth',1)}
-    const now=Date.now(),last=store.get('hl-nlast'),first=!H||!H.daily||!H.daily.length,from=first?now-180*864e5:Math.max(now-30*864e5,(last||now-7*864e5)-2*864e5);
-    if(msg)msg.textContent='Leyendo tus datos de salud…';
-    const [hrv,rhr,vo2,wt,sl]=await Promise.all([nRead('heartRateVariability',from,now),nRead('restingHeartRate',from,now),nRead('vo2Max',from,now),nRead('weight',from,now),nRead('sleep',from,now,10000)]);
-    let steps=[];try{const r=await P.queryAggregated({dataType:'steps',startDate:new Date(from).toISOString(),endDate:new Date(now).toISOString(),bucket:'day',aggregation:'sum'});steps=(r.samples||r.aggregatedData||[]).map(x=>({startDate:x.startDate,value:x.value}))}catch(e){}
-    let wk=[];try{let anchor,guard=0;do{const r=await P.queryWorkouts({startDate:new Date(from).toISOString(),endDate:new Date(now).toISOString(),limit:50,anchor});wk=wk.concat(r.workouts||[]);anchor=r.anchor;guard++}while(anchor&&guard<20)}catch(e){}
-    const S={hrv:[],rhr:[],hr:[],steps:[],kcal:[],sleep:[],vo2:[],peso:[],w:[],bad:0},add=(k,arr)=>arr.forEach(x=>{const d=nd8(x.startDate);if(d&&x.value!=null)S[k].push({d,v:+x.value})});
-    add('hrv',hrv);add('rhr',rhr);add('vo2',vo2);add('peso',wt);add('steps',steps);
-    sl.forEach(x=>{const a=nd8(x.startDate),b=nd8(x.endDate);if(a&&b&&b.ms>a.ms)S.sleep.push({a,b,s:String(x.sleepState||'asleep').toLowerCase()})});
-    for(const w of wk){const a=nd8(w.startDate),b=nd8(w.endDate);if(!a||!b||b.ms<=a.ms)continue;const t=NWT[w.workoutType]||'Other';if(t==='Walking'&&(b.ms-a.ms)<15*6e4)continue;
-      S.w.push({a,b,type:t,km:w.totalDistance?w.totalDistance/1000:null,kcal:w.totalEnergyBurned||null});
-      if(t!=='Walking'){const hr=await nRead('heartRate',a.ms,b.ms,20000);hr.forEach(x=>{const d=nd8(x.startDate);if(d)S.hr.push({d,v:+x.value})})}}
-    if(first){H={v:2,generated:new Date().toISOString(),sex:H&&H.sex||'Male',hrmax:H&&H.hrmax||null,daily:[],workouts:[],vo2:[],hrr:[],mass:[],height:[],fat:[],lean:[],src:NPLAT}}
-    const r=applySync(S);if(r.err){if(msg)msg.textContent=r.err;return}
-    await saveAllHealth(first);store.set('hl-nlast',now);store.set('hl-lastsync',now);
-    if(first&&!H.hrmax){const mx=Math.max(0,...H.workouts.map(w=>w.hrMax||0));H.hrmax=mx>150?mx:190}
-    renderAll();if(!opts.quiet||r.added)toast(r.added?`${r.added} entreno${r.added>1?'s':''} nuevo${r.added>1?'s':''}`:'Datos al día')}
-  catch(e){if(msg)msg.textContent='No se pudieron leer los datos de salud. Revisa los permisos en Ajustes.';console.error(e)}
-  finally{NSYNC=false}}
-async function saveAllHealth(full){if(!db||!H)return;const cut=full?'0000':nd(dn(todayStr())-40),years=[...new Set(H.daily.filter(x=>x.d>=cut).map(x=>x.d.slice(0,4)))];
-  for(const y of years)await db.doc('salud/y'+y).set({rows:H.daily.filter(x=>x.d.startsWith(y)),walks:H.workouts.filter(w=>w.type==='Walking'&&w.start.startsWith(y))});
-  for(const w of H.workouts.filter(w=>w.src==='atajo'&&w.type!=='Walking'))await db.collection('entrenos').doc(w.id).set(w);
-  const {daily,workouts,...meta}=H;let ys=years;try{const m=await db.doc('salud/meta').get();if(m.exists)ys=[...new Set([...(m.data().years||[]),...years])]}catch(e){}await db.doc('salud/meta').set({...meta,years:ys})}
-function nativeSetup(){if(!NATIVE)return;document.documentElement.classList.add('native');
-  const ob=$('#onb');if(ob){const card=ob.querySelector('.glass.card');if(card)card.innerHTML=`<h3>Conecta ${NPLAT==='ios'?'Apple Salud':'Health Connect'}</h3><p class="small" style="margin:6px 0 12px">Hybrid Lab lee tu pulso, variabilidad, sueño, pasos y entrenos${NPLAT==='ios'?' del Apple Watch':' de tu reloj o pulsera'}. Todo se queda en tu teléfono.</p><button type="button" class="pri" data-nconnect="1" style="width:100%;min-height:52px">Conectar y leer mis datos</button><p class="small" id="pmsg" aria-live="polite" style="margin:8px 0 0"></p><details class="acc" style="margin-top:10px;background:var(--p2)"><summary style="font-size:14px">Tengo una exportación .zip</summary><div class="in2"><label class="btnl">Elegir exportación.zip<input type="file" id="zip" accept=".zip,application/zip" hidden></label><div class="prog" hidden id="prog"><i></i></div></div></details>`;ob.classList.remove('noinst')}
-  const run=()=>{if(H)nativeSync({quiet:true})};
-  try{const ap=APlug();ap&&ap.addListener('appStateChange',s=>{if(s.isActive)run()})}catch(e){}
-  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')run()});
-  setTimeout(run,1500)}
+const nd8=s=>typeof s==='string'&&s?syncDate(locISO(s)):null;
+let NSYNC=false, nativeBooted=false, nativeTimer=null, nativeLastAuto=0, nativeHealthMessage='';
+const NATIVE_SYNC_DELAY=60e3;
+const healthServiceName=()=>NPLAT==='ios'?'Apple Salud':'Health Connect';
+
+function setNativeHealthMessage(message) {
+  nativeHealthMessage=message;
+  for(const id of ['#pmsg','#syMsg']){
+    const label=$(id);
+    if(label)label.textContent=message;
+  }
+}
+
+function scheduleNativeSync() {
+  if(!NATIVE||!nativeBooted||!db||!store.get('hl-nauth')||isDemo()||document.visibilityState==='hidden')return;
+  clearTimeout(nativeTimer);
+  nativeTimer=setTimeout(()=>{
+    if(document.visibilityState==='hidden'||Date.now()-nativeLastAuto<NATIVE_SYNC_DELAY)return;
+    nativeSync({quiet:true});
+  },500);
+}
+
+async function nativeReadWorkouts(bridge,range) {
+  const workouts=[], seen=new Set();
+  let anchor;
+  do {
+    const page=await bridge.queryWorkouts({...range,limit:100,anchor});
+    if(!Array.isArray(page.workouts))throw new Error('workouts');
+    workouts.push(...page.workouts);
+    anchor=page.anchor;
+    if(anchor&&seen.has(anchor))throw new Error('anchor');
+    if(anchor)seen.add(anchor);
+  } while(anchor);
+  return workouts;
+}
+
+async function nativeSync({ask=false,quiet=false}={}) {
+  if(!NATIVE||!nativeBooted||!db||NSYNC||CAPPLY)return;
+  if(isDemo()){
+    if(!quiet)toast('Sal del perfil de ejemplo para conectar tus datos de salud.');
+    return;
+  }
+  if(quiet&&!store.get('hl-nauth'))return;
+  const bridge=HPlug(), previous=H, owner=store.get('hl-cuid');
+  const sameContext=()=>!isDemo()&&!CAPPLY&&store.get('hl-cuid')===owner;
+  if(!bridge)return;
+  NSYNC=true;
+  let nextHealth=null, saved=false;
+  try {
+    if(!(await bridge.isAvailable()).available){
+      setNativeHealthMessage(NPLAT==='android'?'Health Connect no está disponible. Comprueba que esté instalado y actualizado.':'Apple Salud no está disponible en este dispositivo.');
+      return;
+    }
+    const options={read:NREAD,write:[],requestHistoryAccess:true};
+    const prompt=ask||!store.get('hl-nauth');
+    if(prompt&&quiet)return;
+    const permissions=prompt?await bridge.requestAuthorization(options):NPLAT==='android'?await bridge.checkAuthorization(options):null;
+    const granted=NPLAT==='ios'?new Set(NREAD):new Set(permissions?.readAuthorized||[]);
+    if(!granted.size){
+      setNativeHealthMessage('Revisa los permisos de lectura en Health Connect.');
+      return;
+    }
+    if(!sameContext())return;
+    if(prompt)store.set('hl-nauth',1);
+    const now=Date.now();
+    nativeLastAuto=now;
+    const days=NPLAT==='ios'||permissions?.historyAccessAuthorized?180:29;
+    const last=prompt?null:store.get('hl-nlast');
+    const from=new Date(Math.max(now-days*864e5,last?last-2*864e5:0));
+    from.setHours(0,0,0,0);
+    const range={startDate:from.toISOString(),endDate:new Date(now).toISOString()};
+    setNativeHealthMessage('Leyendo datos de '+healthServiceName()+'…');
+    const failed=new Set();
+    const read=async(type, options=range, limit=5000)=>{
+      if(!granted.has(type))return [];
+      try {
+        const {samples}=await bridge.readSamples({dataType:type,...options,limit,ascending:true});
+        if(!Array.isArray(samples))throw new Error('samples');
+        return samples;
+      } catch(e) {
+        failed.add(type);
+        return [];
+      }
+    };
+    const steps=async()=>{
+      if(!granted.has('steps'))return [];
+      try {
+        const result=await bridge.queryAggregated({dataType:'steps',...range,bucket:'day',aggregation:'sum'});
+        if(!Array.isArray(result.samples))throw new Error('steps');
+        return result.samples;
+      }catch(e){failed.add('steps');return []}
+    };
+    const workouts=async()=>{
+      if(!granted.has('workouts'))return [];
+      try{return await nativeReadWorkouts(bridge,range)}catch(e){failed.add('workouts');return []}
+    };
+    const [hrv,rhr,vo2,weight,sleep,stepsByDay,sessions]=await Promise.all([
+      read('heartRateVariability'),read('restingHeartRate'),read('vo2Max'),read('weight'),read('sleep',range,10000),steps(),workouts()
+    ]);
+    const S={hrv:[],rhr:[],hr:[],steps:[],kcal:[],sleep:[],vo2:[],peso:[],w:[],bad:0};
+    const add=(key,values)=>{
+      for(const sample of values){
+        const date=nd8(sample.startDate);
+        if(date&&Number.isFinite(sample.value)&&(key==='steps'?sample.value>=0:sample.value>0))S[key].push({d:date,v:sample.value});
+      }
+    };
+    add('hrv',hrv);add('rhr',rhr);add('vo2',vo2);add('peso',weight);add('steps',stepsByDay);
+    for(const sample of sleep){
+      const a=nd8(sample.startDate),b=nd8(sample.endDate);
+      if(a&&b&&b.ms>a.ms&&sample.sleepState)S.sleep.push({a,b,s:sample.sleepState.toLowerCase()});
+    }
+    for(const workout of sessions){
+      const a=nd8(workout.startDate), b=nd8(workout.endDate);
+      if(!a||!b||b.ms<=a.ms)continue;
+      const nativeType=NWT[workout.workoutType]||'Other';
+      if(nativeType==='Walking'&&b.ms-a.ms<15*6e4)continue;
+      const nativeId=workout.platformId?NPLAT+':'+workout.platformId:null;
+      const existing=nativeId&&previous?.workouts.some(w=>w.nativeId===nativeId);
+      S.w.push({a,b,nativeType,nativeId,km:workout.totalDistance?workout.totalDistance/1000:null,kcal:workout.totalEnergyBurned??null});
+      if(!existing&&nativeType!=='Walking'){
+        add('hr',await read('heartRate',{startDate:new Date(a.ms).toISOString(),endDate:new Date(b.ms).toISOString()},20000));
+      }
+    }
+    if(!sameContext()||H!==previous)return;
+    const hasData=[S.hrv,S.rhr,S.vo2,S.peso,S.sleep,S.steps,S.w].some(values=>values.length);
+    if(!hasData){
+      setNativeHealthMessage(failed.size?'No se completó la lectura. Revisa los permisos y vuelve a intentarlo.':'No se recibieron datos. Revisa los permisos y que tu reloj o pulsera haya sincronizado con '+healthServiceName()+'.');
+      return;
+    }
+    const nowISO=new Date(now).toISOString();
+    nextHealth=previous?{...previous,daily:previous.daily.map(row=>({...row})),workouts:[...previous.workouts],
+      vo2:[...(previous.vo2||[])],mass:[...(previous.mass||[])]}:
+      {v:2,generated:nowISO,sex:'Male',hrmax:null,daily:[],workouts:[],vo2:[],hrr:[],mass:[],height:[],fat:[],lean:[],src:NPLAT};
+    H=nextHealth;
+    const before=new Set(previous?.workouts.map(w=>String(w.id))||[]);
+    const result=applySync(S);
+    const added=H.workouts.filter(w=>!before.has(String(w.id)));
+    if(!previous&&!H.hrmax){
+      const peak=H.workouts.reduce((max,w)=>Math.max(max,w.hrMax||0),0);
+      H.hrmax=peak>150?peak:190;
+    }
+    await saveNativeHealth(nextHealth,from,added,()=>sameContext()&&H===nextHealth);
+    saved=true;
+    if(!sameContext()||H!==nextHealth)return;
+    if(!failed.size)store.set('hl-nlast',now);
+    store.set('hl-native-sync-at',now);
+    const message=result.added?result.added+' '+(result.added===1?'entreno nuevo':'entrenos nuevos'):'Datos actualizados';
+    setNativeHealthMessage(failed.size?message+'. Parte de los datos queda pendiente de leer.':message+'.');
+    renderAll();
+    if(!quiet)toast(nativeHealthMessage);
+  }catch(e){
+    if(!saved&&nextHealth&&H===nextHealth)H=previous;
+    if(sameContext())setNativeHealthMessage('No se pudo completar la sincronización de salud. Inténtalo de nuevo.');
+  }finally{NSYNC=false}
+}
+
+async function saveNativeHealth(health,from,added,isCurrent) {
+  const cutoff=locISO(from).slice(0,10);
+  const yearsToWrite=new Set([
+    ...health.daily.filter(row=>row.d>=cutoff).map(row=>row.d.slice(0,4)),
+    ...added.filter(w=>w.type==='Walking').map(w=>w.start.slice(0,4))
+  ]);
+  const put=async(path,value)=>{
+    if(!isCurrent())throw new Error('context');
+    await db.doc(path).set(value);
+  };
+  for(const year of yearsToWrite){
+    await put('salud/y'+year,{rows:health.daily.filter(row=>row.d.startsWith(year)),walks:health.workouts.filter(w=>w.type==='Walking'&&w.start.startsWith(year))});
+  }
+  for(const workout of added){
+    if(workout.type!=='Walking')await put('entrenos/'+workout.id,workout);
+  }
+  const {daily,workouts,...meta}=health, old=await db.doc('salud/meta').get();
+  const years=[...new Set([...(old.exists?old.data().years||[]:[]),...yearsToWrite])].sort();
+  await put('salud/meta',{...meta,years});
+}
+
+function nativeSetup() {
+  if(!NATIVE)return;
+  document.documentElement.classList.add('native');
+  const card=$('#onb .glass.card');
+  if(card){
+    card.innerHTML=`<h3>Conecta ${healthServiceName()}</h3><p class="small" style="margin:6px 0 12px">Lee los entrenos y las métricas que tu reloj o pulsera comparta con ${healthServiceName()}. Tú eliges los permisos. Si usas la copia en la nube, los datos de la app también se guardan en tu cuenta.</p><button type="button" class="pri" data-nconnect="1" style="width:100%;min-height:52px">Conectar y leer mis datos</button><p class="small" id="pmsg" aria-live="polite" style="margin:8px 0 0"></p><details class="acc" style="margin-top:10px;background:var(--p2)"><summary style="font-size:14px">Tengo una exportación .zip</summary><div class="in2"><label class="btnl">Elegir exportación.zip<input type="file" id="zip" accept=".zip,application/zip" hidden></label><div class="prog" hidden id="prog"><i></i></div></div></details>`;
+    $('#onb').classList.remove('noinst');
+  }
+  try{
+    const app=APlug();
+    app?.addListener('appStateChange',state=>{if(state.isActive)scheduleNativeSync()})?.catch?.(()=>{});
+  }catch(e){}
+  document.addEventListener('visibilitychange',scheduleNativeSync);
+}
 const _sc20=syncCardHTML;
-syncCardHTML=function(){if(!NATIVE)return _sc20();const ls=store.get('hl-lastsync');return `<div class="glass card anim" id="syCard"><div class="hd"><h3>${NPLAT==='ios'?'Apple Salud':'Health Connect'}</h3><span class="xs" style="color:var(--good)">● Automático</span></div><p class="small" style="margin:6px 0 10px">Se actualiza cada vez que abres la app. ${ls?'Última lectura: '+new Date(ls).toLocaleString('es-ES',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+'.':''}</p><button type="button" class="pri" data-nsync="1" style="width:100%;min-height:48px">Actualizar ahora</button><p class="small" id="syMsg" aria-live="polite" style="margin:8px 0 0"></p><button type="button" class="xs" data-nperm="1" style="margin-top:8px;min-height:36px;padding:0 12px">Revisar permisos</button></div>`};
+syncCardHTML=function(){
+  if(!NATIVE)return _sc20();
+  if(isDemo())return '';
+  const last=store.get('hl-native-sync-at'), connected=!!store.get('hl-nauth');
+  return `<div class="glass card anim" id="syCard"><div class="hd"><h3>${healthServiceName()}</h3><span class="xs ${connected?'y':'mut'}">${connected?'Al abrir la app':'Sin conectar'}</span></div>
+    <p class="small" style="margin:6px 0 10px">${last?'Última lectura: '+new Date(last).toLocaleString('es-ES',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+'.':'Conecta el servicio de salud para traer las sesiones de tu reloj o pulsera.'}</p>
+    <button type="button" class="pri" ${connected?'data-nsync':'data-nconnect'}="1" style="width:100%;min-height:48px">${connected?'Actualizar ahora':'Conectar y leer mis datos'}</button>
+    <p class="small" id="syMsg" aria-live="polite" style="margin:8px 0 0">${esc(nativeHealthMessage)}</p>
+    ${connected?'<button type="button" class="xs" data-nperm="1" style="margin-top:8px;min-height:44px;padding:0 12px">Revisar permisos y releer historial</button>':''}</div>`;
+};
 
 /* =================== v21 · perfil de usuario: registro inicial, cuenta y foto =================== */
 const DISCS=[['hyrox','HYROX'],['run','Running'],['gym','Fuerza'],['bike','Ciclismo'],['swim','Natación'],['otros','Otros']];
@@ -3789,6 +3935,7 @@ showNews=async function(){if(!A||$('#pfOn')||$('#authOn'))return;if(store.get('h
   store.set('hl-ver',VER);if(APPSEEN===VER)return;APPSEEN=VER;if(db){db.doc('ajustes/app').set({ver:VER,at:new Date().toISOString()}).catch(()=>{})}
   $('#shB').innerHTML=NEWS_HTML();openSheet()};
 const NEWS_HTML=()=>`<span class="tk2">Novedades</span><h2 id="shT">Compite con el mundo</h2><ul class="steps">
+  <li><span>En la app instalada, conecta Apple Salud o Health Connect para leer los entrenos al volver a Hybrid Lab.</span></li>
 <li><span><b>Tu año en Hybrid Lab:</b> sesiones, horas, tu mes más fuerte y tu disciplina, listo para compartir. En Inicio y en Perfil.</span></li>
 <li><span><b>Tus temporadas:</b> historial con el rango final de cada una, logros y recompensas de temporada, y aviso al cerrarla.</span></li>
 <li><span><b>Ranking público</b> en Perfil → Ranking: mundial, de tu país y de tu región, con tu posición. Es opcional: solo se publica tu alias, tus puntos y tu rango.</span></li>
@@ -4028,7 +4175,7 @@ function rebaseDemoDocs(demo, today = todayStr(), now = Date.now()) {
   docs['ajustes/app'].ver = VER;
   return docs;
 }
-async function loadDemo(btn){if(!db||!db.local){toast('Abre la app instalada para probar el ejemplo');return}
+async function loadDemo(btn){if(NSYNC){toast('Espera a que termine la sincronización de salud.');return}if(!db||!db.local){toast('Abre la app instalada para probar el ejemplo');return}
   const lab=btn?btn.innerHTML:'';if(btn){btn.disabled=true;btn.textContent='Cargando perfil de ejemplo…'}
   let docs = null;
   for (const url of DEMO_URLS) {
@@ -4044,6 +4191,11 @@ async function loadDemo(btn){if(!db||!db.local){toast('Abre la app instalada par
   if (!docs) {
     if (btn) { btn.disabled = false; btn.innerHTML = lab; }
     toast('No se pudo cargar el ejemplo. Prueba con conexión.');
+    return;
+  }
+  if(NSYNC){
+    if(btn){btn.disabled=false;btn.innerHTML=lab}
+    toast('Espera a que termine la sincronización de salud.');
     return;
   }
   CAPPLY = true;
@@ -4270,6 +4422,8 @@ route();
     db.collection('analitica').onSnapshot(sub(s=>{anal=s.docs.map(d=>d.data()).filter(x=>x.date&&Array.isArray(x.items)).sort((a,b)=>a.date<b.date?1:-1)}),()=>{});
   }
   try{H=await loadHealth();await Promise.race([Promise.all(first),new Promise(r=>setTimeout(r,1500))]);ready=true;renderAll();try{afterBoot()}catch(e){}try{checkProfileSetup()}catch(e){}}catch(e){ready=true;$('#stamp').textContent='Sin datos';const s=$('#splash');if(s){s.classList.add('off');setTimeout(()=>s.remove(),500)}const ob=$('#onb');if(ob){ob.hidden=false;ob.classList.toggle('noinst',!isInstalled())}else $('#rSub').textContent='No se pudieron cargar los datos. Sube tu exportación en Perfil → Ajustes.'}
+  nativeBooted=true;
+  scheduleNativeSync();
 })();
 /* v29 · cada vista anuncia su nombre (título de la página) para lectores de pantalla */
 {const VT={inicio:'Inicio',entrenar:'Entrenar',metricas:'Estadísticas',perfil:'Perfil'};const setT=()=>{try{const v=location.hash.slice(1);const k=VT[v]?v:(typeof cur==='string'&&VT[cur]?cur:(/^(logros|ranking)$/.test(v)?'perfil':''));document.title=(VT[k]?VT[k]+' · ':'')+'Hybrid Lab'}catch(e){}};addEventListener('hashchange',()=>setTimeout(setT,0));setTimeout(setT,800)}
