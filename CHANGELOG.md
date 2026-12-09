@@ -2,6 +2,16 @@
 
 Un solo contador de versiones para todo el equipo. Debe coincidir con `VER` en `index.html` y con `V` en `sw.js`.
 
+## v31 · Claude — estado de forma y predicciones de carrera
+- **Estadísticas → Rendimiento → «Tu estado de forma»:** zona actual según el balance (sobrecarga, construyendo, equilibrio, fresco, perdiendo forma) en una escala visual, más forma física, fatiga y balance con su cambio en 4 semanas.
+  - Ritmo de progresión semanal: sana, brusca, estable o bajando.
+  - Con una carrera próxima en Perfil, simula cómo llegarías manteniendo la carga o bajándola a la mitad en los últimos 10 días, e indica desde qué fecha hacerlo.
+- **«Predicciones de carrera»:** 5 km, 10 km, media y maratón con dos estimaciones.
+  - «Tus carreras»: Riegel sobre el mejor esfuerzo de 60 días.
+  - «VO₂máx»: techo teórico.
+  - Tendencia frente a los 60 días anteriores y último resultado de HYROX frente al anterior.
+- Novedades actualizadas, incluidas las de la v28 de Codex.
+
 ## v29 · Claude — calidad: velocidad, accesibilidad y pantallas con muesca
 - **Velocidad:** el detalle de cada sesión de la lista de actividad se construye al abrirla, no al pintar Inicio. Medido en laboratorio con la CPU a 1/4 y el perfil de ejemplo: volver a Inicio pasa de 2,2 s a 0,4 s, la tarea larga máxima al cargar de 1,2 s a 0,6 s y el LCP de 2,8 s a 2,3 s.
 - **Accesibilidad (axe, WCAG 2.2 AA):** 0 infracciones en bienvenida, Inicio, Rutina, Hoy, Estadísticas, Perfil, Ranking, Logros y Ajustes. Pestañas de Perfil con `role="tab"`, sin botones dentro de tarjetas pulsables, carrusel de recomendaciones navegable con teclado y título de página por sección.
