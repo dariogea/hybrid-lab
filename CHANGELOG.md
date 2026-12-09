@@ -2,6 +2,10 @@
 
 Un solo contador de versiones para todo el equipo. Debe coincidir con `VER` en `index.html` y con `V` en `sw.js`.
 
+## v41 · Codex — enlace directo al perfil de ejemplo
+- El enlace con `?demo=1` abre el perfil sintético en el navegador.
+- El ejemplo usa almacenamiento temporal propio y permite volver al perfil guardado.
+
 ## v39 · Codex — calendario de Actividad
 - El calendario respeta el filtro por disciplina. «Último entreno» abre el día más reciente de esa selección.
 - Las sesiones del día abren la ficha completa con mapa, pulso y comparativa cuando hay datos. También se muestran los registros de fuerza.
