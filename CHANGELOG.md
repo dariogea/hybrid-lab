@@ -2,6 +2,15 @@
 
 Un solo contador de versiones para todo el equipo. Debe coincidir con `VER` en `index.html` y con `V` en `sw.js`.
 
+## v43 · Claude — rango de entrada y logros desde el alta
+- **Reinicio suave para todos:** cada temporada empieza con el 25 % de los LP finales de la anterior, hasta 1.200 (Oro I).
+- **Cuentas nuevas** (fecha de alta `perfil/datos.achFrom`, que se fija al terminar el onboarding):
+  - LP = lo ganado desde el alta + entrada por trayectoria (actividad previa de la temporada + herencia), con un tope de 1.200.
+  - Así, quien llega con historial no empieza en Hierro, pero tampoco se le regala la división.
+- **Logros solo con lo registrado desde el alta** (entrenos, fuerza, salud diaria, peso y bienestar). Las cuentas creadas antes de la v43 no tienen `achFrom` y conservan todo.
+- En Ranking se explica cuántos LP vienen de la entrada o de la herencia.
+- **Prueba:** cuenta nueva con dos años importados → Oro IV (1.200 de entrada + 70 nuevos) y 7 logros, frente a los más de 100 que obtenía antes.
+
 ## v40 · Claude — preparación freemium (sin cobros)
 - **Infraestructura Pro:**
   - `PRO_ENFORCED=false` (no se bloquea nada), `PRO_FEATURES` (9 funciones según `monetizacion.md`), `isPro()` y `canUse(feature)`.
