@@ -2649,7 +2649,7 @@ const _hy14=hyHTML;
 hyHTML=function(){const h=_hy14();if(!h)return h;return h.replace('<div class="hyseg">',`<button type="button" class="rcstart" data-rc="start">${dIcon('hyrox',18)} Empezar modo carrera</button><p class="xs mut" style="margin:6px 0 10px">Cronómetro por tramos que compara en directo con este plan. Sirve para el día de la carrera y para simulacros.</p>${simsHTML()}<div class="hyseg">`)};
 
 /* ---------- novedades ---------- */
-const VER='54';
+const VER='55';
 function showNews(){if(store.get('hl-ver')===VER||!A||document.getElementById('pfOn'))return;store.set('hl-ver',VER);
   $('#shB').innerHTML=`<span class="tk2">Novedades</span><h2 id="shT" style="margin-top:4px">Gran actualización</h2><ol class="steps" style="margin-top:12px">
   <li><span><b>Tus zapatillas.</b> Kilómetros, carreras, entrenos y vida útil de cada par, con historial. En Perfil.</span></li>
@@ -4393,7 +4393,7 @@ route();
     try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
     if('serviceWorker' in navigator&&location.protocol==='https:'){
       const serviceWorker=navigator.serviceWorker;
-      serviceWorker.register('sw.js').then(registration=>{
+      serviceWorker.register('sw.js',{updateViaCache:'none'}).then(registration=>{
         const showUpdate=worker=>{
           if(!worker||!serviceWorker.controller||$('.upd'))return;
           const button=document.createElement('button');
@@ -4414,6 +4414,19 @@ route();
         showUpdate(registration.waiting);
         watchUpdate();
         registration.addEventListener('updatefound',watchUpdate);
+        /* v55 · actualización automática: busca versión nueva al abrir, al volver a la app y cada 30 min;
+           la aplica sola en cuanto no estás en mitad de algo (formulario, hoja abierta, importación). Los datos no se tocan. */
+        const busy=()=>{const a=document.activeElement;return !!($('#sheet.on')||$('#pfOn')||$('#authOn')||/Leyendo|Descomprimiendo|Calculando/.test(($('#pmsg')||{}).textContent||'')||$('#celeb.on')||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)))};
+        let applying=false,lastCheck=Date.now();
+        const autoApply=()=>{const w=registration.waiting;if(!w||applying||!serviceWorker.controller)return;const hidden=document.visibilityState==='hidden';if(!hidden&&busy())return;
+          applying=true;serviceWorker.addEventListener('controllerchange',()=>location.reload(),{once:true});if(!hidden)try{toast('Actualizando a la última versión…')}catch(e){}
+          setTimeout(()=>w.postMessage({type:'HL_ACTIVATE_UPDATE'}),hidden?0:900)};
+        const check=()=>{lastCheck=Date.now();registration.update().then(autoApply).catch(()=>{})};
+        registration.addEventListener('updatefound',()=>{const w=registration.installing;w&&w.addEventListener('statechange',()=>{if(w.state==='installed')autoApply()})});
+        document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')autoApply();else if(Date.now()-lastCheck>10*60e3)check()});
+        setInterval(check,30*60e3);setInterval(autoApply,15e3);
+        addEventListener('online',check);
+        autoApply();
       }).catch(()=>{});
     }
   }
