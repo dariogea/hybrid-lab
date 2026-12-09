@@ -2,6 +2,10 @@
 
 Un solo contador de versiones para todo el equipo. Debe coincidir con `VER` en `index.html` y con `V` en `sw.js`.
 
+## v39 · Codex — calendario de Actividad
+- El calendario respeta el filtro por disciplina. «Último entreno» abre el día más reciente de esa selección.
+- Las sesiones del día abren la ficha completa con mapa, pulso y comparativa cuando hay datos. También se muestran los registros de fuerza.
+
 ## v38 · Codex — sincronización nativa de salud
 - Apple Salud y Health Connect se consultan al abrir o regresar a la app instalada después de conectarlos.
 - Se preservan entrenamientos y permisos, se evitan duplicados y se mantienen aislados los datos de ejemplo.
