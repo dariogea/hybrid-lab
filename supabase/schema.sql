@@ -14,8 +14,9 @@ alter table public.docs enable row level security;
 drop policy if exists "docs_own" on public.docs;
 create policy "docs_own" on public.docs
   for all to authenticated
-  using (auth.uid() = user_id)
-  with check (auth.uid() = user_id);
+  -- (select auth.uid()) se evalúa una vez por consulta, no por fila
+  using ((select auth.uid()) = user_id)
+  with check ((select auth.uid()) = user_id);
 
 -- Borrar la propia cuenta desde la app (borra también sus filas por el "on delete cascade").
 create or replace function public.delete_user()
@@ -24,3 +25,6 @@ returns void language sql security definer set search_path = public as $$
 $$;
 revoke all on function public.delete_user() from public, anon;
 grant execute on function public.delete_user() to authenticated;
+
+-- Función interna de Supabase: que no la puedan ejecutar los clientes
+revoke execute on function public.rls_auto_enable() from public, anon, authenticated;
