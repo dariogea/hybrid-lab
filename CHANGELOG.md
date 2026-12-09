@@ -2,6 +2,15 @@
 
 Un solo contador de versiones para todo el equipo. Debe coincidir con `VER` en `index.html` y con `V` en `sw.js`.
 
+## v35 · Claude — ranking público mundial, por país y por región
+- **Perfil → Ranking → «Ranking mundial»:** pestañas Mundial, País y Región con los 50 primeros de la temporada y tu posición («#14 de 61»).
+- **Participación opcional:** necesita cuenta. Desde «Ajustes del ranking» se elige alias, país (35 países) y región (comunidades autónomas en España, texto libre en el resto).
+- **Datos publicados:** solo alias, país, región, puntos y rango de la temporada, y sesiones de 30 días; nada de salud.
+- **Publicación:** al abrir la app y al volver a ella, como mucho cada 6 horas si nada cambia. Nunca en el perfil de ejemplo.
+- Salir del ranking borra tu fila. Borrar la cuenta también (`on delete cascade`).
+- **Supabase:** tabla `public.leaderboard` con RLS (lectura pública; escritura solo de la fila propia), índices por temporada, país y región, y trigger de `updated_at`. Recogido en `supabase/schema.sql`.
+- **Límite conocido:** los puntos se calculan en el dispositivo, así que el servidor solo valida rangos (0–20.000). No hay antitrampas.
+
 ## v33 · Claude — liga de amigos
 - Al abrir el perfil de otra persona (enlace `#p=`), botón «Añadir a mi liga de amigos» o «Actualizar sus datos». Se guarda en `amigos/<pid>` y se sincroniza con tu cuenta.
 - **Perfil → Ranking → «Tu liga de amigos»:** clasificación por puntos de temporada con emblema de rango, sesiones y km de 30 días, y antigüedad de los datos de cada amigo. Tocar uno abre la comparativa; desde ahí se le puede quitar. Botones para invitar y para lanzar un reto.
