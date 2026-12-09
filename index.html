@@ -2701,7 +2701,7 @@ renderAll=function(){_ra23();if(H&&!PERF.onb&&!$('#pfOn'))setTimeout(()=>{try{ch
 /* =================== v23 · cuentas de usuario y copia en la nube (Supabase) =================== */
 /* La URL y la clave pública (anon) del proyecto son públicas por diseño: la seguridad la ponen
    las políticas RLS de la tabla, que solo dejan leer y escribir las filas del propio usuario. */
-const CLOUD_DEF={url:'',key:''};
+const CLOUD_DEF={url:'https://egvfvuofvnigyxujxbak.supabase.co',key:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVndmZ2dW9mdm5pZ3l4dWp4YmFrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY4MjgwNjcsImV4cCI6MjExMjQwNDA2N30.XiX8SCSo9jdkcCs59OfHzJ5jWrLEkBCVYdDQtIL6xYs'};
 const cloudCfg=()=>{const o=store.get('hl-cloudcfg')||{};return {url:(o.url||CLOUD_DEF.url||'').trim().replace(/\/+$/,''),key:(o.key||CLOUD_DEF.key||'').trim()}};
 const cloudReady=()=>STANDALONE&&!!cloudCfg().url&&!!cloudCfg().key&&typeof LocalDB!=='undefined';
 const AUTH_HASH=/access_token=|error_description=|type=recovery/.test(location.hash)?location.hash:null;
