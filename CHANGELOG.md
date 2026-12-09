@@ -2,6 +2,17 @@
 
 Un solo contador de versiones para todo el equipo. Debe coincidir con `VER` en `index.html` y con `V` en `sw.js`.
 
+## v44 · Claude — carreras oficiales en España
+- **Catálogo de 16 carreras** con fechas verificadas el 9 dic 2026 en webs oficiales y calendarios públicos:
+  - Maratón Valencia, San Silvestre Vallecana, 10K Valencia, Mitja de Barcelona, Maratón de Sevilla, Madrid Medio Maratón, Medio Maratón Valencia, Behobia, Maratón de San Sebastián;
+  - HYROX Valencia, Barcelona, Bilbao, Madrid y Málaga;
+  - Maratón de Barcelona y de Madrid, con fecha por anunciar.
+- **Detección automática:** ese día tiene que haber un entreno que encaje (distancia entre el 85 % y el 130 %, o HYROX de 40 min o más). Si hay GPS, la salida debe estar a menos de 40 km de la ciudad.
+- **LP de temporada:** maratón y HYROX +300, media +200, 20 km +180, 10 km +120.
+- **Medallas** en la categoría «Carreras oficiales»: una por carrera y año, más Primera carrera oficial, Cinco medallas, Maratoniano, Triple HYROX y Gira por España. Respetan la regla «desde que te uniste» de la v43.
+- **Perfil → «Carreras oficiales · España»:** tus medallas, las próximas carreras y «+ Añadir», que las pasa a tus carreras, al plan y al estado de forma.
+- **Pendiente:** revisar las fechas cada temporada y completar las que faltan cuando se anuncien.
+
 ## v43 · Claude — rango de entrada y logros desde el alta
 - **Reinicio suave para todos:** cada temporada empieza con el 25 % de los LP finales de la anterior, hasta 1.200 (Oro I).
 - **Cuentas nuevas** (fecha de alta `perfil/datos.achFrom`, que se fija al terminar el onboarding):
