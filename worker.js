@@ -77,7 +77,7 @@
           var k = (attr(l, 'type') || '').replace(Q, ''), av = parseFloat(attr(l, 'average')), mx = parseFloat(attr(l, 'maximum')), sm = parseFloat(attr(l, 'sum'));
           if (k === 'HeartRate') { w.hrAvg = Math.round(av); w.hrMax = Math.round(mx); }
           else if (k === 'ActiveEnergyBurned') w.kcal = Math.round(sm);
-          else if (k === 'DistanceWalkingRunning' || k === 'DistanceCycling') w.km = Math.round(sm * 1000) / 1000;
+          else if (k === 'DistanceWalkingRunning' || k === 'DistanceCycling' || k === 'DistanceSwimming') w.km = Math.round(sm * 1000) / 1000;
           else if (k === 'RunningPower') w.power = Math.round(av);
           else if (k === 'RunningStrideLength') w.stride = Math.round(av * 100) / 100;
           else if (k === 'RunningGroundContactTime') w.gct = Math.round(av);
