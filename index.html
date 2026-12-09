@@ -2434,7 +2434,7 @@ const _hy14=hyHTML;
 hyHTML=function(){const h=_hy14();if(!h)return h;return h.replace('<div class="hyseg">',`<button type="button" class="rcstart" data-rc="start">${dIcon('hyrox',18)} Empezar modo carrera</button><p class="xs mut" style="margin:6px 0 10px">Cronómetro por tramos que compara en directo con este plan. Sirve para el día de la carrera y para simulacros.</p>${simsHTML()}<div class="hyseg">`)};
 
 /* ---------- novedades ---------- */
-const VER='25';
+const VER='26';
 function showNews(){if(store.get('hl-ver')===VER||!A||document.getElementById('pfOn'))return;store.set('hl-ver',VER);
   $('#shB').innerHTML=`<span class="tk2">Novedades</span><h2 id="shT" style="margin-top:4px">Gran actualización</h2><ol class="steps" style="margin-top:12px">
   <li><span><b>Tus zapatillas.</b> Kilómetros, carreras, entrenos y vida útil de cada par, con historial. En Perfil.</span></li>
@@ -3283,12 +3283,7 @@ showNews=async function(){if(!A||$('#pfOn')||$('#authOn'))return;if(store.get('h
   if(APPSEEN==null&&db){try{const d=await db.doc('ajustes/app').get();APPSEEN=d.exists?(d.data().ver||''):''}catch(e){APPSEEN=''}}
   store.set('hl-ver',VER);if(APPSEEN===VER)return;APPSEEN=VER;if(db){db.doc('ajustes/app').set({ver:VER,at:new Date().toISOString()}).catch(()=>{})}
   $('#shB').innerHTML=NEWS_HTML();openSheet()};
-const NEWS_HTML=()=>`<span class="tk2">Novedades</span><h2 id="shT" style="margin-top:4px">Tu rutina, a tu manera</h2><ol class="steps" style="margin-top:12px">
-  <li><span><b>Crea tu rutina</b> en Entrenar → Rutina, con nuestros ejercicios o los tuyos. El reloj marca lo que cumples.</span></li>
-  <li><span><b>Consejos</b> según tus datos: descanso, volumen, intensidad y batería del día.</span></li>
-  <li><span><b>Cada sesión</b> se compara con la anterior parecida o con tu mejor.</span></li>
-  <li><span><b>Ciclismo, natación y otros deportes</b> cuentan en tus estadísticas, logros y ranking.</span></li>
-  <li><span><b>Perfil y ranking</b> renovados, con marcos por rango y muchas más recompensas.</span></li></ol>
+const NEWS_HTML=()=>`<span class="tk2">Novedades</span><h2 id="shT" style="margin-top:4px">Un ejemplo al día</h2><p class="small" style="margin-top:12px">El perfil de ejemplo ajusta sus entrenamientos, métricas y eventos al día en que lo abres. Así puedes explorar las comparativas recientes y la planificación con datos sintéticos.</p>
   <button type="button" class="pri" style="width:100%;margin-top:12px" data-newsok="1">Entendido</button>`;
 
 /* 5 km: tres números claros */
@@ -3439,14 +3434,100 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 /* =================== v28 · perfil de ejemplo (datos sintéticos, se puede borrar) =================== */
 const DEMO_URLS=['demo/demo.json','https://dariogea.github.io/hybrid-lab/demo/demo.json'];
 const isDemo=()=>!!store.get('hl-demo');
+function rebaseDemoDocs(demo, today = todayStr(), now = Date.now()) {
+  // Se conserva la distancia entre fechas y el último día de la muestra queda en ayer.
+  const day = dn(demo.date);
+  if (!Number.isFinite(day) || nd(day) !== demo.date || !demo.docs['salud/meta']) {
+    throw new Error('Perfil de ejemplo no válido');
+  }
+  const offset = dn(today) - 1 - day;
+  const shift = value => value ? nd(dn(value) + offset) + value.slice(10) : value;
+  const recordedAt = value => new Date(Math.min(Date.parse(shift(value)), now)).toISOString();
+  const shiftWorkout = workout => {
+    workout.start = shift(workout.start);
+    workout.end = shift(workout.end);
+  };
+
+  const docs = {};
+  const years = {};
+  const yearFor = date => years[date.slice(0, 4)] ??= {rows: [], walks: []};
+
+  for (const [path, doc] of Object.entries(demo.docs)) {
+    const [collection, id] = path.split('/');
+    if (/^salud\/y\d{4}$/.test(path)) {
+      for (const row of doc.rows) {
+        row.d = shift(row.d);
+        yearFor(row.d).rows.push(row);
+      }
+      for (const walk of doc.walks) {
+        shiftWorkout(walk);
+        yearFor(walk.start).walks.push(walk);
+      }
+      continue;
+    }
+
+    if (collection === 'entrenos') shiftWorkout(doc);
+    if (collection === 'fuerza') doc.date = shift(doc.date);
+    if (collection === 'eventos') doc.fecha = shift(doc.fecha);
+    if (collection === 'retos') {
+      doc.from = shift(doc.from);
+      doc.to = shift(doc.to);
+      if (doc.k === 'km') doc.t = 'Reto de distancia';
+    }
+    if (typeof doc.ts === 'number') doc.ts += offset * 864e5;
+    docs[collection === 'bienestar' ? 'bienestar/' + shift(id) : path] = doc;
+  }
+
+  const meta = docs['salud/meta'];
+  meta.generated = recordedAt(meta.generated);
+  // Las series de Salud guardan el día en el primer elemento de cada muestra.
+  for (const series of [meta.vo2, meta.hrr, meta.mass, meta.height, meta.fat, meta.lean]) {
+    for (const sample of series || []) sample[0] = shift(sample[0]);
+  }
+  meta.years = Object.keys(years).sort();
+  for (const year of meta.years) docs['salud/y' + year] = years[year];
+
+  const profile = docs['perfil/datos'];
+  profile.onbAt = shift(profile.onbAt);
+  profile.updAt = shift(profile.updAt);
+  for (const item of docs['perfil/material'].items) {
+    item.desde = shift(item.desde);
+    item.hasta = shift(item.hasta);
+  }
+  docs['planning/config'].start = shift(docs['planning/config'].start);
+  const routine = docs['planning/rutina'];
+  routine.desde = shift(routine.desde);
+  routine.upd = recordedAt(routine.upd);
+  docs['ajustes/app'].at = shift(docs['ajustes/app'].at);
+  docs['ajustes/app'].ver = VER;
+  return docs;
+}
 async function loadDemo(btn){if(!db||!db.local){toast('Abre la app instalada para probar el ejemplo');return}
   const lab=btn?btn.innerHTML:'';if(btn){btn.disabled=true;btn.textContent='Cargando perfil de ejemplo…'}
-  let j=null;for(const u of DEMO_URLS){try{const r=await fetch(u,{cache:'no-store'});if(r.ok){j=await r.json();break}}catch(e){}}
-  if(!j||j.app!=='hybridlab'||!j.docs){if(btn){btn.disabled=false;btn.innerHTML=lab}toast('No se pudo cargar el ejemplo. Prueba con conexión.');return}
-  try{CAPPLY=true}catch(e){}
-  try{await LocalDB.importAll(j.docs,true)}finally{try{CAPPLY=false}catch(e){}}
-  try{CQ2.clear()}catch(e){}
-  store.set('hl-demo',1);store.set('hl-cuid','demo');store.set('hl-perf',j.docs['perfil/datos']||{});store.set('hl-maxtier',null);
+  let docs = null;
+  for (const url of DEMO_URLS) {
+    try {
+      const response = await fetch(url, {cache: 'no-store'});
+      if (!response.ok) continue;
+      const demo = await response.json();
+      if (demo.app !== 'hybridlab' || demo.v !== 1 || demo.demo !== true || !demo.docs) continue;
+      docs = rebaseDemoDocs(demo);
+      break;
+    } catch (e) {}
+  }
+  if (!docs) {
+    if (btn) { btn.disabled = false; btn.innerHTML = lab; }
+    toast('No se pudo cargar el ejemplo. Prueba con conexión.');
+    return;
+  }
+  CAPPLY = true;
+  try {
+    await LocalDB.importAll(docs, true);
+  } finally {
+    CAPPLY = false;
+  }
+  CQ2.clear();
+  store.set('hl-demo',1);store.set('hl-cuid','demo');store.set('hl-perf',docs['perfil/datos']);store.set('hl-maxtier',null);
   ['hl-achseen','hl-achdef','hl-lpseen','hl-lplog','hl-tipday'].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});
   location.reload()}
 async function exitDemo(){try{CAPPLY=true}catch(e){}try{await LocalDB.wipe()}finally{try{CAPPLY=false}catch(e){}}try{CQ2.clear()}catch(e){}
