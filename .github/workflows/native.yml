@@ -44,7 +44,7 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon
       - run: cp android/app/build/outputs/apk/debug/app-debug.apk HybridLab.apk
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: android
           path: HybridLab.apk
@@ -73,7 +73,7 @@ jobs:
           codesign --force --sign - --entitlements ios/App/App/App.entitlements --timestamp=none Payload/App.app
           codesign -d --entitlements - Payload/App.app
           zip -qry HybridLab.ipa Payload
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: ios
           path: HybridLab.ipa
