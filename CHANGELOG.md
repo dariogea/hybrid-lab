@@ -2,6 +2,12 @@
 
 Un solo contador de versiones para todo el equipo. Debe coincidir con `VER` en `index.html` y con `V` en `sw.js`.
 
+
+## v55 · Claude — actualización automática de la app web
+- La app (web y PWA instalada) busca versión nueva al abrirse, al volver a primer plano (si han pasado 10 min), al recuperar conexión y cada 30 min. El service worker se registra con `updateViaCache:'none'`.
+- Cuando hay versión nueva, se aplica sola: al pasar la app a segundo plano o en cuanto no estás en mitad de algo (formulario con foco, hoja abierta, onboarding, inicio de sesión, importación o celebración). Avisa con «Actualizando a la última versión…» y recarga.
+- El botón «Nueva versión · tocar para actualizar» sigue como respaldo. Los datos (IndexedDB y nube) no se tocan.
+- Las apps nativas (Capacitor) llevan la web empaquetada, así que su actualización en vivo la prepara Codex (#5).
 ## v54 · Codex — bienvenida y sesiones más simples
 - Acceso directo a importar, entrar en la cuenta o probar el perfil de ejemplo. Las instrucciones y la copia se pueden desplegar.
 - Cada sesión muestra primero sus métricas principales. El informe, el recorrido, el pulso y la comparativa se abren por separado.
