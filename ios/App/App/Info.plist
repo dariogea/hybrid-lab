@@ -48,7 +48,7 @@
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<true/>
 	<key>NSHealthShareUsageDescription</key>
-	<string>Hybrid Lab lee tu pulso, variabilidad, sueño, pasos, VO2máx, peso y entrenamientos para calcular tu batería de rendimiento, tu carga y tu plan. Los datos se quedan en tu iPhone.</string>
+	<string>Hybrid Lab lee tu pulso, variabilidad, sueño, pasos, VO2máx, peso y entrenamientos para calcular tu batería de rendimiento, tu carga y tu plan. Los datos se guardan en tu iPhone. Si usas la copia en la nube, también se guardan en tu cuenta de Hybrid Lab.</string>
 	<key>NSHealthUpdateUsageDescription</key>
 	<string>Hybrid Lab no escribe datos en Salud.</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
