@@ -4343,6 +4343,13 @@ async function exitDemo(){
 }
 /* en modo ejemplo nada se sube a ninguna cuenta */
 try{const _cp28=cloudPush;cloudPush=function(){if(isDemo()){try{CQ2.clear()}catch(e){}return}return _cp28.apply(this,arguments)}}catch(e){}
+const renderPerfilConDemo=renderPerfil;
+renderPerfil=function(){
+  renderPerfilConDemo();
+  const panel=$('#perfil');
+  if(PT!=='ajustes'||isDemo()||!panel||panel.querySelector('#demoAccess'))return;
+  panel.insertAdjacentHTML('beforeend',`<section class="glass card anim" id="demoAccess"><h3>Perfil de ejemplo</h3><p class="small mut">Explora Hybrid Lab con datos sintéticos. Puedes volver aquí con tu perfil intacto.</p><a class="btnl" style="min-height:44px" href="${esc(demoURL(true))}">Abrir perfil de ejemplo</a></section>`);
+};
 function demoUI(){const ob=$('#onb');if(!DIRECT_DEMO&&ob&&!ob.querySelector('.demob')){const at=ob.querySelector('.in');if(at)at.insertAdjacentHTML('beforeend',`<div class="demob"><button type="button" data-demo="1"><b>Ver un perfil de ejemplo</b><span>Dos años de entrenos inventados para explorar la app. Puedes volver a tu perfil en cualquier momento.</span></button></div>`)}
   if(isDemo()&&(!DIRECT_DEMO||H)&&!$('#demoBar'))document.body.insertAdjacentHTML('afterbegin',`<div id="demoBar" role="status"><span>Estás viendo un <b>perfil de ejemplo</b></span><button type="button" data-demox="1">${DIRECT_DEMO?'Volver a mi perfil':'Salir y borrar'}</button></div>`)}
 setTimeout(demoUI,300);setTimeout(demoUI,1500);
