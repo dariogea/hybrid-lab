@@ -127,6 +127,18 @@ button:active:not(:disabled),.ob:active,[role=button]:active,.nd:active{transfor
 .route-legend i{display:grid;place-items:center;background:#a6f5c4;color:#0b0d17;font:700 11px 'IBM Plex Mono',monospace;width:16px;height:16px;border-radius:50%}
 .route-legend span+span i{background:#b185fc;border-radius:3px}.route-empty{padding:10px}
 </style>
+<style>
+.routine-week-nav{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:8px;align-items:center;margin:12px 0}
+.routine-week-nav>div{text-align:center}.routine-week-nav>button{min-height:44px;padding:0;font-size:24px}
+.routine-week-nav>button:disabled{opacity:.42}
+.routine-week-nav b{font:600 14px 'Space Grotesk',sans-serif;display:block}
+.routine-week-nav div button{min-height:32px;margin-top:3px}
+.routine-volume{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:6px 0}
+.routine-volume div{background:var(--p2);padding:8px;border-radius:8px}
+.routine-volume dt{font-size:12px;color:var(--mut)}.routine-volume dd{margin:4px 0 0;font:600 17px 'IBM Plex Mono',monospace}
+.routine-completion{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin-top:8px}
+.routine-completion button{min-height:40px;padding:0 10px}
+</style>
 </head>
 <body>
 
@@ -896,6 +908,7 @@ hyrun:v=>v==null?null:{now:v,goal:v*.92,u:'',lower:1,fmt:hms,steps:['Base Z2 par
 const SIMPLE=new Set(['freq','load','rest','streak','hard','consist','trend','prs','adh','plan','kcalm','pctmax','rpe','groups','phr','agua','prot','aero','hyrun']);
 
 let H=null,A=null,db=null,cfg={},fuerza=[],clasif={},peso=[],anal=[],pcfg={},hechos={},SS=null;
+let routineRecords=new Map();
 let FL=Object.assign({per:'90',from:'',to:'',disc:'all',ex:''},store.get('hl-filtros')||{});
 const discOf=w=>DEFD[w.type]||'other';
 /* ---------- análisis global ---------- */
@@ -1892,7 +1905,18 @@ if(ET==='semana')ET='plan';if(!ETABS.some(x=>x[0]===ET))ET='hoy';
 let PW=null,PDAY=null,LQ='',LOGX=false;
 const KCOL=k=>{const T=TPL[k];return T&&T.d?DISC[T.d].c:'var(--mut)'};
 const isGymK=k=>k==='gymA'||k==='gymB';
-const dayDone=d=>{if(!d||!d.T.d)return null;const ds=nd(d.day),w=A.wk.find(x=>x.day===ds&&x.disc===d.T.d);if(w)return {auto:1,w};if(hechos[ds])return {man:1};if(d.T.d==='gym'&&fuerza.some(x=>x.date===ds))return {man:1,gym:1};const o=A.wk.find(x=>x.day===ds&&x.disc!=='walk'&&x.disc!=='other'&&(x.min||0)>=15);if(o)return {auto:1,w:o,swap:1};return null};
+function dayDone(day) {
+  if (!day?.T.d) return null;
+  const ds=nd(day.day), disc=day.T.d, record=routineRecords.get(ds);
+  const workout=A.wk.find(w=>w.day===ds&&w.disc===disc);
+  if (workout) return {auto:1,w:workout};
+  if (disc==='gym'&&fuerza.some(w=>w.date===ds)) return {man:1,gym:1};
+  if (record?.disc===disc) {
+    if (record.done) return {man:1,record};
+  } else if (!record&&hechos[ds]) return {man:1};
+  const other=A.wk.find(w=>w.day===ds&&w.disc!=='walk'&&w.disc!=='other'&&(w.min||0)>=15);
+  return other?{auto:1,w:other,swap:1}:null;
+}
 function planDay(day){const P=genPlan();for(const w of P.weeks)for(const x of w.days)if(x&&x.day===day)return x;return null}
 function weekIdx(day){const P=genPlan();const i=P.weeks.findIndex(w=>day>=w.w0&&day<w.w0+7);return i<0?0:i}
 const PHN={base:['Base aeróbica','Volumen suave, técnica y fuerza general.','var(--cy)'],build:['Construcción','Más calidad en carrera y más carga en fuerza.','var(--or)'],peak:['Específico','Ritmo de carrera y simulaciones de HYROX.','var(--y)'],taper:['Puesta a punto','Menos volumen, misma intensidad: llegas fresco.','var(--good)']};
@@ -2473,7 +2497,7 @@ const _hy14=hyHTML;
 hyHTML=function(){const h=_hy14();if(!h)return h;return h.replace('<div class="hyseg">',`<button type="button" class="rcstart" data-rc="start">${dIcon('hyrox',18)} Empezar modo carrera</button><p class="xs mut" style="margin:6px 0 10px">Cronómetro por tramos que compara en directo con este plan. Sirve para el día de la carrera y para simulacros.</p>${simsHTML()}<div class="hyseg">`)};
 
 /* ---------- novedades ---------- */
-const VER='27';
+const VER='28';
 function showNews(){if(store.get('hl-ver')===VER||!A||document.getElementById('pfOn'))return;store.set('hl-ver',VER);
   $('#shB').innerHTML=`<span class="tk2">Novedades</span><h2 id="shT" style="margin-top:4px">Gran actualización</h2><ol class="steps" style="margin-top:12px">
   <li><span><b>Tus zapatillas.</b> Kilómetros, carreras, entrenos y vida útil de cada par, con historial. En Perfil.</span></li>
@@ -2661,7 +2685,7 @@ function undoMove(ds) {
   toast('Sesión devuelta al ' + dayName(dn(from)) + ' ' + fd(from));
 }
 function skipDay(ds){const S=skipd();S[ds]=1;store.set('hl-skip',S);renderEntrenar()}
-async function markOther(ds){hechos={...hechos,[ds]:true};if(db){try{await db.doc('planning/hechos').set({map:hechos})}catch(e){}}renderEntrenar();toast('Contada como hecha')}
+async function markOther(ds){if(routineOn()){openRoutineRecord(ds,true);return}hechos={...hechos,[ds]:true};if(db){try{await db.doc('planning/hechos').set({map:hechos})}catch(e){}}renderEntrenar();toast('Contada como hecha')}
 function missedHTML(){const M=missedThisWeek();if(!M.length)return '';const d=M[M.length-1],ds=nd(d.day),tg=routineOn()?null:moveTarget();
   return `<div class="glass card anim mcard"><span class="tk2" style="color:var(--z4)">${M.length>1?M.length+' sesiones pendientes':'Sesión pendiente'}</span><div class="mtl">El ${dayName(d.day)} no hiciste <b>${esc(d.T.t)}</b></div><p class="xs mut" style="margin:4px 0 0">Nos pasa a todos. Elige qué hacemos para que el plan siga teniendo sentido:</p><div class="mbtn">${routineOn()?`<button type="button" class="pri" data-rmove="${ds}">Elegir otro día</button>`:tg?`<button type="button" class="pri" data-mv="${ds}">Pasarla al ${dayName(tg.day)}</button>`:''}<button type="button" data-oth="${ds}">Hice otra cosa</button><button type="button" data-skp="${ds}">Saltarla</button></div></div>`}
 const movedChip=d=>d&&d._m22&&d._m22.startsWith('mv:')?`<span class="chip2" style="color:var(--cy)">↪ Recolocada del ${dayName(dn(d._m22.slice(3)))} · <a href="#" class="y" data-mvu="${nd(d.day)}">deshacer</a></span>`:'';
@@ -3251,7 +3275,7 @@ const RWATCH={hyrox:'Entrenamiento cruzado',run:'Carrera',gym:'Fuerza tradiciona
 const DLAB=['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'];
 /* ejercicios propios de HYROX, además de la biblioteca */
 const RX_HY=[['SkiErg','HYROX'],['Empuje de trineo','HYROX'],['Arrastre de trineo','HYROX'],['Burpees con salto','HYROX'],['Remo en ergómetro','HYROX'],['Paseo del granjero','HYROX'],['Zancadas con saco','HYROX'],['Wall balls','HYROX'],['Kettlebell swing','HYROX'],['Saltos al cajón','HYROX'],['Thrusters','HYROX'],['Assault bike','HYROX']];
-let RUTI=null,RUTL=false,EDD=null;
+let RUTI=null,RUTL=false,EDD=null,routineSelectedWeek=null;
 const routineOn=()=>!!(RUTI&&RUTI.dias&&RUTI.dias.some(d=>d&&d.d&&d.d!=='rest'));
 async function loadRuti(){if(RUTL||!db)return;RUTL=true;try{const d=await db.doc('planning/rutina').get();if(d.exists){RUTI=d.data();_plan=null;if(A)renderAll()}}catch(e){}}
 (function waitR(n){if(db)loadRuti();else if(n<60)setTimeout(()=>waitR(n+1),250)})(0);
@@ -3288,7 +3312,7 @@ const RTPL={
  run3:{n:'Running · 3 días',d:'Series, rodaje y tirada larga.',dias:[{d:'rest'},{d:'run',t:'Series',min:45,txt:'10′ suaves + 8×400 m rápidos (1′ pausa) + 10′ suaves'},{d:'rest'},{d:'run',t:'Rodaje Z2',min:40,txt:'40 min suaves'},{d:'rest'},{d:'run',t:'Tirada larga',min:75,txt:'75 min suaves'},{d:'rest'}]},
  fuerza3:{n:'Fuerza · 3 días',d:'Cuerpo completo tres días por semana.',dias:[{d:'gym',t:'Cuerpo completo A',min:60,ex:[ex('Sentadilla trasera',4,'6'),ex('Press banca',4,'6'),ex('Remo con barra',3,'8'),ex('Plancha',3,'45 s')]},{d:'rest'},{d:'gym',t:'Cuerpo completo B',min:60,ex:[ex('Peso muerto',4,'5'),ex('Press militar',4,'6'),ex('Dominadas',3,'8'),ex('Dead bug',3,'10')]},{d:'rest'},{d:'gym',t:'Cuerpo completo A',min:60,ex:[ex('Sentadilla frontal',4,'6'),ex('Press inclinado con mancuernas',3,'10'),ex('Jalón al pecho',3,'10'),ex('Plancha lateral',3,'30 s')]},{d:'rest'},{d:'rest'}]}};
 function autoTemplate(){const was=RUTI;RUTI=null;_plan=null;let dias=[];try{const P=genPlan(),t=dn(todayStr()),w=P.weeks.find(x=>t>=x.w0&&t<x.w0+7)||P.weeks[0];dias=w.days.map(d=>{if(!d||!d.T||!d.T.d)return {d:'rest'};const exs=[],txt=[];(d.items||[]).forEach(it=>{const m=it.match(/^(.+?) (\d+)×(\d+)(?: · ([\d.,]+) kg)?/);if(m&&(EXI[m[1]]||isGymK(d.key)))exs.push(ex(m[1],+m[2],m[3],m[4]||''));else txt.push(it)});return {d:d.T.d,t:d.T.t,min:d.key==='z2'?45:60,txt:txt.join('\n'),ex:exs}})}catch(e){}RUTI=was;_plan=null;return dias}
-async function applyTemplate(k){const dias=k==='auto'?autoTemplate():JSON.parse(JSON.stringify(RTPL[k].dias));RUTI={dias:dias.map(d=>({ex:[],...d})),custom:(RUTI&&RUTI.custom)||[],desde:todayStr(),tpl:k};await saveRuti();renderEntrenar();toast('Rutina creada: edítala a tu gusto')}
+async function applyTemplate(k){routineSelectedWeek=null;const dias=k==='auto'?autoTemplate():JSON.parse(JSON.stringify(RTPL[k].dias));RUTI={dias:dias.map(d=>({ex:[],...d})),custom:(RUTI&&RUTI.custom)||[],desde:todayStr(),tpl:k};await saveRuti();renderEntrenar();toast('Rutina creada: edítala a tu gusto')}
 
 function routineWeek(day) {
   return genPlan().weeks.find(w => day >= w.w0 && day < w.w0 + 7);
@@ -3319,11 +3343,118 @@ function routineProgress(week, today) {
   return [...groups.values()];
 }
 
+function routineWeekNav(week, weeks, today) {
+  const offset=(week.w0-mon(today))/7;
+  const title=offset===0?'Esta semana':offset===-1?'Semana anterior':offset===1?'Próxima semana':'Dentro de '+offset+' semanas';
+  return `<div class="routine-week-nav" role="group" aria-label="Semana de la rutina">
+    <button type="button" data-rweek="${week.w0-7}" aria-label="Semana anterior" ${week.w0<=weeks[0].w0?'disabled':''}>‹</button>
+    <div><b role="status">${title} · ${fd(nd(week.w0))} – ${fd(nd(week.w0+6))}</b>${offset?`<button type="button" class="xs" data-rweek="${mon(today)}">Volver a esta semana</button>`:''}</div>
+    <button type="button" data-rweek="${week.w0+7}" aria-label="Semana siguiente" ${week.w0>=weeks[weeks.length-1].w0?'disabled':''}>›</button>
+  </div>`;
+}
+
+function selectRoutineWeek(button) {
+  const week=routineWeek(Number(button.dataset.rweek));
+  if (!week || button.disabled) return;
+  routineSelectedWeek=week.w0;
+  renderPlanning();
+  const next=button.getAttribute('aria-label');
+  const target=next?Array.from($$('#plan .routine-week-nav button')).find(el=>!el.disabled&&el.getAttribute('aria-label')===next):null;
+  (target||$('#plan .routine-week-nav button:not(:disabled)'))?.focus({preventScroll:true});
+}
+
+function routineWeekVolume(week, today) {
+  let planned=0, minutes=0, recorded=0, complete=0;
+  for (const day of week.days) {
+    if (!isRoutineSession(day)) continue;
+    planned+=day.min||0;
+    if (day.day>today) continue;
+    const result=dayDone(day);
+    if (!result || result.swap) continue;
+    complete++;
+    const duration=result.w?.min??result.record?.min;
+    if (Number.isFinite(duration)&&duration>0) {
+      minutes+=duration;
+      recorded++;
+    }
+  }
+  return {planned,minutes,recorded,complete};
+}
+
 function routineGoalsHTML(week, today) {
-  const groups = routineProgress(week, today);
-  return `<div class="routine-goals"><h4>Sesiones de tu rutina</h4>${groups.length ? groups.map(({disc, planned, done}) =>
-    `<div class="woi ${done===planned?'ok':''}"><div class="t1"><b>${esc(DISC[disc].n)}</b><span>${done} de ${planned}</span></div><progress aria-label="${esc(DISC[disc].n)}" value="${done}" max="${planned}"></progress></div>`).join('')
+  const groups=routineProgress(week,today);
+  const volume=routineWeekVolume(week,today);
+  const total=`<dl class="routine-volume">
+    <div><dt>Tiempo previsto</dt><dd>${volume.planned?f(volume.planned,0)+' min':'—'}</dd></div>
+    <div><dt>Tiempo registrado</dt><dd>${volume.recorded?f(volume.minutes,0)+' min':'—'}</dd></div>
+    </dl>${volume.recorded<volume.complete?`<p class="xs mut">${volume.recorded} de ${volume.complete} sesiones hechas tienen duración registrada.</p>`:''}`;
+  return `<div class="routine-goals"><h4>Sesiones de tu rutina</h4>${groups.length ? groups.map(({disc,planned,done})=>
+    `<div class="woi ${done===planned?'ok':''}"><div class="t1"><b>${esc(DISC[disc].n)}</b><span>${done} de ${planned}</span></div><progress aria-label="${esc(DISC[disc].n)}" value="${done}" max="${planned}"></progress></div>`).join('')+total
     : '<p class="xs mut">Aún no tienes sesiones previstas esta semana.</p>'}</div>`;
+}
+
+const routineRecordWrites=new Set();
+
+function routineCompletionHTML(day) {
+  const ds=nd(day.day);
+  if (!isRoutineSession(day)||day.day>dn(todayStr())) return '';
+  const result=dayDone(day), current=routineRecords.get(ds);
+  const manual=current?.disc===day.T.d?current:null;
+  const label=result?.gym?'Registrada en Fuerza':result?.auto&&!result.swap?'Detectada en el reloj':
+    manual?.done?manual.other?'Otra actividad anotada':'Marcada a mano':result?.man?'Marcada como hecha':'';
+  return `<div class="routine-completion">${label?`<span class="xs mut">${label}${result?.record?.min?` · ${result.record.min} min`:''}</span>`:''}
+    ${!label||manual?.done?`<button type="button" class="xs" data-rrecord="${ds}">${manual?.done?'Editar marca manual':'Marcar hecha'}</button>`:''}
+    ${(manual?.done||result?.man&&!result.gym)?`<button type="button" class="xs" data-runrecord="${ds}">Quitar marca manual</button>`:''}</div>`;
+}
+
+function openRoutineRecord(ds, other=false) {
+  const day=planDay(dn(ds));
+  if (!db||!routineOn()||!isRoutineSession(day)||day.day>dn(todayStr())) return;
+  const note=routineRecords.get(ds), record=note?.done&&note.disc===day.T.d?note:null;
+  $('#shB').innerHTML=`<span class="tk2">${dayName(day.day)} ${fd(ds)}</span><h2 id="shT">${other?'Contar otra actividad':record?'Editar marca manual':'Marcar sesión hecha'}</h2>
+    <p class="small mut">${esc(day.T.t)}</p>
+    <form class="form" id="routineRecord" data-date="${ds}" data-other="${other||record?.other?'1':'0'}">
+      <label>Duración real en minutos (opcional)<input name="minutes" type="number" step="1" min="1" max="1440" inputmode="numeric" value="${esc(record?.min??'')}"></label>
+      <button type="submit" class="pri">Guardar marca</button>
+    </form>`;
+  openSheet();
+  $('#shX').focus();
+}
+
+async function saveRoutineRecord(ds, control) {
+  if (!db||!routineOn()||routineRecordWrites.has(ds)) return;
+  const day=planDay(dn(ds));
+  if (!isRoutineSession(day)||day.day>dn(todayStr())) return;
+  const done=control.id==='routineRecord', input=done?control.elements.minutes:null;
+  const minutes=input?.value?input.valueAsNumber:null;
+  if (minutes!=null&&(!Number.isInteger(minutes)||minutes<1||minutes>1440)) {
+    toast('Introduce entre 1 y 1440 minutos');
+    return;
+  }
+
+  const path='rutinaProgreso/'+ds, owner=store.get('hl-cuid');
+  const old=db.local?LocalDB.raw(path):null;
+  const record={disc:day.T.d,done,min:minutes,other:done&&control.dataset.other==='1'};
+  const button=done?control.querySelector('button[type="submit"]'):control;
+  routineRecordWrites.add(ds);
+  button.disabled=true;
+  try {
+    // Conserva una marca inactiva para que la sincronización propague el cambio.
+    await db.doc(path).set(record);
+    if (store.get('hl-cuid')!==owner) return;
+    routineRecords.set(ds,record);
+    if (control.isConnected&&control.closest('#shB')) closeSheet();
+    if (cur==='entrenar') renderEntrenar();
+    toast(done?'Sesión marcada':'Marca manual quitada');
+  } catch (e) {
+    if (db.local&&store.get('hl-cuid')===owner) {
+      try { await LocalDB.putRaw(path,old??null); } catch (restoreError) {}
+    }
+    toast('No se pudo guardar el cambio');
+  } finally {
+    button.disabled=false;
+    routineRecordWrites.delete(ds);
+  }
 }
 
 function routineMoveLine(day) {
@@ -3342,7 +3473,7 @@ function routineMoveDates(from, today) {
   return genPlan().weeks.flatMap(w => w.days).filter(d => {
     const date = nd(d.day);
     return d.day !== from.day && d.day >= today && d.day <= today + 6 && d.key === 'rest' &&
-      !overrides[date] && !hechos[date] && !A.wk.some(w => w.day === date && w.disc !== 'walk') &&
+      !overrides[date] && !(routineRecords.get(date)?.done??hechos[date]) && !A.wk.some(w => w.day === date && w.disc !== 'walk') &&
       !fuerza.some(w => w.date === date);
   });
 }
@@ -3387,7 +3518,8 @@ function routineDateRow(day, index, today) {
   const on = isRoutineSession(day), completed = routineSessionDone(day, today), moved = !!day._m22;
   const status = completed ? 'Hecho' : moved ? 'Reprogramada' : on && day.day < today ? 'Pendiente' : '';
   const state = completed ? 'ok' : moved ? 'swap' : status ? 'miss' : '';
-  const info = moved ? routineMoveLine(day) : on ? [DISC[day.T.d].n, day.min ? day.min+' min' : ''].filter(Boolean).join(' · ') : 'Recuperación';
+  const result=completed?dayDone(day):null;
+  const info=moved?routineMoveLine(day):on?[DISC[day.T.d].n,day.min?day.min+' min previstos':'',result?.record?(result.record.other?'Otra actividad anotada':'Marcada a mano'):''].filter(Boolean).join(' · '):'Recuperación';
   return `<button type="button" class="rday ${day.day===today?'is-today':''} ${on?'':'rest'}" data-rdate="${nd(day.day)}" style="--c:${on?DISC[day.T.d].c:'var(--p3)'}">
     <span class="rd1">${DLAB[index].slice(0,3)}<em>${+nd(day.day).slice(8)}</em></span><span class="rd2"><b>${esc(on||moved?day.T.t:'Descanso')}</b><em>${esc(info)}</em></span><span class="rst ${state}" aria-label="${status}">${completed?'✓':moved?'↪':status?'✕':''}</span></button>`;
 }
@@ -3396,14 +3528,14 @@ function openRoutineDate(ds) {
   const day = planDay(dn(ds));
   if (!day) return;
   const index = day.day - mon(day.day), actions = routineDayActions(day);
-  if (!actions && !day._ovr) {
+  if (!actions && !day._ovr && !isRoutineSession(day)) {
     openRoutineDay(index);
     return;
   }
   $('#shB').innerHTML = `<span class="tk2">${dayName(day.day)} ${fd(ds)}</span><h2 id="shT">${esc(day.T.t)}</h2>
-    ${day.T.d && day.min ? `<p class="small mut">${day.min} min · ${esc(DISC[day.T.d].n)}</p>` : ''}
+    ${day.T.d && day.min ? `<p class="small mut">${day.min} min previstos · ${esc(DISC[day.T.d].n)}</p>` : ''}
     ${day.T.d && day.items.length ? `<ul class="small">${day.items.map(item => `<li>${esc(item)}</li>`).join('')}</ul>` : ''}
-    ${actions}<button type="button" class="xs" data-rday="${index}" style="margin-top:8px">Editar la rutina de los ${DLAB[index].toLowerCase()}</button>`;
+    ${routineCompletionHTML(day)}${actions}<button type="button" class="xs" data-rday="${index}" style="margin-top:8px">Editar la rutina de los ${DLAB[index].toLowerCase()}</button>`;
   openSheet();
   $('#shX').focus();
 }
@@ -3431,12 +3563,12 @@ function maybeTipPopup(){const tp=todayTip();if(!tp||store.get('hl-tipday')===to
 renderPlanning=function(){const pl=$('#plan');if(!pl)return;if(!A){pl.innerHTML='';return}
   if(!routineOn()){pl.innerHTML=`<div class="glass card anim rhero"><span class="tk2">Tu rutina</span><h2>Crea tu rutina</h2><p class="small mut">Elige qué entrenas cada día de la semana, con nuestros ejercicios o los tuyos. La app comparará cada día con lo que registre tu reloj y te avisará cuando convenga ajustar.</p><button type="button" class="pri" data-rnew="blank" style="width:100%;margin-top:12px">Empezar desde cero</button></div>
     <div class="glass card anim"><h3>O parte de una plantilla</h3><div class="rtpl">${Object.entries(RTPL).map(([k,v])=>`<button type="button" data-rnew="${k}"><b>${esc(v.n)}</b><span>${esc(v.d)}</span><i>${v.dias.map(d=>`<em style="background:${d.d&&d.d!=='rest'?DISC[d.d].c:'var(--p3)'}"></em>`).join('')}</i></button>`).join('')}${OBJ.goal?`<button type="button" data-rnew="auto"><b>Según mi objetivo</b><span>${esc((GOALS.find(g=>g[0]===OBJ.goal)||[])[1]||'')}: la semana que te proponemos, editable.</span></button>`:''}</div></div>`;animate(pl);return}
-  const t=dn(todayStr()),w=routineWeek(t),planned=w.days.filter(isRoutineSession),mins=sum(planned.map(d=>d.min||0));
+  const t=dn(todayStr()),weeks=genPlan().weeks,w=routineWeek(routineSelectedWeek??t)||routineWeek(t),planned=w.days.filter(isRoutineSession),mins=sum(planned.map(d=>d.min||0));
   const cnt=routineProgress(w,t);
   let h=`<div class="glass card anim"><div class="hd"><div><span class="tk2">Tu rutina</span><h2 style="margin:2px 0 0;font-size:26px">${planned.length} días · ${mins>=60?Math.floor(mins/60)+' h '+(mins%60?mins%60+' min':''):mins+' min'}</h2></div><button type="button" class="xs" data-rmenu="1" style="min-height:36px;padding:0 12px">Opciones</button></div><div class="rmix">${cnt.map(({disc,planned})=>`<span style="--c:${DISC[disc].c}"><i></i>${DISC[disc].n} ${planned}</span>`).join('')}</div>
-  <div class="rweek">${w.days.map((d,i)=>routineDateRow(d,i,t)).join('')}</div></div>`;
+  ${routineWeekNav(w,weeks,t)}${w.w0<mon(t)?'<p class="xs mut">Las sesiones previstas se basan en tu rutina actual.</p>':''}<div class="rweek">${w.days.map((d,i)=>routineDateRow(d,i,t)).join('')}</div></div>`;
   h+=`<div class="glass card anim"><div class="hd"><h3>Consejos para tu rutina</h3></div>${tipsHTML(routineTips())}</div>`;
-  h+=woHTML(false);
+  h+=w.w0===mon(t)?woHTML(false):`<div class="glass card anim">${routineGoalsHTML(w,t)}</div>`;
   h+=`<button type="button" class="calb glass anim" data-cal="1">${dIcon('rest',18).replace(DIC.rest,'M4 7h16v13H4zM4 11h16M9 3v6M15 3v6')} Añadir al calendario</button>`;
   if(calChanged())h=`<div class="warn calw" style="border-left-color:var(--cy)">Tu rutina ha cambiado desde que la añadiste al calendario. <button type="button" class="xs pri" data-cal="1" style="min-height:34px;padding:0 12px;margin-top:6px">Actualizar calendario</button></div>`+h;
   const hy=typeof hyHTML==='function'?hyHTML():'';if(hy&&RUTI.dias.some(d=>d?.d==='hyrox'))h+=`<details class="acc anim"><summary>Plan de carrera HYROX</summary><div class="in2">${hy}</div></details>`;
@@ -3464,8 +3596,8 @@ async function rdSave(){rdRead();const E=EDD,on=E.d!=='rest';RUTI.dias[E.i]=on?{
 const _th26=todayHTML;
 todayHTML=function(){if(!routineOn())return `<div class="glass card anim rhero"><span class="tk2">Hoy</span><h2>Empieza por tu rutina</h2><p class="small mut">Dinos qué entrenas cada día y aquí verás tu sesión de hoy, si la has cumplido con el reloj y consejos según tus datos.</p><button type="button" class="pri" data-et="plan" style="width:100%;margin-top:12px">Crear mi rutina</button></div>`;
   const t=dn(todayStr()),d=planDay(t);if(!d)return '';const r=d.rx,on=!!(d.T&&d.T.d),dd=on?dayDone(d):null,c=on?DISC[d.T.d].c:'var(--mut)';
-  let h=`<div class="glass card anim thero" style="--c:${c}"><span class="tk2">${DIA[new Date(t*864e5).getUTCDay()]} ${fd(todayStr())} · Hoy</span><h2 style="margin:4px 0 0">${esc(d.T.t||'Descanso')}</h2><div class="row" style="gap:6px;margin-top:8px">${on?`<span class="chip2" style="color:${c}">${dIcon(d.T.d,14)} ${DISC[d.T.d].n}</span>`:''}${d.min?`<span class="chip2">⏱ ${d.min} min</span>`:''}${A.ready!=null?`<span class="chip2">🔋 ${Math.round(A.ready)}</span>`:''}${dd?.swap?`<span class="chip2">Otra actividad · ${esc(DISC[dd.w.disc].n)}</span>`:dd?'<span class="chip2" style="background:var(--good);color:#0B0D17">✓ Hecho</span>':''}</div>
-  ${routineDayActions(d)}${dd&&dd.w?`<div class="tdone"><div><b class="num">${f(dd.w.min,0)}</b><span>min</span></div>${dd.w.km?`<div><b class="num">${f(dd.w.km,1)}</b><span>km</span></div>`:''}<div><b class="num">${dd.w.hrAvg||'–'}</b><span>ppm</span></div><div><b class="num">${dd.w.trimp||'–'}</b><span>carga</span></div></div>`:''}</div>`;
+  let h=`<div class="glass card anim thero" style="--c:${c}"><span class="tk2">${DIA[new Date(t*864e5).getUTCDay()]} ${fd(todayStr())} · Hoy</span><h2 style="margin:4px 0 0">${esc(d.T.t||'Descanso')}</h2><div class="row" style="gap:6px;margin-top:8px">${on?`<span class="chip2" style="color:${c}">${dIcon(d.T.d,14)} ${DISC[d.T.d].n}</span>`:''}${d.min?`<span class="chip2">⏱ ${d.min} min</span>`:''}${A.ready!=null?`<span class="chip2">🔋 ${Math.round(A.ready)}</span>`:''}${dd?.swap?`<span class="chip2">Otra actividad · ${esc(DISC[dd.w.disc].n)}</span>`:''}</div>
+  ${routineCompletionHTML(d)}${routineDayActions(d)}${dd&&dd.w?`<div class="tdone"><div><b class="num">${f(dd.w.min,0)}</b><span>min</span></div>${dd.w.km?`<div><b class="num">${f(dd.w.km,1)}</b><span>km</span></div>`:''}<div><b class="num">${dd.w.hrAvg||'–'}</b><span>ppm</span></div><div><b class="num">${dd.w.trimp||'–'}</b><span>carga</span></div></div>`:''}</div>`;
   const tp=todayTip();if(tp)h+=`<div class="glass card anim tipc"><div class="tip warn"><i aria-hidden="true">!</i><div><b>${esc(tp.t)}</b><span>${esc(tp.d)}</span></div></div><div class="row" style="gap:8px;margin-top:10px"><button type="button" class="pri xs" data-swapday="${todayStr()}|z2" style="flex:1;min-height:40px">Cambiar a suave</button><button type="button" class="xs" data-swapday="${todayStr()}|rest" style="flex:1;min-height:40px">Descansar</button></div></div>`;
   h+=missedHTML();
   if(on&&r){const txt=(r.txt||'').split('\n').filter(Boolean);if(txt.length||(r.ex||[]).length)h+=`<div class="glass card anim"><div class="hd"><h3>Tu sesión</h3><button type="button" class="xs y lnk" data-rdate="${nd(t)}">Ver día</button></div>${txt.length?`<p class="small" style="margin:6px 0 0">${txt.map(esc).join('<br>')}</p>`:''}${(r.ex||[]).length?`<div class="rexl">${r.ex.map(e=>`<div class="rexi" ${EXI[e.n]?`data-exi="${esc(e.n)}" role="button" tabindex="0"`:''}><b>${esc(e.n)}</b><span class="num">${[e.s&&e.r?e.s+'×'+e.r:e.s||e.r||'',e.kg?e.kg+' kg':''].filter(Boolean).join(' · ')}</span>${EXI[e.n]?'<em>›</em>':''}</div>`).join('')}</div>`:''}<p class="xs mut" style="margin:8px 0 0">Registra la sesión con el reloj (${esc(RWATCH[d.T.d]||'Otro')}): se marcará sola al sincronizar.</p></div>`}
@@ -3624,11 +3756,9 @@ showNews=async function(){if(!A||$('#pfOn')||$('#authOn'))return;if(store.get('h
   if(APPSEEN==null&&db){try{const d=await db.doc('ajustes/app').get();APPSEEN=d.exists?(d.data().ver||''):''}catch(e){APPSEEN=''}}
   store.set('hl-ver',VER);if(APPSEEN===VER)return;APPSEEN=VER;if(db){db.doc('ajustes/app').set({ver:VER,at:new Date().toISOString()}).catch(()=>{})}
   $('#shB').innerHTML=NEWS_HTML();openSheet()};
-const NEWS_HTML=()=>`<span class="tk2">Novedades</span><h2 id="shT">Tu semana, más clara</h2><ul class="steps">
-<li><span>Consulta las sesiones hechas y previstas por disciplina.</span></li>
-<li><span>Elige cuándo recuperar una sesión pendiente.</span></li>
-<li><span>Ve qué factores pesan más en tu batería de rendimiento.</span></li>
-<li><span>Amplía y desplaza el mapa para seguir el recorrido.</span></li></ul>
+const NEWS_HTML=()=>`<span class="tk2">Novedades</span><h2 id="shT">Tu rutina, con o sin reloj</h2><ul class="steps">
+<li><span>Marca una sesión como hecha y anota los minutos si los tienes.</span></li>
+<li><span>Cambia de semana para revisar tus sesiones y el tiempo que dedicaste.</span></li></ul>
 <button type="button" class="pri" style="width:100%;margin-top:12px" data-newsok="1">Entendido</button>`;
 
 /* 5 km: tres números claros */
@@ -3668,7 +3798,10 @@ cmpCardHTML=function(Pd){const pv=prevOf(Pd);if(!pv)return '';const cur=perAt(Pd
 
 /* eventos */
 document.addEventListener('click',async e=>{const t=e.target;if(!t.closest)return;const q=(s,fn)=>{const el=t.closest(s);if(el){e.preventDefault();fn(el);return true}return false};
-  if(q('[data-rnew]',async el=>{const k=el.dataset.rnew;if(k==='blank'){RUTI={dias:Array.from({length:7},()=>({d:'rest'})),custom:(RUTI&&RUTI.custom)||[],desde:todayStr()};RUTI.dias[0]={d:'gym',t:'Fuerza',min:60,ex:[]};await saveRuti();renderEntrenar();openRoutineDay(0)}else applyTemplate(k)}))return;
+  if(q('[data-rnew]',async el=>{const k=el.dataset.rnew;if(k==='blank'){routineSelectedWeek=null;RUTI={dias:Array.from({length:7},()=>({d:'rest'})),custom:(RUTI&&RUTI.custom)||[],desde:todayStr()};RUTI.dias[0]={d:'gym',t:'Fuerza',min:60,ex:[]};await saveRuti();renderEntrenar();openRoutineDay(0)}else applyTemplate(k)}))return;
+  if(q('[data-rweek]',el=>selectRoutineWeek(el)))return;
+  if(q('[data-rrecord]',el=>openRoutineRecord(el.dataset.rrecord)))return;
+  if(q('[data-runrecord]',el=>saveRoutineRecord(el.dataset.runrecord,el)))return;
   if(q('[data-rdate]',el=>openRoutineDate(el.dataset.rdate)))return;
   if(q('[data-rmove]',el=>openRoutineMove(el.dataset.rmove)))return;
   if(q('[data-rmoveto]',el=>confirmRoutineMove(el.dataset.rmoveto)))return;
@@ -3685,7 +3818,10 @@ document.addEventListener('click',async e=>{const t=e.target;if(!t.closest)retur
 document.addEventListener('input',e=>{if(e.target.id==='rdQ')rdResults(e.target.value)});
 document.addEventListener('keydown',e=>{if(e.target.id==='rdQ'&&e.key==='Enter'){e.preventDefault();const b=$('#rdRes button');if(b)b.click()}});
 document.addEventListener('change',async e=>{if(e.target.id==='rdCp'&&e.target.value!==''){rdRead();const j=+e.target.value;RUTI.dias[j]=EDD.d==='rest'?{d:'rest'}:{d:EDD.d,t:EDD.t||DISC[EDD.d].n,min:+EDD.min||0,txt:EDD.txt||'',ex:JSON.parse(JSON.stringify(EDD.ex))};await saveRuti();toast(`Copiado al ${DLAB[j].toLowerCase()}`);e.target.value=''}});
-document.addEventListener('submit',e=>{if(e.target.id==='rdF'){e.preventDefault();rdSave()}});
+document.addEventListener('submit',e=>{
+  if(e.target.id==='rdF'){e.preventDefault();rdSave();return}
+  if(e.target.id==='routineRecord'){e.preventDefault();saveRoutineRecord(e.target.dataset.date,e.target)}
+});
 /* rutina como sección principal: sin rutina, Entrenar abre en Rutina */
 setTimeout(function chkET(){if(!RUTL)return setTimeout(chkET,300);setTimeout(()=>{if(!routineOn()&&ET==='hoy'){ET='plan';if(typeof cur!=='undefined'&&cur==='entrenar'&&typeof renderEntrenar==='function')renderEntrenar()}},800)},400);
 const OTYPE={Soccer:'Fútbol',Yoga:'Yoga',Hiking:'Senderismo',Tennis:'Tenis',Paddle:'Pádel',PaddleSports:'Remo',Rowing:'Remo',Elliptical:'Elíptica',Climbing:'Escalada',Basketball:'Baloncesto',Volleyball:'Voleibol',Boxing:'Boxeo',MartialArts:'Artes marciales',Pilates:'Pilates',Dance:'Baile',SocialDance:'Baile',CrossCountrySkiing:'Esquí de fondo',DownhillSkiing:'Esquí',Snowboarding:'Snowboard',SurfingSports:'Surf',StairClimbing:'Escaleras',JumpRope:'Comba',Cooldown:'Vuelta a la calma',Flexibility:'Movilidad',Golf:'Golf',Badminton:'Bádminton',Handball:'Balonmano',Rugby:'Rugby',Squash:'Squash',TableTennis:'Ping-pong',Skating:'Patinaje',Other:'Otra actividad'};
@@ -4089,6 +4225,7 @@ route();
     db.collection('fuerza').orderBy('ts','desc').onSnapshot(sub(s=>{fuerza=s.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.ex&&Array.isArray(x.sets));_plan=null}),()=>{});
     db.collection('peso').onSnapshot(sub(s=>{peso=s.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.date&&x.kg>0)}),()=>{});
     db.collection('eventos').onSnapshot(sub(s=>{EVT=s.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.fecha&&x.nombre);_plan=null}),()=>{});
+    db.collection('rutinaProgreso').onSnapshot(sub(s=>{routineRecords=new Map(s.docs.map(d=>[d.id,d.data()]))}),()=>{});
     db.collection('bienestar').onSnapshot(sub(s=>{const m={};s.docs.forEach(d=>{m[d.id]=d.data()});BIEN=m}),()=>{});
     db.collection('simulacros').onSnapshot(sub(s=>{SIMS=s.docs.map(d=>d.data()).filter(x=>Array.isArray(x.sp)&&x.sp.length).sort((a,b)=>(b.ts||0)-(a.ts||0))}),()=>{});
     db.collection('retos').onSnapshot(sub(s=>{RETOS=s.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.k&&x.goal>0&&x.to).sort((a,b)=>(b.ts||0)-(a.ts||0))}),()=>{});
