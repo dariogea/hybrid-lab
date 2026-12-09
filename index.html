@@ -362,7 +362,7 @@ details.more{margin-top:12px}details.more summary{cursor:pointer;font:600 15px "
   <div class="grid" id="rGrid"></div>
   <details class="acc anim" style="margin-top:12px"><summary>Recomendaciones <span class="xs mut" id="recCount" style="text-transform:none"></span></summary><div class="in2"><div class="recs" id="recs"></div></div></details>
   <div class="sect anim"><h2>Actividad</h2></div>
-  <div class="row" style="justify-content:space-between;flex-wrap:nowrap;align-items:center"><p class="mut small" id="sSub" style="margin:0"></p><div id="sP"></div></div>
+  <div class="row" style="justify-content:space-between;align-items:center;gap:6px 12px"><p class="mut small" id="sSub" style="margin:0;min-width:0;flex:1 1 11rem"></p><div id="sP" style="flex:none"></div></div>
   <div id="sF" style="margin-top:8px"></div>
   <div class="wl" id="wl"></div>
 </section>
@@ -390,7 +390,7 @@ details.more{margin-top:12px}details.more summary{cursor:pointer;font:600 15px "
 
 <style>
 .tabs{position:fixed;left:50%;transform:translateX(-50%);width:min(520px,100%);bottom:0;z-index:20;display:flex;background:rgba(10,10,10,.96);border-top:1px solid var(--line);padding:0 4px var(--sab)}
-.tabs a{flex:1;display:grid;justify-items:center;gap:2px;padding:9px 2px 8px;color:var(--mut);text-decoration:none;font:600 10.5px/1 "IBM Plex Mono",ui-monospace,Menlo,monospace;text-transform:uppercase;letter-spacing:.05em;min-height:56px;transition:color .25s}
+.tabs a{flex:1;display:grid;justify-items:center;gap:2px;padding:9px 2px 8px;color:var(--mut);text-decoration:none;font:600 12px/1.2 Inter,sans-serif;min-height:56px;transition:color .25s}
 .tabs a svg{width:22px;height:22px;transition:transform .35s var(--ease)}.tabs a.on{color:var(--y)}.tabs a.on svg{transform:translateY(-2px)}
 .tabs .ind{position:absolute;top:-1px;height:3px;background:var(--y);transition:left .45s var(--ease),width .45s var(--ease)}
 .sheet{position:fixed;inset:0;z-index:40;display:flex;align-items:end;justify-content:center;background:rgba(0,0,0,.6);opacity:0;pointer-events:none;transition:opacity .3s}
@@ -431,6 +431,7 @@ details.acc{background:var(--p1);border:1px solid var(--line);margin-top:8px}det
 .bdg.ok .hx{background:var(--y);color:#000;animation:pop .5s var(--ease) both}.bdg.new .hx::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.7) 50%,transparent 70%);background-size:250% 100%;animation:shine 2.4s infinite}@keyframes shine{from{background-position:150% 0}to{background-position:-100% 0}}
 .bdg span{display:block;font:600 11px/1.15 "Space Grotesk","Helvetica Neue",Arial,sans-serif;text-transform:none;margin-top:6px;color:var(--ink)}.bdg:not(.ok) span{color:var(--mut)}
 .bgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 6px;margin-top:12px}.bgrid .bdg{flex:none}
+.profile-awards{display:grid;grid-template-columns:repeat(auto-fit,minmax(76px,1fr));gap:10px 6px;margin-top:10px}.profile-awards .bdg{min-width:0}.profile-awards .bdg span{max-width:100%}.profile-awards>p{grid-column:1/-1}
 .hero4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:4px 0 10px}.hero4 div{background:var(--p2);padding:10px;cursor:pointer}.hero4 b{display:block;font:600 24px/1 "IBM Plex Mono",ui-monospace,Menlo,monospace;white-space:nowrap}.hero4 span{font-size:12px;color:var(--mut)}
 .map{position:relative;background:var(--bg);border:1px solid var(--line);margin:8px 0;aspect-ratio:4/3}.map svg{position:absolute;inset:0;width:100%;height:100%}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.chips button{min-height:36px;font-size:13px;padding:0 12px}.chips button.on{background:var(--y);color:#000;border-color:var(--y)}
@@ -711,7 +712,7 @@ input[type=date]{font-size:15px}
 .rkb i{position:absolute;inset:0 auto 0 0;background:var(--c,var(--y))}
 .rkd{flex:none;display:flex;flex-direction:column;align-items:flex-end;font:700 18px "Barlow Condensed",sans-serif}
 .rkd.up{color:var(--good)}.rkd.dn{color:var(--z5)}
-.rkd small{font:400 10px Inter,sans-serif;color:var(--mut)}
+.rkd small{font:400 12px Inter,sans-serif;color:var(--mut)}
 .cmpc2 .hd{align-items:center}
 .cmsc{display:flex;gap:10px;font:700 15px "Barlow Condensed",sans-serif}
 .cmg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:10px}
@@ -721,7 +722,7 @@ input[type=date]{font-size:15px}
 .cmt b{font-size:20px}.cmt b small{font:400 11px Inter,sans-serif;color:var(--mut)}
 .cmt em{font:600 12px "IBM Plex Mono",monospace;font-style:normal}
 .cmt.good em{color:var(--good)}.cmt.bad em{color:var(--z5)}.cmt.neu em{color:var(--mut)}
-.cmt>small{font:400 10.5px Inter,sans-serif;color:var(--mut)}
+.cmt>small{font:400 12px Inter,sans-serif;color:var(--mut)}
 @media(max-width:380px){.cmg{grid-template-columns:repeat(2,minmax(0,1fr))}.rexr{grid-template-columns:minmax(0,1fr) 44px 10px 44px 56px 30px}}
 /* ===== v27 · perfil, marcos, ranking, logros, recompensas ===== */
 .av{position:relative;width:var(--s);height:var(--s);flex:none;margin:0 auto}
@@ -919,17 +920,9 @@ adh:{t:'Cumplimiento del plan',w:'Porcentaje de sesiones planificadas hechas.',h
 plan:{t:'Sesión del planning',w:'Cómo se ha decidido esta sesión.',h:'Ciclo de 8 días (HYROX, Fuerza A, Z2, descanso, HYROX, Fuerza B, calidad, descanso). Carga +7 % por semana con descarga cada 4. Z2 sube 5 min por semana desde lo que corres ahora. Fuerza por doble progresión con tus registros.',n:'',m:'Si tu preparación está por debajo de 45 ese día, cambia la sesión dura por Z2.',c:'',y:v=>''}
 };
 
-const bv=k=>{const a=anal[0];const i=a&&a.items.find(x=>x.k===k);return i?i.v:null};
 Object.assign(INFO,{
 fitage:{t:'Edad cardiorrespiratoria',w:'La edad que corresponde a tu VO₂ máx: con qué edad media encaja tu motor aeróbico.',h:'Se busca la edad cuyo VO₂ máx medio (percentil 50, hombres, tablas de referencia tipo Cooper Institute) coincide con el tuyo, interpolando entre décadas.',n:'Lo ideal es estar por debajo de tu edad real.',m:'Es la métrica que más rápido se mueve con base aeróbica: 8-12 semanas de Z2 constante más una sesión de intervalos por semana pueden quitarte varios años.',c:'Orientativa: depende de la estimación de VO₂ de Apple y de tablas de referencia generales.',y:v=>v==null?'Necesita VO₂ máx.':`Tu motor aeróbico corresponde a unos ${f(v,0)} años; tienes ${f(age(),0)}. ${v>age()+3?'Hay mucho margen: es lo primero que vas a notar mejorar.':'Vas bien.'}`},
-sangre:{t:'Salud en sangre y orina',w:'Porcentaje de parámetros de tu analítica dentro del rango de referencia, agrupados por sistemas y cruzados con tus datos de entreno.',h:'Parámetros sin marcar / total. Los sistemas restan más si hay valores claramente altos o bajos.',n:'>90 % es lo habitual en una persona sana; lo importante es qué parámetros fallan.',m:'Hidratación, sueño, menos alcohol y aerobio regular mejoran la mayoría de marcadores alterados en deportistas.',c:'No soy médico: los valores fuera de rango debe valorarlos tu médico.',y:v=>v==null?'':`${f(v,0)} % en rango. Lo que más pesa: GGT alta, hidratación (urea, ácido úrico, orina concentrada) y LDL por encima del objetivo.`},
-hig:{t:'Hígado',w:'Enzimas que reflejan cómo está trabajando tu hígado.',h:'GGT, GOT, GPT, fosfatasa alcalina, bilirrubina y LDH.',n:'GGT 2-55 U/L.',m:'Alcohol, ultraprocesados y algunos suplementos suben la GGT. El aerobio regular y perder grasa visceral la bajan.',c:'Valorar con tu médico.',y:v=>bv('GGT')!=null?`Tu GGT es ${bv('GGT')} U/L (límite 55), con GOT ${bv('GOT (AST)')} y GPT ${bv('GPT (ALT)')}.`:'Sin datos.'},
-hid:{t:'Riñón e hidratación',w:'Cómo filtran tus riñones y cuánta agua bebes.',h:'Creatinina, filtrado, urea, ácido úrico, sodio, potasio y densidad de la orina.',n:'Orina 1,015-1,025; urea 17-43; ácido úrico 3,5-7,2.',m:'Bebe de forma repartida durante el día y añade 500-750 ml por hora de entreno. Orina clara = bien hidratado.',c:'',y:v=>`Necesitas unos ${f(waterL(),1)} L al día. Tu orina estaba concentrada y la urea y el ácido úrico algo altos.`},
-lip:{t:'Corazón y lípidos',w:'Grasas en sangre relacionadas con el riesgo cardiovascular.',h:'Colesterol total, LDL, HDL y triglicéridos.',n:'LDL <116 (riesgo bajo) · HDL >40 · triglicéridos <150.',m:'150-300 min/semana de aerobio, más fibra (fruta, verdura, legumbre, avena) y menos grasa saturada.',c:'',y:v=>`Tu LDL es ${bv('LDL colesterol')??'–'} y tu HDL ${bv('HDL colesterol')??'–'}. Haces unos ${f(aeroMin(),0)} min activos por semana.`},
-oxi:{t:'Oxígeno y hierro',w:'Capacidad de tu sangre para transportar oxígeno a los músculos.',h:'Hemoglobina, hematíes, hematocrito, hierro, ferritina.',n:'Ferritina 20-250; para deportistas de resistencia, ideal >50.',m:'Mantén proteína y hierro en la dieta; revisa la ferritina cada 6-12 meses si corres mucho.',c:'',y:v=>`Ferritina ${bv('Ferritina')??'–'} y hemoglobina ${bv('Hemoglobina')??'–'}: muy buena base para subir tu VO₂ máx.`},
-def:{t:'Defensas',w:'Glóbulos blancos y plaquetas.',h:'Leucocitos, neutrófilos, linfocitos y su cociente, plaquetas.',n:'Todo en rango.',m:'Dormir bien y evitar picos de carga reduce los catarros.',c:'',y:v=>'Todo normal.'},
-met:{t:'Metabolismo',w:'Glucosa, proteínas y minerales.',h:'Glucosa, proteínas totales, albúmina, calcio y fósforo.',n:'Glucosa 74-100.',m:'',c:'',y:v=>`Glucosa ${bv('Glucosa')??'–'} · fósforo ${bv('Fósforo')??'–'}.`},
-vac:{t:'Vacunas e infecciones',w:'Protección frente a hepatitis y cribado de infecciones.',h:'Anticuerpos frente a hepatitis A y B; hepatitis B y C, VIH y sífilis.',n:'Anticuerpos HBs >10 = protegido.',m:'Pregunta en tu centro de salud por la vacunación de hepatitis A y B.',c:'',y:v=>'Sin infecciones, pero sin protección frente a hepatitis A ni B.'},
+sangre:{t:'Salud en sangre y orina',w:'Resumen de las marcas y rangos de referencia de la analítica importada.',h:'El porcentaje cuenta los parámetros sin marca en el informe.',c:'Consulta el informe con un profesional sanitario.',y:v=>v==null?'':`${f(v,0)} % de parámetros sin marca`},
 aero:{t:'Minutos activos por semana',w:'Tiempo de actividad física aeróbica semanal (entrenos y caminatas registradas).',h:'Media de las últimas 4 semanas.',n:'OMS: 150-300 min moderados o 75-150 intensos.',m:'Las caminatas registradas también cuentan: suman base sin fatiga.',c:'Solo cuenta lo que registras con el reloj.',y:v=>v==null?'':`Haces unos ${f(v,0)} min por semana.`},
 agua:{t:'Agua diaria',w:'Agua recomendada para tu peso y tu volumen de entreno.',h:'35 ml × kg + 0,7 L por hora media diaria de entreno.',n:'',m:'Reparte el agua durante el día; bebe 500 ml 2 h antes de entrenar.',c:'Con calor o mucho sudor, más.',y:v=>v==null?'':`Unos ${f(v,1)} L al día.`},
 prot:{t:'Proteína diaria',w:'Proteína para recuperar y ganar fuerza.',h:'1,6-2 g por kg de peso.',n:'',m:'Reparte en 3-4 tomas de 25-40 g.',c:'',y:v=>`Para ${f(lastKg(),0)} kg: ${f(lastKg()*1.6,0)}-${f(lastKg()*2,0)} g al día.`}
@@ -954,11 +947,6 @@ dec:v=>v==null?null:{now:v,goal:5,u:'%',lower:1,d:1,steps:['Rodajes largos y con
 fade:v=>v==null?null:{now:v,goal:0,u:'%',lower:1,steps:['Primer km 20-30 s más lento de lo que te pide el cuerpo.','Mira el pulso, no el ritmo, los primeros 10 min.','En HYROX, el primer km es el que más se paga.']},
 cad:v=>v==null?null:{now:v,goal:170,u:'p/min',steps:['Sube la cadencia un 5 % (metrónomo o música a ese ritmo).','Pasos más cortos, pie bajo la cadera.','Pliometría suave: saltos a la comba 3×1 min.']},
 pctmax:v=>null,
-sangre:v=>v==null?null:{now:v,goal:95,u:'%',steps:['Coméntale a tu médico la GGT y la vacunación de hepatitis.',`Bebe unos ${f(waterL(),1)} L al día.`,'Repite la analítica en 3-6 meses, con los análisis que faltan.']},
-hig:v=>bv('GGT')==null?null:({now:bv('GGT'),goal:55,u:'U/L GGT',lower:1,steps:['Consulta a tu médico y repite la analítica.','Reduce el alcohol al mínimo.','Mantén el aerobio regular: baja la grasa hepática.']}),
-hid:v=>bv('Densidad (orina)')==null?null:({now:bv('Densidad (orina)'),goal:1.015,u:'densidad orina',lower:1,d:3,steps:[`${f(waterL(),1)} L de agua al día, repartidos.`,'500-750 ml extra por hora de entreno.','Orina clara durante el día = bien.']}),
-lip:v=>bv('LDL colesterol')==null?null:({now:bv('LDL colesterol'),goal:115,u:'mg/dL LDL',lower:1,steps:[`Llega a 150-300 min activos por semana (ahora ${f(aeroMin(),0)}).`,'Más fibra: avena, legumbre, fruta y verdura a diario.','Menos embutido, bollería y fritos.']}),
-vac:v=>null,oxi:v=>null,def:v=>null,met:v=>null,
 e1rm:v=>null,
 hyrun:v=>v==null?null:{now:v,goal:v*.92,u:'',lower:1,fmt:hms,steps:['Base Z2 para correr más rápido con el mismo pulso.','Carrera comprometida: 1 km tras una estación, cada 2 semanas.','Fuerza de pierna: aguantas mejor las zancadas y el trineo.']}
 };
@@ -1101,11 +1089,17 @@ const fig=(id,h=220)=>`<div class="fig" id="${id}" style="min-height:${h}px"><sv
 const hbars=(rows,o={})=>{const mx=Math.max(o.min||1,...rows.map(r=>sum(r.parts.map(p=>p.v))));return `<div class="hb" style="--lw:${o.lw||'60px'};--rw:${o.rw||'64px'}">${rows.map((r,i)=>`<div><span class="mut">${esc(r.l)}</span><div class="tr grow" style="--i:${i}">${r.parts.filter(p=>p.v>0).map(p=>`<div style="width:${p.v/mx*100}%;background:${p.c}"></div>`).join('')}</div><span class="r">${esc(r.rt??'')}</span></div>`).join('')}</div>`};
 const zoneBar=z=>z.t?`<div class="zb">${z.p.map((v,i)=>`<div style="width:${v}%;background:${ZC[i]};animation-delay:${i*90}ms"></div>`).join('')}</div>${legend(ZN.map((n,i)=>[n+' '+f(z.p[i],0)+' %',ZC[i]]))}`:'<p class="small mut">Sin pulso registrado en el periodo.</p>';
 const sect=(t,sub,d)=>`<div class="sect anim"><h2>${esc(t)}</h2>${d?`<span class="pill" style="background:${DISC[d].c}">${DISC[d].n}</span>`:''}${sub?`<p class="mut small">${esc(sub)}</p>`:''}</div>`;
-const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const motionPreference=matchMedia('(prefers-reduced-motion: reduce)');
+function updateExerciseMotion(){
+  const svg=$('#ex3d svg');
+  if(motionPreference.matches)svg?.pauseAnimations?.();
+  else svg?.unpauseAnimations?.();
+}
+motionPreference.addEventListener('change',updateExerciseMotion);
 let QUIET=false;
 function animate(root){
   if(!root)return;if(QUIET){root.classList.add('q');root.querySelectorAll('.cu').forEach(el=>el.dataset.done=1);return}root.classList.remove('q');[...root.querySelectorAll('.anim')].forEach((el,i)=>el.style.setProperty('--i',Math.min(i,24)));
-  if(RM)return;root.querySelectorAll('.cu').forEach(el=>{if(el.dataset.done)return;el.dataset.done=1;const v=+el.dataset.v,d=+el.dataset.d,t0=performance.now(),dur=1200;const step=t=>{const k=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-k,4);el.textContent=f(v*e,d);if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)});
+  if(motionPreference.matches)return;root.querySelectorAll('.cu').forEach(el=>{if(el.dataset.done)return;el.dataset.done=1;const v=+el.dataset.v,d=+el.dataset.d,t0=performance.now(),dur=1200;const step=t=>{const k=motionPreference.matches?1:Math.min(1,(t-t0)/dur),e=1-Math.pow(1-k,4);el.textContent=f(v*e,d);if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)});
 }
 /* filtros dentro de cada sección */
 function fbar(o={}){
@@ -1118,24 +1112,14 @@ const DLIST=()=>{const o=['hyrox','run','gym','bike','swim','other'];const W=(ty
 const dtiles=()=>{const L=[['all','Todas','var(--ink)','∑']].concat(DLIST().map(k=>[k,DISC[k].n,DISC[k].c,DISC[k].i]));return `<div class="dtiles${L.length>4?' dt6':''}" role="group" aria-label="Disciplina">${L.map(([k,n,c,i])=>`<button type="button" data-dt="${k}" class="${FL.disc===k?'on':''}" aria-pressed="${FL.disc===k}"><i style="background:${c}">${i}</i>${n}</button>`).join('')}</div>`};
 const utabs=()=>`<div class="utabs" role="tablist" aria-label="Disciplina">${[['all','Todas']].concat(DLIST().map(k=>[k,DISC[k].n])).map(([k,n])=>`<button type="button" role="tab" data-dt="${k}" class="${FL.disc===k?'on':''}" aria-selected="${FL.disc===k}" style="--dc:${k==='all'?'var(--ink)':DISC[k].c}">${n}</button>`).join('')}</div>`;
 
-const ANOTE={
- 'GGT':'Elevada de forma aislada (con GOT y GPT normales). Las causas más habituales son alcohol, hígado graso, algunos medicamentos o suplementos. No la causa el entrenamiento. Coméntaselo a tu médico y repite la analítica.',
- 'Ácido úrico':'Ligeramente alto. Suben con deshidratación, mucha proteína animal, alcohol o fructosa. Bebe más agua, sobre todo en los días de entreno.',
- 'Urea':'Ligeramente alta. Es típico con dieta rica en proteína o poca hidratación; también tras esfuerzos intensos.',
- 'Fósforo':'Algo por encima del rango. En adultos jóvenes suele ser poco relevante; tu médico decidirá si hay que repetirlo.',
- 'Creatinina':'En el límite alto. Sube con más masa muscular, mucha proteína o creatina, y con deshidratación. El filtrado (CKD-EPI 86) es compatible con eso, pero que lo valore tu médico.',
- 'LDL colesterol':'Por encima del objetivo de riesgo bajo (<116) y subiendo respecto a julio (113). El ejercicio aeróbico regular, más fibra y menos grasa saturada ayudan.',
- 'Ferritina':'Buenos depósitos de hierro: importante para la capacidad aeróbica.',
- 'Hemoglobina':'Normal: buena capacidad de transporte de oxígeno.',
- 'Hepatitis B (Ac HBs)':'2,6 UI/L, por debajo de 10: no hay protección frente a la hepatitis B. Pregunta a tu médico por la vacunación.',
- 'Hepatitis A (IgG)':'Negativo: no estás protegido frente a la hepatitis A. Pregunta a tu médico si conviene vacunarte.',
- 'Filtrado glomerular (CKD-EPI)':'86 ml/min: el laboratorio lo clasifica como descenso ligero, pero la fórmula infraestima el filtrado en personas con más músculo o mucha proteína en la dieta. Junto a la creatinina en el límite, que lo valore tu médico. Repetirlo bien hidratado y sin entreno intenso el día antes da un dato más fiable.',
- 'Densidad (orina)':'En el límite alto: orina concentrada, típico de beber poca agua. Encaja con la urea y el ácido úrico algo altos.'
-};
+function labFlagText(flag) {
+  const labels={alto:'Por encima del rango de referencia.',bajo:'Por debajo del rango de referencia.',límite:'Marcado como limítrofe en el informe.','sin protección':'El informe marca ausencia de protección.'};
+  return labels[flag]||'Consulta el rango de referencia del informe.';
+}
 function renderAnal(){
   if(!anal.length)return `<div class="glass card anim w12"><div class="hd"><h3>Sin analíticas guardadas</h3><button class="ib" data-i="anal" aria-label="Sobre la analítica">i</button></div><p class="small mut">Pásale a Claude el PDF de tus análisis y los añadirá aquí.</p></div>`;
   const a=anal[0],gs=[...new Set(a.items.map(i=>i.g))],out=a.items.filter(i=>i.flag);
-  let h=card('anal',`Analítica del ${fdy(a.date)}`,cu(out.length),out.length===1?'valor fuera de rango':'valores fuera de rango',`${a.items.length} parámetros · ${esc(a.lab||'')}${anal.length>1?' · '+anal.length+' analíticas guardadas':''}`,{w:'w12',body:out.length?`<div class="recs" style="margin-top:12px">${out.map(i=>`<div class="rec" style="background:var(--gl2);border:1px solid var(--ed)"><div class="bar" style="background:${i.flag==='alto'?'var(--z5)':i.flag==='bajo'?'var(--z2)':'var(--amb)'}"></div><div><b>${esc(i.k)} · ${esc(i.v)} ${esc(i.u||'')}</b><p>${esc(ANOTE[i.k]||'Fuera del rango de referencia del laboratorio. Coméntalo con tu médico.')}</p></div></div>`).join('')}</div>`:''});
+  let h=card('anal',`Analítica del ${fdy(a.date)}`,cu(out.length),out.length===1?'valor fuera de rango':'valores fuera de rango',`${a.items.length} parámetros · ${esc(a.lab||'')}${anal.length>1?' · '+anal.length+' analíticas guardadas':''}`,{w:'w12',body:out.length?`<div class="recs" style="margin-top:12px">${out.map(i=>`<div class="rec" style="background:var(--gl2);border:1px solid var(--ed)"><div class="bar" style="background:${i.flag==='alto'?'var(--z5)':i.flag==='bajo'?'var(--z2)':'var(--amb)'}"></div><div><b>${esc(i.k)} · ${esc(i.v)} ${esc(i.u||'')}</b><p>${esc(labFlagText(i.flag))}</p></div></div>`).join('')}</div>`:''});
   gs.forEach(g=>{const it=a.items.filter(i=>i.g===g);h+=`<div class="glass card anim w6"><h3>${esc(g)}</h3><div style="display:grid;gap:10px;margin-top:10px">${it.map(i=>{const n=typeof i.v==='number';let pos=null;if(n&&i.lo!=null&&i.hi!=null){const span=i.hi-i.lo||1;pos=clamp((i.v-(i.lo-span*.25))/(span*1.5)*100,2,98)}else if(n&&i.hi!=null&&i.lo==null){pos=clamp(i.v/(i.hi*1.4)*100,2,98)}
     return `<div><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><span class="small">${esc(i.k)}</span><b class="small num" style="color:${i.flag?'var(--z5)':'inherit'}">${esc(n?f(i.v,i.v%1?(i.v<10?2:1):0):i.v)} <span class="xs mut">${esc(i.u||'')}</span></b></div>${pos!=null?`<div style="position:relative;height:8px;border-radius:4px;background:var(--line);margin-top:5px"><div class="grow" style="position:absolute;top:0;bottom:0;left:${i.lo!=null?(16.7):0}%;width:${i.lo!=null?66.6:71.4}%;background:var(--good);opacity:.35;border-radius:4px"></div><i style="position:absolute;top:-3px;width:4px;height:14px;border-radius:2px;background:${i.flag?'var(--z5)':'var(--ink)'};left:${pos}%;transform:translateX(-50%)"></i></div><div class="xs mut">Ref. ${i.lo!=null?esc(f(i.lo,i.lo%1?2:0))+' – ':'< '}${esc(f(i.hi,i.hi%1?2:0))}</div>`:i.ref?`<div class="xs mut">${esc(i.ref)}</div>`:''}</div>`}).join('')}</div></div>`});
   return h;
@@ -1321,7 +1305,7 @@ function exInfo3(n){const I=EXI[n]||{};return {p:I.p3||'squat_goblet',hl:I.hl||[
 let V3=null;
 async function mount3D(box,name){
   try{if(!window.THREE)await loadScript('vendor/three.min.js')}catch(e){return false}
-  const T=window.THREE;if(!T)return false;unmount3D();
+  const T=window.THREE;if(!T||!box.isConnected||!$('#sheet').classList.contains('on'))return false;unmount3D();
   const K=build3D(T),X=exInfo3(name),P=POS3[X.p]||POS3.squat_goblet;
   const W=box.clientWidth||320,Hh=Math.round(W*.95);
   let ren;try{ren=new T.WebGLRenderer({antialias:true,alpha:true})}catch(e){return false}
@@ -1358,10 +1342,15 @@ async function mount3D(box,name){
   let line=null,col=null;if(P.cable||P.band){const a=P.cable==='top'?[0,2.2,.25]:P.cable==='front'?[0,.55,1.1]:P.cable==='face'?[0,1.65,1]:P.cable==='side'?[1.1,1.2,.15]:P.cable==='high'?[0,2.0,.5]:[1,1.05,.1];const geo=new T.BufferGeometry().setFromPoints([new T.Vector3(...a),new T.Vector3()]);line=new T.Line(geo,new T.LineBasicMaterial({color:P.band?0xFF913D:0xdddddd}));eq.add(line);col=K.box(.12,a[1]+.1,.12,dk);col.position.set(a[0]+(P.cable==='side'?.1:0),(a[1]+.1)/2,a[2]+(P.cable==='front'||P.cable==='face'||P.cable==='high'?.12:0));eq.add(col);line.userData.a=a}
   if(P.pbar||P.cable==='top'||P.cable==='high')cam.position.set(2.9,1.7,3.3);else cam.position.set(2.5,1.2,2.9);
   const tgt=new T.Vector3(0,P.pbar?1.2:P.m==='fixed'||P.m==='plantAll'?.5:.85,0);cam.lookAt(tgt);
-  let ry=-.6,rx=0,drag=null,t0=performance.now(),run=true,auto=true;
-  const cv=ren.domElement;cv.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,ry,rx};auto=false;cv.setPointerCapture(e.pointerId)});cv.addEventListener('pointermove',e=>{if(!drag)return;ry=drag.ry+(e.clientX-drag.x)*.012;rx=clamp(drag.rx+(e.clientY-drag.y)*.006,-.35,.5)});const up=()=>drag=null;cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+  let ry=-.6,rx=0,drag=null,t0=performance.now(),auto=true,frame=0;
+  const requestRender=()=>{if(!frame)frame=requestAnimationFrame(loop)};
+  const cv=ren.domElement;cv.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,ry,rx};auto=false;cv.setPointerCapture(e.pointerId)});cv.addEventListener('pointermove',e=>{if(!drag)return;ry=drag.ry+(e.clientX-drag.x)*.012;rx=clamp(drag.rx+(e.clientY-drag.y)*.006,-.35,.5);requestRender()});const up=()=>drag=null;cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
   const wp=o=>{const v=new T.Vector3();o.getWorldPosition(v);return stage.worldToLocal(v)};
-  const loop=now=>{if(!run)return;const ph=((now-t0)/2800)%1,t=ph<.5?ph*2:2-ph*2;if(auto)ry+=.0025;stage.rotation.set(rx,ry,0);
+  const loop=now=>{
+    frame=0;
+    const reduced=motionPreference.matches,ph=reduced?0:((now-t0)/2800)%1,t=ph<.5?ph*2:2-ph*2;
+    if(auto&&!reduced)ry+=.0025;
+    stage.rotation.set(rx,ry,0);
     setPose(T,rig,P,t,X.p);stage.updateMatrixWorld(true);
     const hl=wp(rig.R.handL),hr=wp(rig.R.handR),mid=hl.clone().add(hr).multiplyScalar(.5);
     if(bar){if(P.bar==='back'){const v=new T.Vector3(0,.47,-.09);rig.R.tor.localToWorld(v);stage.worldToLocal(v);bar.position.copy(v);bar.rotation.set(0,0,0)}else if(P.bar==='pelvis'){const v=new T.Vector3(0,.02,.13);rig.R.root.localToWorld(v);stage.worldToLocal(v);bar.position.copy(v)}else{bar.position.copy(mid);const d=hl.clone().sub(hr);bar.rotation.set(0,0,Math.atan2(d.y,d.x)*0)}}
@@ -1370,9 +1359,14 @@ async function mount3D(box,name){
     if(P._pad){const a=wp(rig.R.anL).add(wp(rig.R.anR)).multiplyScalar(.5);P._pad.position.copy(a);P._pad.position.z+=X.p==='legcurl'?-.02:.06}
     if(P._wh){P._wh.position.copy(mid);P._wh.position.y=.09}
     if(line){const p=line.geometry.attributes.position;p.setXYZ(1,mid.x,mid.y,mid.z);p.needsUpdate=true}
-    if(hlM){hlM.emissiveIntensity=.25+.25*Math.sin(now/300)}
-    ren.render(sc,cam);V3.raf=requestAnimationFrame(loop)};
-  V3={ren,stop(){run=false;cancelAnimationFrame(V3&&V3.raf)}};V3.raf=requestAnimationFrame(loop);return true;
+    hlM.emissiveIntensity=reduced?.35:.25+.25*Math.sin(now/300);
+    ren.render(sc,cam);
+    if(!reduced)requestRender();
+  };
+  motionPreference.addEventListener('change',requestRender);
+  V3={ren,stop(){cancelAnimationFrame(frame);motionPreference.removeEventListener('change',requestRender)}};
+  requestRender();
+  return true;
 }
 function unmount3D(){if(V3){V3.stop();try{V3.ren.dispose();V3.ren.forceContextLoss&&V3.ren.forceContextLoss()}catch(e){}V3=null}}
 
@@ -1407,14 +1401,12 @@ function bloodSys(){const a=anal[0];if(!a)return null;const it=a.items;
   const sys=SYSB.map(S=>{const m=it.filter(i=>S.ks.includes(i.k));const bad=m.filter(i=>i.flag);const hard=bad.filter(i=>i.flag==='alto'||i.flag==='bajo'||i.flag==='sin protección');return {...S,m,bad,score:m.length?Math.round((m.length-bad.length*.5-hard.length*.5)/m.length*100):null,st:hard.length?'Revisar':bad.length?'Vigilar':'Bien'}}).filter(s=>s.m.length);
   const tot=it.length,ok=it.filter(i=>!i.flag).length,score=Math.round(ok/tot*100),days=dn(todayStr())-dn(a.date);
   return {a,sys,score,days};}
-const PEND=[['Vitamina D (25-OH)','Muy frecuente que esté baja; afecta a fuerza, huesos y defensas.'],['Vitamina B12 y ácido fólico','Producción de glóbulos rojos y energía.'],['TSH y T4 libre','Tiroides: metabolismo, peso y fatiga. La última está a punto de cumplir un año.'],['HbA1c','Glucosa media de 3 meses: mejor que una glucosa suelta.'],['PCR ultrasensible','Inflamación de fondo; útil en épocas de mucha carga.'],['CK (creatina quinasa)','Daño muscular: indica si recuperas entre sesiones (hazla con 48 h sin entrenar duro).'],['Magnesio','Calambres, sueño y recuperación.'],['Testosterona total y SHBG','Recuperación y ganancia de fuerza; baja con sobreentrenamiento.'],['Repetir GGT y perfil hepático','Para confirmar si sigue alta y valorar causas con tu médico.']];
-
 /* ---------- alertas y sistemas ---------- */
 const ACAT={Salud:'#D6839E',Recuperación:'var(--good)',Carga:'var(--ink)',HYROX:'var(--y)',Running:'var(--cy)',Fuerza:'var(--or)',Actividad:'#9fb4ff',Cuerpo:'#9fb4ff'};
 function catOf(r){if(r.d)return DISC[r.d].n;if(/HRV|reposo|Duerme|sueño|recuper|bajar la intensidad|Fatiga/i.test(r.t))return 'Recuperación';if(/pasos|Muévete/i.test(r.t))return 'Actividad';if(/peso/i.test(r.t))return 'Cuerpo';if(/analítica/i.test(r.t))return 'Salud';return 'Carga'}
 function alerts(){
   const out=[],seen=new Set(),add=(sev,k,t,p)=>{if(seen.has(t))return;seen.add(t);out.push({sev,k,t,p,c:ACAT[k]||'var(--ink)'})};
-  const B=bloodSys();if(B)B.a.items.filter(i=>i.flag==='alto'||i.flag==='bajo'||i.flag==='sin protección').forEach(i=>add(i.k==='GGT'?3:2,'Salud',`${i.k}: ${typeof i.v==='number'?f(i.v,i.v%1?2:0):i.v} ${i.u||''}`.trim(),ANOTE[i.k]||'Fuera de rango. Coméntalo con tu médico.'));
+  const B=bloodSys();if(B)B.a.items.filter(i=>i.flag==='alto'||i.flag==='bajo'||i.flag==='sin protección').forEach(i=>add(i.k==='GGT'?3:2,'Salud',`${i.k}: ${typeof i.v==='number'?f(i.v,i.v%1?2:0):i.v} ${i.u||''}`.trim(),labFlagText(i.flag)));
   recommend(period({disc:'all'}),'all').filter(r=>r.l>=2&&!(B&&/analítica/i.test(r.t))).forEach(r=>add(r.l,catOf(r),r.t,r.p));
   const o=out.sort((x,y)=>y.sev-x.sev),g={};o.forEach(x=>(g[x.k]=g[x.k]||[]).push(x));const keys=Object.keys(g).sort((a,b)=>g[b][0].sev-g[a][0].sev),res=[];let i=0;while(res.length<8&&keys.some(k=>g[k].length)){const k=keys[i%keys.length];if(g[k].length)res.push(g[k].shift());i++}return res;
 }
@@ -1512,7 +1504,7 @@ function renderResumen(){
   animate($('#v-inicio'));
 }
 let _carT=null;
-function startCarousel(){clearInterval(_carT);const c=$('#car'),d=$('#dots');if(!c||!d)return;const n=c.children.length;const upd=()=>{const i=Math.round(c.scrollLeft/c.clientWidth);[...d.children].forEach((x,j)=>x.classList.toggle('on',j===i))};c.onscroll=upd;let hold=0;c.onpointerdown=()=>hold=Date.now();if(n>1&&!RM)_carT=setInterval(()=>{if(!document.body.contains(c)){clearInterval(_carT);return}if(Date.now()-hold<8000)return;const i=Math.round(c.scrollLeft/c.clientWidth);c.scrollTo({left:((i+1)%n)*c.clientWidth,behavior:'smooth'})},5000)}
+function startCarousel(){clearInterval(_carT);const c=$('#car'),d=$('#dots');if(!c||!d)return;const n=c.children.length;const upd=()=>{const i=Math.round(c.scrollLeft/c.clientWidth);[...d.children].forEach((x,j)=>x.classList.toggle('on',j===i))};c.onscroll=upd;let hold=0;c.onpointerdown=()=>hold=Date.now();if(n>1)_carT=setInterval(()=>{if(motionPreference.matches)return;if(!document.body.contains(c)){clearInterval(_carT);return}if(Date.now()-hold<8000)return;const i=Math.round(c.scrollLeft/c.clientWidth);c.scrollTo({left:((i+1)%n)*c.clientWidth,behavior:'smooth'})},5000)}
 
 /* ---------- MÉTRICAS ---------- */
 const MTABS=[['destacado','Destacado'],['recuperacion','Recuperación'],['rendimiento','Rendimiento'],['actividad','Actividad'],['cuerpo','Cuerpo'],['salud','Salud'],['avanzado','Avanzado']];
@@ -1610,26 +1602,17 @@ function mBody(Pd){
   h+=card('fitage','Edad cardio',fitAge(a.voL?.y)?cu(fitAge(a.voL.y)):'–','años',`Real ${f(age(),0)}`,{half:1,v:fitAge(a.voL?.y)});
   return h+'</div>';
 }
-function sysLink(id){const am=aeroMin(),w=waterL(),kg=lastKg(),a=A;return ({
-  hig:`El ejercicio aeróbico regular baja la GGT ligada a hígado graso. Si bebes alcohol, recórtalo: también te baja la HRV y empeora la recuperación (tu HRV media es ${f(a.hrvRaw7,0)} ms).`,
-  hid:`Urea, ácido úrico y orina concentrada apuntan a poca agua. Con ${f(kg,0)} kg y tus entrenos necesitas unos ${f(w,1)} L al día, más 500-750 ml por hora de sesión. La creatinina en el límite también sube con poca hidratación.`,
-  lip:`Haces unos ${f(am,0)} min activos por semana. Llegar a 150-300 min de aerobio suave (tu Z2) es lo que más baja el LDL y sube el HDL.`,
-  oxi:`Ferritina y hemoglobina buenas: tu VO₂ máx (${a.voL?f(a.voL.y,1):'–'}) puede seguir subiendo sin freno por el hierro. Correr más gasta hierro: revísalo cada 6-12 meses.`,
-  def:`Defensas normales. Las semanas con pico de carga (tu ratio está en ${f(a.acwr,2)}) son las de más riesgo de catarro: duerme más esas semanas.`,
-  met:`Glucosa y proteínas en orden. El fósforo algo alto suele ser poco relevante; tu médico decidirá si se repite.`,
-  vac:'No tienes anticuerpos frente a hepatitis A ni B. Pregunta en tu centro de salud por la vacunación.'})[id]||''}
 function mHealth(Pd){
   const B=bloodSys();let h='<div class="grid" style="margin-top:6px">';
   const up=medUp(1)||`<label class="glass drop" style="display:block;padding:16px;position:relative;border-color:#D6839E;grid-column:span 2"><input type="file" id="med" accept="application/pdf,image/*" aria-label="Subir analítica en PDF o foto"><b style="font:600 17px 'Space Grotesk','Helvetica Neue',Arial,sans-serif;text-transform:none;color:#D6839E">+ Subir datos médicos</b><p class="xs mut" style="margin:4px 0 0">PDF o foto de una analítica. Claude la lee y la añade aquí.</p><p class="small" id="medMsg" aria-live="polite"></p></label><div id="medPrev" style="grid-column:span 2"></div>`;
   if(!B)return h+up+'</div>';
   h+=`<div class="glass card anim" data-i="sangre" data-v="${B.score}" tabindex="0" role="button"><h3>Salud en sangre y orina</h3><div class="row" style="flex-wrap:nowrap;gap:14px;align-items:center;margin-top:6px"><div class="big" style="color:${B.score>=85?'var(--good)':'var(--y)'}">${cu(B.score)}<span style="font-size:22px">%</span></div><div class="small">de parámetros en rango<br><span class="mut">Analítica del ${fdy(B.a.date)} · hace ${B.days} días</span></div></div><div class="row" style="gap:6px;margin-top:10px">${B.sys.map(s=>`<span class="bd" style="margin:0;background:${s.st==='Bien'?'var(--good)':s.st==='Vigilar'?'var(--y)':'var(--z5)'}">${esc(s.n)}</span>`).join('')}</div></div>`+up+'</div>';
-  h+=B.sys.map(s=>`<details class="acc anim"><summary><span><i style="display:inline-block;width:10px;height:10px;margin-right:8px;background:${s.st==='Bien'?'var(--good)':s.st==='Vigilar'?'var(--y)':'var(--z5)'}"></i>${esc(s.n)} <span class="xs mut" style="text-transform:none">· ${s.st}</span></span></summary><div class="in2"><div class="ob" data-i="${s.id}" data-v="${s.score}" role="button" tabindex="0"><div class="t2" style="color:var(--ink);font-size:14px">${esc(sysLink(s.id))}</div><div class="xs y" style="margin-top:6px">Ver plan de mejora →</div></div><div style="display:grid;gap:8px;margin-top:10px">${s.m.map(i=>markerRow(i)).join('')}</div></div></details>`).join('');
-  h+=`<details class="acc anim"><summary>Análisis que te recomiendo pedir</summary><div class="in2"><div class="obj">${PEND.map(([n,d])=>`<div class="ob"><div class="t1"><b>${esc(n)}</b></div><div class="t2">${esc(d)}</div></div>`).join('')}</div></div></details>`;
+  h+=B.sys.map(s=>`<details class="acc anim"><summary><span><i style="display:inline-block;width:10px;height:10px;margin-right:8px;background:${s.st==='Bien'?'var(--good)':s.st==='Vigilar'?'var(--y)':'var(--z5)'}"></i>${esc(s.n)} <span class="xs mut" style="text-transform:none">· ${s.st}</span></span></summary><div class="in2"><div style="display:grid;gap:8px;margin-top:10px">${s.m.map(i=>markerRow(i)).join('')}</div></div></details>`).join('');
   if(anal.length>1)h+=`<details class="acc anim"><summary>Analíticas guardadas · ${anal.length}</summary><div class="in2">${anal.map(x=>`<div class="ob" style="margin-bottom:6px"><div class="t1"><b>${fdy(x.date)}</b><span>${x.items.length} valores</span></div><div class="t2">${esc(x.lab||'')}</div></div>`).join('')}</div></details>`;
   return h;
 }
 function markerRow(i){const n=typeof i.v==='number';let pos=null;if(n&&i.lo!=null&&i.hi!=null){const sp=i.hi-i.lo||1;pos=clamp((i.v-(i.lo-sp*.25))/(sp*1.5)*100,2,98)}else if(n&&i.hi!=null&&i.lo==null)pos=clamp(i.v/(i.hi*1.4)*100,2,98);
-  return `<div><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><span class="small">${esc(i.k)}</span><b class="small num" style="color:${i.flag?'var(--z5)':'inherit'}">${esc(n?f(i.v,i.v%1?(i.v<10?2:1):0):i.v)} <span class="xs mut" style="font-style:normal">${esc(i.u||'')}</span></b></div>${pos!=null?`<div style="position:relative;height:8px;background:var(--p3);margin-top:5px"><div style="position:absolute;top:0;bottom:0;left:${i.lo!=null?16.7:0}%;width:${i.lo!=null?66.6:71.4}%;background:var(--good);opacity:.35"></div><i style="position:absolute;top:-3px;width:4px;height:14px;background:${i.flag?'var(--z5)':'var(--ink)'};left:${pos}%;transform:translateX(-50%)"></i></div><div class="xs mut">Ref. ${i.lo!=null?esc(f(i.lo,i.lo%1?2:0))+' – ':'< '}${esc(f(i.hi,i.hi%1?2:0))}</div>`:i.ref?`<div class="xs mut">${esc(i.ref)}</div>`:''}${i.flag&&ANOTE[i.k]?`<div class="xs" style="margin-top:4px;color:var(--mut)">${esc(ANOTE[i.k])}</div>`:''}</div>`}
+  return `<div><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><span class="small">${esc(i.k)}</span><b class="small num" style="color:${i.flag?'var(--z5)':'inherit'}">${esc(n?f(i.v,i.v%1?(i.v<10?2:1):0):i.v)} <span class="xs mut" style="font-style:normal">${esc(i.u||'')}</span></b></div>${pos!=null?`<div style="position:relative;height:8px;background:var(--p3);margin-top:5px"><div style="position:absolute;top:0;bottom:0;left:${i.lo!=null?16.7:0}%;width:${i.lo!=null?66.6:71.4}%;background:var(--good);opacity:.35"></div><i style="position:absolute;top:-3px;width:4px;height:14px;background:${i.flag?'var(--z5)':'var(--ink)'};left:${pos}%;transform:translateX(-50%)"></i></div><div class="xs mut">Ref. ${i.lo!=null?esc(f(i.lo,i.lo%1?2:0))+' – ':'< '}${esc(f(i.hi,i.hi%1?2:0))}</div>`:i.ref?`<div class="xs mut">${esc(i.ref)}</div>`:''}${i.flag?`<div class="xs" style="margin-top:4px;color:var(--mut)">${esc(labFlagText(i.flag))}</div>`:''}</div>`}
 function mAdv(Pd){
   const a=A,tr=Pd.tr,z=zoneSum(tr),z3=[z.z[0]+z.z[1],z.z[2],z.z[3]+z.z[4]].map(v=>z.t?v/z.t:0),pi=z3[1]>0&&z3[2]>0?Math.log10(z3[0]/z3[1]*z3[2]*100):null;
   const hvR=reg(a.hrvS.filter(p=>Pd.inR(nd(p.x))).map(p=>({x:p.x,y:p.y}))),rhR=reg(a.rh.filter(p=>Pd.inR(nd(p.x)))),S=pstats(Pd);
@@ -1680,7 +1663,7 @@ const SBODY=new Map();
 function renderSes(){
   SBODY.clear();
   const Pd=period({ex:''}),list=Pd.ws.slice().reverse();$('#sP').innerHTML=psel();$('#sF').innerHTML=dtiles();
-  $('#sSub').textContent=`${list.length} sesiones · ${Pd.lab}. Toca una para abrirla.`;
+  $('#sSub').textContent=`${list.length} ${list.length===1?'sesión':'sesiones'} · ${Pd.lab}.${list.length?' Toca una para abrirla.':''}`;
   $('#wl').innerHTML=`<div class="row" style="justify-content:flex-end"><button type="button" id="editK" class="xs" style="min-height:34px;padding:0 12px">Personalizar datos</button></div>`+(list.map((w,i)=>{const D=DISC[w.disc],zt=w.zones?sum(w.zones):0;
     SBODY.set(String(w.id),()=>`<div>${heroOf(w)}${sessionReport(w)}${mapBox(w)}${w.hr?`<div class="fig" data-w="${esc(w.id)}" style="min-height:170px"><svg></svg></div>`:''}${zt?zoneBar({z:w.zones,t:zt,p:w.zones.map(v=>v/zt*100)}):''}${w.splits?`<div class="scroll" style="margin-top:10px"><table><thead><tr><th>Km</th><th class="r">Ritmo</th><th class="r">FC</th><th style="width:40%"></th></tr></thead><tbody>${(()=>{const mx=Math.max(...w.splits.map(s=>s.sec/(s.part?s.part/1000:1)));return w.splits.map(s=>{const k=s.part?s.part/1000:1,p=s.sec/k;return `<tr><td>${s.part?s.part+' m':s.km}</td><td class="r">${mmss(p)}</td><td class="r">${s.hr??'–'}</td><td><div style="height:8px;background:var(--cy);width:${p/mx*100}%;transform-origin:left;animation:gx .8s var(--ease) both"></div></td></tr>`}).join('')})()}</tbody></table></div>`:''}<details class="acc" style="margin-top:10px"><summary>Más datos</summary><div class="in2"><div class="kv">${kvOf(w)||'<span class="xs mut">Elige qué datos ver en «Personalizar datos».</span>'}</div>${typeof sesCmpHTML==='function'?sesCmpHTML(w):''}<p class="xs mut" style="margin:6px 0 0">Tipo registrado por el reloj: ${esc(TN[w.type]||w.type)}</p></div></details></div>`);return `<div class="glass w anim" data-wid="${esc(String(w.id))}"><button aria-expanded="false"><span class="ico" style="background:${D.c}">${D.i}</span><span><span class="t">${esc(wName(w))}</span><br><span class="xs mut">${DIA[new Date(dn(w.day)*864e5).getUTCDay()]} ${fd(w.day)} · ${w.start.slice(11,16)} · ${f(w.min,0)} min</span></span><span class="row" style="flex-wrap:nowrap;gap:8px"><span class="m num" style="color:${D.c}">${w.trimp??'–'}</span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></span></button><div class="body"><div data-lazy="1"></div></div></div>`}).join('')||'<div class="glass empty anim">Sin sesiones con este filtro.</div>');
   $$('#wl .w').forEach(el=>{const b=el.querySelector(':scope>button');let fg=el.querySelector('[data-w]');const fill=()=>{const lz=el.querySelector('[data-lazy]');if(!lz)return;const mk=SBODY.get(el.dataset.wid);if(!mk)return;const t=document.createElement('div');t.innerHTML=mk();lz.replaceWith(...t.childNodes);fg=el.querySelector('[data-w]');try{animate(el)}catch(e){}};const go=()=>{if(fg&&el.classList.contains('open')&&!fg._d){const w=A.wk.find(x=>x.id===fg.dataset.w),R=cfg.rhr||w.rhrRef||A.RHR,M=A.M;chart(fg,{series:[{name:'FC',pts:w.hr.map(p=>({x:p[0]/60,y:p[1]})),c:DISC[w.disc].c,w:2}],hl:[.6,.7,.8,.9].map((p,j)=>({y:R+p*(M-R),c:ZC[j+1],l:'Z'+(j+2)})),y0:Math.min(90,...w.hr.map(p=>p[1]))-5,y1:Math.max(M,...w.hr.map(p=>p[1]))+2,xf:x=>Math.round(x)+'′',yf:v=>f(v,0),pl:32,tip:p=>`min ${f(p.x,1)} · ${p.y} ppm`});fg._d=1}};
@@ -1830,7 +1813,7 @@ function libraryHTML(){const names=[...new Set([...Object.keys(EXI),...fuerza.ma
   return `<div class="utabs" style="margin-top:0">${['Pierna','Empuje','Tirón','Core'].map(g=>`<button type="button" data-lg="${g}" class="${LG===g?'on':''}">${g}</button>`).join('')}</div><div class="chips" style="margin-top:0">${['',...(SUBS[LG]||[])].map(x=>`<button type="button" data-ls="${esc(x)}" class="${LS===x?'on':''}">${x||'Todos'}</button>`).join('')}</div><div class="obj">${list.map(({n,s})=>`<div class="ob" data-exi="${esc(n)}" role="button" tabindex="0"><div class="t1"><b>${esc(n)}</b><span>${s.best?f(s.best.v,0)+' kg':'<span class="xs mut" style="font-style:normal">ver</span>'}</span></div><div class="t2">${esc(sOf(n))} · ${esc(EXI[n]?.m||'')}${s.h.length?` · ${s.h.length} sesiones`:''}</div></div>`).join('')||'<p class="small mut">Sin ejercicios en este grupo.</p>'}</div>`}
 function openExercise(n){const I=EXI[n]||{},s=exStats(n);
   $('#shB').innerHTML=`<h2 id="shT">${esc(n)}</h2><p class="xs mut" style="margin-top:2px">${esc([I.g,I.s].filter(Boolean).join(' · '))} · ${esc(I.m||grp(n))}</p><div class="glass" style="margin-top:10px;padding:0;clip-path:none;overflow:hidden"><div id="ex3d" style="min-height:240px;display:grid;place-items:center"><span class="xs mut">Cargando 3D…</span></div><div class="row" style="justify-content:space-between;padding:6px 10px 8px"><span class="xs mut">Arrastra para girar</span><span class="xs" style="color:var(--mus)">■ Músculos trabajados</span></div></div>${I.c?`<h4>Claves de técnica</h4><ol style="margin:0;padding-left:20px">${I.c.map(c=>`<li>${esc(c)}</li>`).join('')}</ol>`:''}${(I.t||[]).length?`<p class="xs mut">Exigente para: ${esc(I.t.join(', '))}.</p>`:''}<h4>Tus datos</h4>${s.h.length?`<div class="vs"><div><span>Mejor 1RM estimado</span><b>${f(s.best?.v,1)} kg</b></div><div><span>Mejor serie</span><b>${s.best?esc(s.best.s.kg)+'×'+esc(s.best.s.r):'–'}</b></div><div><span>Sesiones</span><b>${s.h.length}</b></div><div><span>Volumen total</span><b>${f(s.vol/1000,2)} t</b></div></div><div class="fig" id="exFig" style="min-height:160px;margin-top:10px"><svg></svg></div><div class="scroll" style="margin-top:8px"><table><thead><tr><th>Fecha</th><th>Series</th><th class="r">1RM</th></tr></thead><tbody>${s.h.slice().reverse().map(x=>`<tr><td>${fd(x.date)}</td><td style="white-space:normal">${x.sets.map(q=>esc(q.r)+'×'+esc(q.kg)).join(' · ')}</td><td class="r">${f(Math.max(...x.sets.map(q=>q.kg*(1+q.r/30))),0)}</td></tr>`).join('')}</tbody></table></div>`:'<p class="small mut">Todavía no lo has registrado.</p>'}`;
-  openSheet();setTimeout(async()=>{const b=$('#ex3d');if(!b)return;const ok=await mount3D(b,n);if(!ok&&$('#ex3d'))$('#ex3d').innerHTML=exAnim(n)},80);if(s.h.length)setTimeout(()=>chart($('#exFig'),{series:[{name:'1RM',pts:s.h.map(x=>({x:dn(x.date),y:Math.max(...x.sets.map(q=>q.kg*(1+q.r/30)))})),c:'var(--or)',dots:1,r:4,op:1}],yf:v=>f(v,0),pl:30}),60)}
+  openSheet();setTimeout(async()=>{const b=$('#ex3d');if(!b)return;const ok=await mount3D(b,n);if(!ok&&b.isConnected&&$('#sheet').classList.contains('on')){b.innerHTML=exAnim(n);updateExerciseMotion()}},80);if(s.h.length)setTimeout(()=>chart($('#exFig'),{series:[{name:'1RM',pts:s.h.map(x=>({x:dn(x.date),y:Math.max(...x.sets.map(q=>q.kg*(1+q.r/30)))})),c:'var(--or)',dots:1,r:4,op:1}],yf:v=>f(v,0),pl:30}),60)}
 
 /* ---------- objetivos y perfil ---------- */
 let OBJ={},PERF={},EVT=[];
@@ -1940,7 +1923,7 @@ function renderPerfil(){
     const vit=(PERF.vitrina||[]).map(id=>B.find(b=>b.id===id)).filter(Boolean),show=vit.length?vit:B.filter(b=>b.ok).slice(-3);
     h+=`<div class="glass card anim" style="text-align:center;padding:20px 14px;background:linear-gradient(180deg,color-mix(in srgb,${G.c} 18%,var(--p1)),var(--p1) 60%)"><div style="position:relative;width:96px;height:106px;margin:0 auto"><div style="width:96px;height:106px;display:grid;place-items:center;background:var(--y);color:#000;font:600 32px 'IBM Plex Mono',ui-monospace,Menlo,monospace;clip-path:polygon(28% 0,72% 0,100% 28%,100% 72%,72% 100%,28% 100%,0 72%,0 28%);overflow:hidden">${PERF.foto?`<img src="${PERF.foto}" alt="" style="width:100%;height:100%;object-fit:cover">`:esc(initials(nm))}</div><div style="position:absolute;right:-26px;bottom:-14px">${emblem(G,52)}</div></div><h2 style="margin-top:14px;font-size:30px">${esc(nm)}</h2>${PERF.usuario?`<div class="xs mut" style="font-family:'IBM Plex Mono',monospace">@${esc(PERF.usuario)}</div>`:''}<p class="small mut" style="margin:2px 0 0">${esc([PERF.ciudad,PERF.lema].filter(Boolean).join(' · ')||'Atleta híbrido · HYROX')}</p><div class="row" style="justify-content:center;margin-top:10px;gap:6px"><span class="bd" style="background:${G.c};color:#000;margin:0">${esc(G.name)} ${esc(G.div)}</span><span class="bd" style="background:var(--p3);color:var(--ink);margin:0">Nivel ${Math.floor(okB/4)+1}</span><span class="bd" style="background:var(--p3);color:var(--ink);margin:0">Racha ${S.streak} sem</span></div><button type="button" id="editP" class="xs" style="margin-top:12px;min-height:34px">Editar perfil</button></div>`;
     h+=`<div class="grid">${[[tr.length,'Sesiones'],[f(hrs,0),'Horas'],[f(km,0),'Km corridos'],[f(ton,1),'Toneladas']].map(([v,l])=>`<div class="glass card half anim" style="padding:12px"><div class="num" style="font-size:30px">${v}</div><div class="xs mut">${l}</div></div>`).join('')}</div>`;
-    h+=`<div class="glass card anim"><div class="hd"><h3>Vitrina</h3><span class="xs mut">Toca un logro y fíjalo</span></div><div class="row" style="justify-content:space-around;margin-top:10px;flex-wrap:nowrap">${show.length?show.map((b,i)=>badge(b,i)).join(''):'<p class="small mut">Aún sin logros que mostrar.</p>'}</div></div>`;
+    h+=`<div class="glass card anim"><div class="hd"><h3>Vitrina</h3><span class="xs mut">Toca un logro y fíjalo</span></div><div class="profile-awards">${show.length?show.map((b,i)=>badge(b,i)).join(''):'<p class="small mut">Aún sin logros que mostrar.</p>'}</div></div>`;
     h+=`<div class="glass card anim"><div class="hd"><h3>Últimas 4 semanas</h3></div><div class="obj">${['hyrox','run','gym'].map(d=>{const l=tr.filter(w=>w.disc===d&&dn(w.day)>A.end-28);return `<div class="ob" style="border-left:3px solid ${DISC[d].c};cursor:default"><div class="t1"><b>${DISC[d].n}</b><span>${l.length} · ${f(sum(l.map(w=>w.min))/60,1)} h</span></div></div>`}).join('')}</div></div>`;
     h+=`<div class="glass card anim"><div class="hd"><h3>Próximas carreras</h3><button type="button" class="xs" id="addEv" style="min-height:32px;padding:0 10px">+ Añadir</button></div><div class="obj">${ev.map(e=>{const d=dn(e.fecha)-t;return `<div class="ob" style="border-left:3px solid var(--y);cursor:default"><div class="t1"><b>${esc(e.nombre)}</b><span class="y">${d} días</span></div><div class="t2">${fdy(e.fecha)} · ${esc(e.tipo||'')}${e.objetivo?' · objetivo '+esc(e.objetivo):''}</div><div class="row" style="justify-content:space-between;margin-top:6px"><span class="xs mut">${d<=7?'Semana de carrera':d<=28?'Fase específica':'El plan te prepara para ella'}</span><button type="button" class="x" data-evdel="${esc(e.id)}" style="min-height:30px;font-size:12px;padding:0 10px">Quitar</button></div></div>`}).join('')||'<p class="small mut" style="margin:0">Sin carreras. Añade una y el plan se ordena para llegar a tope.</p>'}</div></div>`;
     h+=`<div class="glass card anim"><h3>Récords personales</h3><div class="obj">${records().map(([n,v,d,c])=>`<div class="ob" style="border-left:3px solid ${BCOL[c]};cursor:default"><div class="t1"><b>${esc(n)}</b><span>${esc(v)}</span></div>${d?`<div class="t2">${esc(d)}</div>`:''}</div>`).join('')||'<p class="small mut">Aún sin récords.</p>'}</div></div>`;
@@ -2557,7 +2540,7 @@ const _hy14=hyHTML;
 hyHTML=function(){const h=_hy14();if(!h)return h;return h.replace('<div class="hyseg">',`<button type="button" class="rcstart" data-rc="start">${dIcon('hyrox',18)} Empezar modo carrera</button><p class="xs mut" style="margin:6px 0 10px">Cronómetro por tramos que compara en directo con este plan. Sirve para el día de la carrera y para simulacros.</p>${simsHTML()}<div class="hyseg">`)};
 
 /* ---------- novedades ---------- */
-const VER='46';
+const VER='51';
 function showNews(){if(store.get('hl-ver')===VER||!A||document.getElementById('pfOn'))return;store.set('hl-ver',VER);
   $('#shB').innerHTML=`<span class="tk2">Novedades</span><h2 id="shT" style="margin-top:4px">Gran actualización</h2><ol class="steps" style="margin-top:12px">
   <li><span><b>Tus zapatillas.</b> Kilómetros, carreras, entrenos y vida útil de cada par, con historial. En Perfil.</span></li>
@@ -2627,7 +2610,7 @@ function pfField(step){const P=PFS;
     <span class="lab3">Qué practicas</span><div class="chips pfch">${DISCS.map(([k,l])=>`<button type="button" data-pfd="${k}" class="${P.discs.includes(k)?'on':''}" aria-pressed="${P.discs.includes(k)}">${l}</button>`).join('')}</div>
     <label>Objetivo principal<select id="pf_meta">${GOALS.map(g=>`<option value="${g[0]}" ${P.meta===g[0]?'selected':''}>${esc(g[1])}</option>`).join('')}</select></label><label>Días que puedes entrenar<select id="pf_dias">${['3','4','5','6'].map(d=>`<option value="${d}" ${String(P.dias)===d?'selected':''}>${d} días por semana</option>`).join('')}</select></label>`;
   return `<label class="ck"><input type="checkbox" id="pf_consent" ${P.consent?'checked':''}><span>Acepto que Hybrid Lab trate mis datos de salud <b>en este dispositivo</b> para calcular métricas y planificar. Puedo retirarlo y borrarlo todo en Perfil → Ajustes. <a href="privacidad.html" target="_blank" class="y">Privacidad</a></span></label>
-    <label class="ck"><input type="checkbox" id="pf_publico" ${P.publico?'checked':''}><span>Mostrar mi nombre en las imágenes y el enlace de perfil que yo decida compartir.</span></label><p class="xs mut" style="margin:6px 0 0">No hay cuenta en ningún servidor: tus datos no salen de aquí salvo lo que compartas tú.</p>`}
+    <label class="ck"><input type="checkbox" id="pf_publico" ${P.publico?'checked':''}><span>Mostrar mi nombre en las imágenes y el enlace de perfil que yo decida compartir.</span></label><p class="xs mut" style="margin:6px 0 0">Puedes usar Hybrid Lab sin cuenta. Si inicias sesión, tus datos se sincronizan con tu cuenta en la nube.</p>`}
 function pfRead(){const g=id=>{const e=$('#pf_'+id);return e?e.value:undefined},P=PFS;
   ['nombre','usuario','nac','sexo','ciudad','altura','peso','fcmax','nivel','meta','dias'].forEach(k=>{const v=g(k);if(v!==undefined)P[k]=typeof v==='string'?v.trim():v});
   const c=$('#pf_consent');if(c)P.consent=c.checked;const pu=$('#pf_publico');if(pu)P.publico=pu.checked;P.usuario=(P.usuario||'').toLowerCase().replace(/[^a-z0-9._]/g,'').slice(0,24)}
@@ -3817,6 +3800,7 @@ showNews=async function(){if(!A||$('#pfOn')||$('#authOn'))return;if(store.get('h
   store.set('hl-ver',VER);if(APPSEEN===VER)return;APPSEEN=VER;if(db){(window.__appSet?window.__appSet({ver:VER,at:new Date().toISOString()}):db.doc('ajustes/app').set({ver:VER,at:new Date().toISOString()})).catch(()=>{})}
   $('#shB').innerHTML=NEWS_HTML();openSheet()};
 const NEWS_HTML=()=>`<span class="tk2">Novedades</span><h2 id="shT">Compite con el mundo</h2><ul class="steps">
+  <li><span>En móvil, la navegación y la comparativa de Inicio se leen mejor. El visor de ejercicios respeta tu preferencia de movimiento reducido.</span></li>
 <li><span><b>Notificaciones</b> opcionales: logros, cambios de división, tu sesión de mañana, retos y resumen semanal. Las eliges en Perfil → Ajustes, ahora más ordenado.</span></li>
 <li><span><b>Retos de la semana</b> en Inicio: tres objetivos que cambian cada lunes y se adaptan a ti. Cada uno suma LP, y completarlos todos da un extra.</span></li>
 <li><span><b>Carreras oficiales en España</b> (maratones, medias, 10K y HYROX): si corres una, el reloj la detecta, sumas LP y ganas su medalla. En Perfil.</span></li>
@@ -4289,7 +4273,34 @@ route();
   if(db){try{const r=await db.doc('ajustes/metas').get();if(r.exists)METAS=r.data()||{}}catch(e){}}
   if(db){try{const r=await db.doc('ajustes/rutinas').get();if(r.exists){RUT={gymA:{},gymB:{},...(r.data()||{})};applyRut()}}catch(e){}}
   try{nativeSetup()}catch(e){}
-  if(STANDALONE&&!NATIVE){try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').then(r=>{r.addEventListener('updatefound',()=>{const w=r.installing;w&&w.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller){const b=document.createElement('button');b.className='upd';b.textContent='Nueva versión · tocar para actualizar';b.onclick=()=>location.reload();document.body.appendChild(b)}})})}).catch(()=>{})}}
+  if(STANDALONE&&!NATIVE){
+    try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+    if('serviceWorker' in navigator&&location.protocol==='https:'){
+      const serviceWorker=navigator.serviceWorker;
+      serviceWorker.register('sw.js').then(registration=>{
+        const showUpdate=worker=>{
+          if(!worker||!serviceWorker.controller||$('.upd'))return;
+          const button=document.createElement('button');
+          button.className='upd';
+          button.textContent='Nueva versión · tocar para actualizar';
+          button.onclick=()=>{
+            if(worker.state==='redundant'||worker.state==='activated'){location.reload();return}
+            button.disabled=true;
+            serviceWorker.addEventListener('controllerchange',()=>location.reload(),{once:true});
+            worker.postMessage({type:'HL_ACTIVATE_UPDATE'});
+          };
+          document.body.appendChild(button);
+        };
+        const watchUpdate=()=>{
+          const worker=registration.installing;
+          worker?.addEventListener('statechange',()=>{if(worker.state==='installed')showUpdate(registration.waiting||worker)});
+        };
+        showUpdate(registration.waiting);
+        watchUpdate();
+        registration.addEventListener('updatefound',watchUpdate);
+      }).catch(()=>{});
+    }
+  }
   if(db){try{const [z,p,hc,ob,pf]=await Promise.all(['ajustes/zonas','planning/config','planning/hechos','perfil/objetivos','perfil/datos'].map(k=>db.doc(k).get()));if(z.exists)cfg=z.data()||{};if(p.exists)pcfg=p.data()||{};if(hc.exists)hechos=hc.data().map||{};if(ob.exists)OBJ=ob.data()||{};if(pf.exists)PERF=pf.data()||{}}catch(e){}}
   let ready=false,deb=null;const first=[];const sub=(fn)=>{let r;first.push(new Promise(x=>r=x));return s=>{fn(s);if(r){r();r=null}if(ready)later()}};
   const later=()=>{clearTimeout(deb);deb=setTimeout(()=>{if(!H)return;const ae=document.activeElement;if(ae&&ae.tagName==='INPUT'&&(ae.closest('#fSess')||ae.closest('form')))return;QUIET=true;try{renderAll()}finally{QUIET=false}},200)};
