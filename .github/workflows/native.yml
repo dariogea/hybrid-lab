@@ -80,6 +80,7 @@ jobs:
 
   release:
     needs: [android, ios]
+    if: ${{ always() && (needs.android.result == 'success' || needs.ios.result == 'success') }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
@@ -89,7 +90,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release delete app -y --cleanup-tag -R "$GITHUB_REPOSITORY" || true
-          gh release create app HybridLab.apk HybridLab.ipa -R "$GITHUB_REPOSITORY" \
-            --title "Hybrid Lab · app nativa" \
-            --notes "HybridLab.ipa: iPhone (instalar con AltStore o Sideloadly). HybridLab.apk: Android (instalar directamente). Compilado desde ${GITHUB_SHA::7}."
+          R="$GITHUB_REPOSITORY"
+          gh release view app -R "$R" >/dev/null 2>&1 || gh release create app -R "$R" --title "Hybrid Lab · app nativa" --notes "Compilando…"
+          for f in HybridLab.apk HybridLab.ipa; do
+            if [ -f "$f" ]; then gh release upload app "$f" --clobber -R "$R"; fi
+          done
+          gh release edit app -R "$R" --notes "HybridLab.ipa: iPhone (instalar con AltStore o Sideloadly). HybridLab.apk: Android (instalar directamente). Última compilación: ${GITHUB_SHA::7}."
