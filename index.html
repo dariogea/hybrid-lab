@@ -252,12 +252,18 @@ details.acc[open]>.in2,details.ex[open]>summary~*{animation:enter .4s var(--ease
 <div id="onb" hidden role="dialog" aria-label="Bienvenida"><div class="in">
 <div class="brand" role="img" aria-label="Hybrid Lab"><span class="bm hl-logo-in"><svg viewBox="0 0 100 100" width="32" height="32" aria-hidden="true"><g fill="var(--y)"><path d="M12 52 38 24H77L66 35H60.3L40.3 55H31L12 75Z"/><path d="M88 48 62 76H23L34 65H39.7L59.7 45H69L88 25Z"/></g></svg><svg viewBox="-1 0 303 40" height="18" width="136" aria-hidden="true"><g fill="var(--ink)" fill-rule="evenodd"><path transform="translate(0 0)" d="M0 0H7V16H20V0H27V40H20V23H7V40H0Z"/><path transform="translate(33 0)" d="M0 0H8L14 14 20 0H28L17.5 22V40H10.5V22Z"/><path transform="translate(67 0)" d="M0 0H21L27 6V16L23 20 28 24V34L22 40H0ZM7 7V16H18L20 14V9L18 7ZM7 23V33H19L21 31V25L19 23Z"/><path transform="translate(101 0)" d="M0 0H22L28 6V17L22 23H19L29 40H21L11 23H7V40H0ZM7 7V16H19L21 14V9L19 7Z"/><path transform="translate(136 0)" d="M0 0H18V7H12.5V33H18V40H0V33H5.5V7H0Z"/><path transform="translate(160 0)" d="M0 0H20L28 8V32L20 40H0ZM7 7V33H17L21 29V11L17 7Z"/><path transform="translate(207 0)" d="M0 0H7V33H25V40H0Z"/><path transform="translate(238 0)" d="M9 0H20L30 40H22.5L20 30H9L6.5 40H-1ZM10.7 23H18.3L14.5 7Z"/><path transform="translate(274 0)" d="M0 0H21L27 6V16L23 20 28 24V34L22 40H0ZM7 7V16H18L20 14V9L18 7ZM7 23V33H19L21 31V25L19 23Z"/></g></svg></span></div>
 <h1>Tu laboratorio <span class="y">híbrido</span></h1>
-<p class="lead">HYROX, running y fuerza analizados con tus datos del Apple Watch. Plan, progreso, ranking y perfil para compartir.</p>
-<div class="feat"><div><b>42</b>métricas</div><div><b>3D</b>técnica</div><div><b>10</b>rangos</div></div>
-<div class="insthint"><b style="font:600 17px 'Space Grotesk','Helvetica Neue',Arial,sans-serif;text-transform:none">Primero, instálala</b><p class="small" style="margin:4px 0 0">En Safari toca <b>Compartir</b> ⬆︎ → <b>«Añadir a pantalla de inicio»</b> y ábrela desde el icono. Así tus datos quedan guardados en la app.</p></div>
-<div class="glass card"><h3>Carga tus datos de Salud</h3><ol class="steps"><li><span>Abre la app <b>Salud</b> y toca tu foto, arriba a la derecha.</span></li><li><span>Toca <b>«Exportar todos los datos de salud»</b> y espera (1-3 min).</span></li><li><span>Elige <b>«Guardar en Archivos»</b>.</span></li><li><span>Vuelve aquí y elige el archivo <b>exportación.zip</b>.</span></li></ol>
-<label class="glass drop" style="display:block;margin-top:12px;padding:18px;position:relative;border-color:var(--y)"><input type="file" id="zip" accept=".zip,application/zip" aria-label="Elegir exportación de Apple Salud"><b style="font:600 20px 'Space Grotesk','Helvetica Neue',Arial,sans-serif;text-transform:none;color:var(--y)">Elegir exportación.zip</b><p class="xs mut" style="margin:4px 0 0">Se procesa en tu iPhone. Nada sale del dispositivo.</p><div class="prog" hidden id="prog"><i></i></div><p class="small" id="pmsg" aria-live="polite"></p></label></div>
-<label class="btnl">¿Tienes una copia? Restaurarla<input type="file" id="bkp" accept="application/json,.json" hidden></label>
+<p class="lead">Consulta tus entrenos y prepara la próxima sesión.</p>
+<div id="welcomeAccount"></div>
+<div class="glass card">
+  <h3>Importa tus entrenos</h3>
+  <label class="glass drop welcome-upload"><input type="file" id="zip" accept=".zip,application/zip" aria-label="Elegir exportación de Apple Salud"><b>Elegir ZIP de Apple Salud</b><div class="prog" hidden id="prog"><i></i></div><p class="small" id="pmsg" aria-live="polite"></p></label>
+  <details class="acc welcome-help"><summary>Cómo exportar desde el iPhone</summary><div class="in2"><ol class="steps"><li><span>Abre <b>Salud</b> y toca tu foto de perfil.</span></li><li><span>Elige <b>Exportar todos los datos de salud</b> y guarda el ZIP en Archivos.</span></li><li><span>Vuelve a Hybrid Lab y selecciona el ZIP sin descomprimirlo.</span></li></ol></div></details>
+</div>
+<div id="welcomeDemo"></div>
+<details class="acc welcome-extra"><summary><span>Restaurar una copia<span class="welcome-install-label"> o instalar la web</span></span></summary><div class="in2 welcome-options">
+  <label class="btnl welcome-backup">Restaurar una copia<input type="file" id="bkp" class="screen-reader-only" aria-label="Restaurar copia de Hybrid Lab" accept="application/json,.json"></label>
+  <p class="small mut insthint">En Safari, toca <b>Compartir</b> y elige <b>Añadir a pantalla de inicio</b>.</p>
+</div></details>
 </div></div>
 <header class="wrap top"><div class="brand" role="img" aria-label="Hybrid Lab"><span class="bm hl-logo-in"><svg viewBox="0 0 100 100" width="26" height="26" aria-hidden="true"><g fill="var(--y)"><path d="M12 52 38 24H77L66 35H60.3L40.3 55H31L12 75Z"/><path d="M88 48 62 76H23L34 65H39.7L59.7 45H69L88 25Z"/></g></svg><svg viewBox="-1 0 303 40" height="15" width="114" aria-hidden="true"><g fill="var(--ink)" fill-rule="evenodd"><path transform="translate(0 0)" d="M0 0H7V16H20V0H27V40H20V23H7V40H0Z"/><path transform="translate(33 0)" d="M0 0H8L14 14 20 0H28L17.5 22V40H10.5V22Z"/><path transform="translate(67 0)" d="M0 0H21L27 6V16L23 20 28 24V34L22 40H0ZM7 7V16H18L20 14V9L18 7ZM7 23V33H19L21 31V25L19 23Z"/><path transform="translate(101 0)" d="M0 0H22L28 6V17L22 23H19L29 40H21L11 23H7V40H0ZM7 7V16H19L21 14V9L19 7Z"/><path transform="translate(136 0)" d="M0 0H18V7H12.5V33H18V40H0V33H5.5V7H0Z"/><path transform="translate(160 0)" d="M0 0H20L28 8V32L20 40H0ZM7 7V33H17L21 29V11L17 7Z"/><path transform="translate(207 0)" d="M0 0H7V33H25V40H0Z"/><path transform="translate(238 0)" d="M9 0H20L30 40H22.5L20 30H9L6.5 40H-1ZM10.7 23H18.3L14.5 7Z"/><path transform="translate(274 0)" d="M0 0H21L27 6V16L23 20 28 24V34L22 40H0ZM7 7V16H18L20 14V9L18 7ZM7 23V33H19L21 31V25L19 23Z"/></g></svg></span></div><div class="row" style="gap:10px;flex-wrap:nowrap"><div class="stamp"><span class="live"></span><span id="stamp">Cargando</span></div><a href="#perfil" class="gear" data-sync="1" aria-label="Sincronizar datos"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 15V3M7 8l5-5 5 5M4 15v6h16v-6"/></svg></a></div></header>
 
@@ -357,6 +363,24 @@ details.more{margin-top:12px}details.more summary{cursor:pointer;font:600 15px "
 .two{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
 
 .screen-reader-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#onb .welcome-upload{display:grid;place-items:center;min-height:48px;margin-top:8px;padding:10px 12px;border-color:var(--y);text-align:center}
+.welcome-upload b{font:600 16px Inter,sans-serif;color:var(--y)}
+.welcome-upload .prog{width:100%}.welcome-upload #pmsg:empty{display:none}
+.welcome-help,.welcome-extra{margin-top:8px}
+#onb:not(.noinst) .welcome-install-label{display:none}
+.welcome-help>summary,.welcome-extra>summary{min-height:44px}
+.welcome-options{display:flex;flex-wrap:wrap;gap:8px}
+#welcomeAccount .onbl{display:flex;margin-bottom:8px;padding:0;background:none;border:0}
+#welcomeAccount button{min-height:44px;margin:0;flex:1 1 124px}
+#welcomeDemo .demob{margin-top:8px}
+#welcomeDemo button,.welcome-backup{min-height:44px}
+.welcome-upload:focus-within,.welcome-backup:focus-within{outline:2px solid var(--y);outline-offset:3px}
+.session-overview{display:grid;gap:8px;min-width:0}
+.session-actions{display:flex;justify-content:flex-end}
+.session-actions button,.session-section>summary{min-height:44px}
+.session-section{min-width:0}.session-section>summary{padding:10px 12px}
+.session-section .rep{margin:0}
+.split-bar{height:8px;background:var(--cy)}
 .focus-group{min-width:0;margin-top:8px;grid-column:1/-1}
 .focus-group>summary{min-height:44px;font-size:15px}
 .focus-stack{display:grid;gap:8px;min-width:0}
@@ -1696,15 +1720,63 @@ function mapSVG(w){const T=w.track;if(!T||T.length<3)return '';const lat0=avg(T.
   const km=(w.splits||[]).filter(s=>!s.part).map(s=>{let b=P[0];for(const p of P){if(p[2]>s.t1)break;b=p}return `<g><circle cx="${X(b)}" cy="${Y(b)}" r="9" fill="#000" stroke="var(--y)" stroke-width="2"/><text x="${X(b)}" y="${Y(b)+4}" text-anchor="middle" font-size="10" font-weight="700" fill="var(--y)" font-family="Space Grotesk","Helvetica Neue",Arial,sans-serif>${s.km}</text></g>`}).join('');
   const path='M'+P.map(p=>X(p).toFixed(1)+','+Y(p).toFixed(1)).join('L');
   return `<div class="map"><svg viewBox="0 0 ${W} ${Hh}" role="img" aria-label="Recorrido"><path d="${path}" fill="none" stroke="var(--p3)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><g class="fa">${seg}</g><path class="ln" pathLength="1" d="${path}" fill="none" stroke="#fff" stroke-width="1.2" opacity=".55"/>${km}<circle cx="${X(P[0])}" cy="${Y(P[0])}" r="7" fill="var(--good)" stroke="#000" stroke-width="2"/><rect x="${X(P[P.length-1])-6}" y="${Y(P[P.length-1])-6}" width="12" height="12" fill="var(--z5)" stroke="#000" stroke-width="2"/></svg><div class="xs mut" style="position:absolute;left:8px;bottom:6px">Color = zona de pulso · números = km · sin mapa base</div></div>`}
+function sessionSection(title,content){
+  if(!content)return '';
+  return `<details class="acc session-section" data-session-section><summary>${esc(title)}</summary><template><div class="in2">${content}</div></template></details>`;
+}
+function sessionSplits(w){
+  if(!w.splits?.length)return '';
+  const timePerKm=split=>split.sec/(split.part?split.part/1000:1);
+  const max=Math.max(1,...w.splits.map(timePerKm));
+  const rows=w.splits.map(split=>`<tr><td>${split.part?split.part+' m':split.km}</td><td class="r">${mmss(timePerKm(split))}</td><td class="r">${split.hr??'–'}</td><td><div class="split-bar" style="width:${timePerKm(split)/max*100}%"></div></td></tr>`).join('');
+  return `<div class="scroll"><table><thead><tr><th>Km</th><th class="r">Ritmo</th><th class="r">FC</th><th style="width:40%" aria-label="Ritmo relativo"></th></tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+function sessionDetails(w){
+  const total=w.zones?sum(w.zones):0;
+  const pulse=(w.hr?.length?`<div class="fig" data-w="${esc(w.id)}" style="min-height:170px"><svg></svg></div>`:'')+
+    (total?zoneBar({z:w.zones,t:total,p:w.zones.map(value=>value/total*100)}):'');
+  const metrics=`<div class="kv">${kvOf(w)||'<span class="xs mut">Elige qué datos ver en «Personalizar datos».</span>'}</div>${sesCmpHTML(w)}<p class="xs mut">Tipo registrado por el reloj: ${esc(TN[w.type]||w.type)}</p>`;
+  return `<div class="session-overview">${heroOf(w)}
+    <div class="session-actions"><button type="button" class="xs" data-shw="${esc(w.id)}">Compartir sesión</button></div>
+    ${sessionSection('Informe de la sesión',sessionReport(w))}
+    ${sessionSection('Recorrido',mapBox(w))}
+    ${sessionSection('Pulso y zonas',pulse)}
+    ${sessionSection('Ritmo por kilómetro',sessionSplits(w))}
+    ${sessionSection('Más datos y comparativa',metrics)}
+  </div>`;
+}
 const SBODY=new Map();
 function renderSes(){
   SBODY.clear();
   const Pd=period({ex:''}),list=Pd.ws.slice().reverse();$('#sP').innerHTML=psel();$('#sF').innerHTML=dtiles();
   $('#sSub').textContent=`${list.length} ${list.length===1?'sesión':'sesiones'} · ${Pd.lab}.${list.length?' Toca una para abrirla.':''}`;
-  $('#wl').innerHTML=`<div class="row" style="justify-content:flex-end"><button type="button" id="editK" class="xs" style="min-height:34px;padding:0 12px">Personalizar datos</button></div>`+(list.map((w,i)=>{const D=DISC[w.disc],zt=w.zones?sum(w.zones):0;
-    SBODY.set(String(w.id),()=>`<div>${heroOf(w)}${sessionReport(w)}${mapBox(w)}${w.hr?`<div class="fig" data-w="${esc(w.id)}" style="min-height:170px"><svg></svg></div>`:''}${zt?zoneBar({z:w.zones,t:zt,p:w.zones.map(v=>v/zt*100)}):''}${w.splits?`<div class="scroll" style="margin-top:10px"><table><thead><tr><th>Km</th><th class="r">Ritmo</th><th class="r">FC</th><th style="width:40%"></th></tr></thead><tbody>${(()=>{const mx=Math.max(...w.splits.map(s=>s.sec/(s.part?s.part/1000:1)));return w.splits.map(s=>{const k=s.part?s.part/1000:1,p=s.sec/k;return `<tr><td>${s.part?s.part+' m':s.km}</td><td class="r">${mmss(p)}</td><td class="r">${s.hr??'–'}</td><td><div style="height:8px;background:var(--cy);width:${p/mx*100}%;transform-origin:left;animation:gx .8s var(--ease) both"></div></td></tr>`}).join('')})()}</tbody></table></div>`:''}<details class="acc" style="margin-top:10px"><summary>Más datos</summary><div class="in2"><div class="kv">${kvOf(w)||'<span class="xs mut">Elige qué datos ver en «Personalizar datos».</span>'}</div>${typeof sesCmpHTML==='function'?sesCmpHTML(w):''}<p class="xs mut" style="margin:6px 0 0">Tipo registrado por el reloj: ${esc(TN[w.type]||w.type)}</p></div></details></div>`);return `<div class="glass w anim" data-wid="${esc(String(w.id))}"><button aria-expanded="false"><span class="ico" style="background:${D.c}">${D.i}</span><span><span class="t">${esc(wName(w))}</span><br><span class="xs mut">${DIA[new Date(dn(w.day)*864e5).getUTCDay()]} ${fd(w.day)} · ${w.start.slice(11,16)} · ${f(w.min,0)} min</span></span><span class="row" style="flex-wrap:nowrap;gap:8px"><span class="m num" style="color:${D.c}">${w.trimp??'–'}</span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></span></button><div class="body"><div data-lazy="1"></div></div></div>`}).join('')||'<div class="glass empty anim">Sin sesiones con este filtro.</div>');
-  $$('#wl .w').forEach(el=>{const b=el.querySelector(':scope>button');let fg=el.querySelector('[data-w]');const fill=()=>{const lz=el.querySelector('[data-lazy]');if(!lz)return;const mk=SBODY.get(el.dataset.wid);if(!mk)return;const t=document.createElement('div');t.innerHTML=mk();lz.replaceWith(...t.childNodes);fg=el.querySelector('[data-w]');try{animate(el)}catch(e){}};const go=()=>{if(fg&&el.classList.contains('open')&&!fg._d){const w=A.wk.find(x=>x.id===fg.dataset.w),R=cfg.rhr||w.rhrRef||A.RHR,M=A.M;chart(fg,{series:[{name:'FC',pts:w.hr.map(p=>({x:p[0]/60,y:p[1]})),c:DISC[w.disc].c,w:2}],hl:[.6,.7,.8,.9].map((p,j)=>({y:R+p*(M-R),c:ZC[j+1],l:'Z'+(j+2)})),y0:Math.min(90,...w.hr.map(p=>p[1]))-5,y1:Math.max(M,...w.hr.map(p=>p[1]))+2,xf:x=>Math.round(x)+'′',yf:v=>f(v,0),pl:32,tip:p=>`min ${f(p.x,1)} · ${p.y} ppm`});fg._d=1}};
-    if(b)b.onclick=()=>{if(!el.classList.contains('open'))fill();el.classList.toggle('open');b.setAttribute('aria-expanded',el.classList.contains('open'));go()};go()});
+  $('#wl').innerHTML=`<div class="row" style="justify-content:flex-end"><button type="button" id="editK" class="xs" style="min-height:34px;padding:0 12px">Personalizar datos</button></div>`+(list.map(w=>{const D=DISC[w.disc];
+    SBODY.set(String(w.id),()=>sessionDetails(w));return `<div class="glass w anim" data-wid="${esc(String(w.id))}"><button aria-expanded="false"><span class="ico" style="background:${D.c}">${D.i}</span><span><span class="t">${esc(wName(w))}</span><br><span class="xs mut">${DIA[new Date(dn(w.day)*864e5).getUTCDay()]} ${fd(w.day)} · ${w.start.slice(11,16)} · ${f(w.min,0)} min</span></span><span class="row" style="flex-wrap:nowrap;gap:8px"><span class="m num" style="color:${D.c}">${w.trimp??'–'}</span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></span></button><div class="body"><div data-lazy="1"></div></div></div>`}).join('')||'<div class="glass empty anim">Sin sesiones con este filtro.</div>');
+  $$('#wl .w').forEach(el=>{
+    const button=el.querySelector(':scope > button');
+    button.onclick=()=>{
+      const empty=el.querySelector('[data-lazy]');
+      const render=SBODY.get(el.dataset.wid);
+      if(empty&&render)empty.outerHTML=render();
+      el.classList.toggle('open');
+      button.setAttribute('aria-expanded',el.classList.contains('open'));
+    };
+    el.addEventListener('toggle',event=>{
+      const section=event.target;
+      if(!section.matches('details[data-session-section]')||!section.open)return;
+      const template=section.querySelector(':scope > template');
+      if(!template)return;
+      template.replaceWith(template.content);
+      const figure=section.querySelector('[data-w]');
+      const workout=figure&&A.wk.find(w=>String(w.id)===figure.dataset.w);
+      if(!workout?.hr?.length)return;
+      const R=cfg.rhr||workout.rhrRef||A.RHR,M=A.M;
+      chart(figure,{series:[{name:'FC',pts:workout.hr.map(p=>({x:p[0]/60,y:p[1]})),c:DISC[workout.disc].c,w:2}],
+        hl:[.6,.7,.8,.9].map((p,j)=>({y:R+p*(M-R),c:ZC[j+1],l:'Z'+(j+2)})),
+        y0:Math.min(90,...workout.hr.map(p=>p[1]))-5,y1:Math.max(M,...workout.hr.map(p=>p[1]))+2,
+        xf:x=>Math.round(x)+'′',yf:v=>f(v,0),pl:32,tip:p=>`min ${f(p.x,1)} · ${p.y} ppm`});
+    },true);
+  });
   animate($('#v-sesiones'));
 }
 function openKeys(){$('#shB').innerHTML=`<h2 id="shT">Datos de cada sesión</h2><p class="mut small">Elige qué aparece en «Más datos». Se guarda en este dispositivo.</p><div class="chips" id="kchips">${SK.map(([k,l])=>`<button type="button" data-k="${k}" class="${SEL.includes(k)?'on':''}">${esc(l)}</button>`).join('')}</div><div class="row" style="margin-top:14px"><button type="button" data-kall="1">Todos</button><button type="button" data-knone="1">Ninguno</button></div>`;openSheet()}
@@ -2134,7 +2206,7 @@ function sessionReport(w){
   return `<div class="rep"><div class="hd"><h3>Informe de la sesión</h3><button class="ib" data-i="trimp" aria-label="Qué es la carga">i</button></div>
   <div class="te"><span class="xs mut">Efecto</span><b style="color:${te[2]}">${te[1]}</b><div class="tebar">${TE.map((t,i)=>`<i style="background:${i<=ti?t[2]:'var(--p3)'}"></i>`).join('')}</div><p class="xs mut" style="margin:6px 0 0">${te[3]}</p></div>
   ${rows.join('')?`<div class="cmps">${rows.join('')}</div><p class="xs mut" style="margin:4px 0 0">Frente a ${sim.length===1?'tu sesión anterior':'tus últimas '+sim.length+' sesiones'} de ${esc(wName(w))}.</p>`:''}
-  <div class="row rcrow" style="gap:8px;margin-top:10px"><div class="rcv"><span class="xs mut">Recuperación estimada</span><b>${recH} h</b></div><button type="button" class="xs" data-cmpo="${esc(w.id)}" style="min-height:44px;padding:0 14px">Comparar</button><button type="button" class="pri xs" data-shw="${esc(w.id)}" style="min-height:44px;padding:0 14px">Compartir</button></div>
+  <div class="row rcrow" style="gap:8px;margin-top:10px"><div class="rcv"><span class="xs mut">Recuperación estimada</span><b>${recH} h</b></div><button type="button" class="xs" data-cmpo="${esc(w.id)}" style="min-height:44px;padding:0 14px">Comparar</button></div>
   ${notes.map(n=>`<p class="small" style="margin:8px 0 0">${esc(n)}</p>`).join('')}</div>`;
 }
 
@@ -2577,7 +2649,7 @@ const _hy14=hyHTML;
 hyHTML=function(){const h=_hy14();if(!h)return h;return h.replace('<div class="hyseg">',`<button type="button" class="rcstart" data-rc="start">${dIcon('hyrox',18)} Empezar modo carrera</button><p class="xs mut" style="margin:6px 0 10px">Cronómetro por tramos que compara en directo con este plan. Sirve para el día de la carrera y para simulacros.</p>${simsHTML()}<div class="hyseg">`)};
 
 /* ---------- novedades ---------- */
-const VER='53';
+const VER='54';
 function showNews(){if(store.get('hl-ver')===VER||!A||document.getElementById('pfOn'))return;store.set('hl-ver',VER);
   $('#shB').innerHTML=`<span class="tk2">Novedades</span><h2 id="shT" style="margin-top:4px">Gran actualización</h2><ol class="steps" style="margin-top:12px">
   <li><span><b>Tus zapatillas.</b> Kilómetros, carreras, entrenos y vida útil de cada par, con historial. En Perfil.</span></li>
@@ -3148,8 +3220,8 @@ async function signOut(wipe){try{if(CQ2.size)await cloudPush()}catch(e){}try{awa
 async function deleteAccount(){try{const {error}=await SB.rpc('delete_user');if(error)throw error;await SB.auth.signOut({scope:'local'}).catch(()=>{});CUSER=null;toast('Cuenta y datos de la nube borrados. Este dispositivo conserva su copia.');refreshAcct()}catch(e){toast(AUERR(e))}}
 function openCloudCfg(){const c=cloudCfg();$('#shB').innerHTML=`<h2 id="shT">Servidor de cuentas</h2><p class="small mut" style="margin:4px 0 10px">Datos del proyecto de Supabase (Ajustes → API). La clave «anon» es pública; nunca pegues aquí la «service_role».</p><form class="form" id="cfF"><label>URL del proyecto<input id="cfU" value="${esc(c.url)}" placeholder="https://xxxx.supabase.co" autocapitalize="off" spellcheck="false"></label><label>Clave anon (pública)<input id="cfK" value="${esc(c.key)}" autocapitalize="off" spellcheck="false"></label><p class="small" id="cfM" style="color:var(--z5);margin:0"></p><button type="submit" class="pri" style="width:100%">Guardar y recargar</button></form>`;openSheet()}
 /* pantalla de bienvenida: entrar con la cuenta en vez de subir el zip */
-function onbLogin(){const ob=$('#onb');if(!ob||ob.hidden||ob.querySelector('.onbl')||!cloudReady())return;const c=ob.querySelector('.glass.card')||ob;
-  c.insertAdjacentHTML('afterbegin',`<div class="onbl"><div><b>¿Ya tienes cuenta?</b><span class="xs mut">Entra y tus datos se descargan solos.</span></div><div class="row" style="gap:8px;margin-top:10px"><button type="button" class="pri" data-auth="login" style="flex:1">Iniciar sesión</button><button type="button" data-auth="signup" style="flex:1">Crear cuenta</button></div></div>`)}
+function onbLogin(){const ob=$('#onb');if(!ob||ob.hidden||ob.querySelector('.onbl')||!cloudReady())return;const c=$('#welcomeAccount');if(!c)return;
+  c.innerHTML=`<div class="onbl welcome-options"><button type="button" data-auth="login">Iniciar sesión</button><button type="button" data-auth="signup">Crear cuenta</button></div>`}
 async function cloudBoot(){if(!STANDALONE)return;for(let i=0;i<40&&!db;i++)await new Promise(r=>setTimeout(r,250));if(!db||!db.local||!cloudReady()){return}
   await sbInit();refreshAcct();onbLogin();if(CUSER)cloudPull(true)}
 setTimeout(cloudBoot,600);
@@ -3836,8 +3908,8 @@ showNews=async function(){if(DIRECT_DEMO||!A||$('#pfOn')||$('#authOn'))return;if
   if(APPSEEN==null&&db){try{const d=await db.doc('ajustes/app').get();APPSEEN=d.exists?(d.data().ver||''):''}catch(e){APPSEEN=''}}
   store.set('hl-ver',VER);if(APPSEEN===VER)return;APPSEEN=VER;if(db){(window.__appSet?window.__appSet({ver:VER,at:new Date().toISOString()}):db.doc('ajustes/app').set({ver:VER,at:new Date().toISOString()})).catch(()=>{})}
   $('#shB').innerHTML=NEWS_HTML();openSheet()};
-const NEWS_HTML=()=>`<h2 id="shT">Una app más clara</h2>
-<p class="small mut">En Inicio, tu sesión va primero. Despliega tu progreso cuando quieras y elige qué ver desde el selector de Estadísticas.</p>
+const NEWS_HTML=()=>`<h2 id="shT">Tus entrenos, de un vistazo</h2>
+<p class="small mut">Abre una sesión para ver el resumen. El mapa, el pulso y la comparativa se muestran cuando los despliegas.</p>
 <button type="button" class="pri" style="width:100%;margin-top:12px" data-newsok="1">Entendido</button>`;
 
 /* 5 km: tres números claros */
@@ -4111,7 +4183,7 @@ renderPerfil=function(){
   if(PT!=='ajustes'||isDemo()||!panel||panel.querySelector('#demoAccess'))return;
   panel.insertAdjacentHTML('beforeend',`<section class="glass card anim" id="demoAccess"><h3>Perfil de ejemplo</h3><p class="small mut">Explora Hybrid Lab con datos sintéticos. Puedes volver aquí con tu perfil intacto.</p><a class="btnl" style="min-height:44px" href="${esc(demoURL(true))}">Abrir perfil de ejemplo</a></section>`);
 };
-function demoUI(){const ob=$('#onb');if(!DIRECT_DEMO&&ob&&!ob.querySelector('.demob')){const at=ob.querySelector('.in');if(at)at.insertAdjacentHTML('beforeend',`<div class="demob"><button type="button" data-demo="1"><b>Ver un perfil de ejemplo</b><span>Dos años de entrenos inventados para explorar la app. Puedes volver a tu perfil en cualquier momento.</span></button></div>`)}
+function demoUI(){const ob=$('#onb');if(!DIRECT_DEMO&&ob&&!ob.querySelector('.demob')){const at=$('#welcomeDemo');if(at)at.innerHTML=`<div class="demob"><button type="button" data-demo="1">Ver un perfil de ejemplo</button></div>`}
   if(isDemo()&&(!DIRECT_DEMO||H)&&!$('#demoBar'))document.body.insertAdjacentHTML('afterbegin',`<div id="demoBar" role="status"><span>Estás viendo un <b>perfil de ejemplo</b></span><button type="button" data-demox="1">${DIRECT_DEMO?'Volver a mi perfil':'Salir y borrar'}</button></div>`)}
 setTimeout(demoUI,300);setTimeout(demoUI,1500);
 document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;if(t.closest('[data-demo]')){location.assign(demoURL(true));return}
