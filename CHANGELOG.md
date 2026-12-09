@@ -2,6 +2,13 @@
 
 Un solo contador de versiones para todo el equipo. Debe coincidir con `VER` en `index.html` y con `V` en `sw.js`.
 
+## v45 · Claude — retos de la semana (dinámicos, con patrocinio opcional)
+- **Inicio → «Retos de la semana»:** tres objetivos que cambian cada lunes. Son deterministas por semana y se adaptan a las 4 semanas anteriores (km medios, tirada larga, fuerza y HYROX si los haces).
+  - Cada uno suma +40 a +80 LP en la temporada y completar los tres da +50 extra.
+  - Puntúan desde la semana del 7 dic 2026.
+- **Patrocinio preparado:** la constante `SPONSORS` (vacía) admite por semana un reto de lugar, del tipo «corre X km pasando a menos de N m de este punto», con la marca visible como «Patrocinado por…».
+  - Solo se usará con acuerdos reales. Es un reto dentro de la app, no una competición oficial.
+
 ## v44 · Claude — carreras oficiales en España
 - **Catálogo de 16 carreras** con fechas verificadas el 9 dic 2026 en webs oficiales y calendarios públicos:
   - Maratón Valencia, San Silvestre Vallecana, 10K Valencia, Mitja de Barcelona, Maratón de Sevilla, Madrid Medio Maratón, Medio Maratón Valencia, Behobia, Maratón de San Sebastián;
