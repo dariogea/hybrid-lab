@@ -3,6 +3,9 @@
 Un solo contador de versiones para todo el equipo. Debe coincidir con `VER` en `index.html` y con `V` en `sw.js`.
 
 
+## v59 · Codex — restauración de copias de una sola vez
+- La app comprueba que el archivo contiene una copia compatible con datos. Si la escritura se interrumpe, la restauración se cancela y los registros guardados se conservan.
+
 ## v55 · Claude — actualización automática de la app web
 - La app (web y PWA instalada) busca versión nueva al abrirse, al volver a primer plano (si han pasado 10 min), al recuperar conexión y cada 30 min. El service worker se registra con `updateViaCache:'none'`.
 - Cuando hay versión nueva, se aplica sola: al pasar la app a segundo plano o en cuanto no estás en mitad de algo (formulario con foco, hoja abierta, onboarding, inicio de sesión, importación o celebración). Avisa con «Actualizando a la última versión…» y recarga.
