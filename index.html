@@ -2772,7 +2772,7 @@ const _hy14=hyHTML;
 hyHTML=function(){const h=_hy14();if(!h)return h;return h.replace('<div class="hyseg">',`<button type="button" class="rcstart" data-rc="start">${dIcon('hyrox',18)} Empezar modo carrera</button><p class="xs mut" style="margin:6px 0 10px">Cronómetro por tramos que compara en directo con este plan. Sirve para el día de la carrera y para simulacros.</p>${simsHTML()}<div class="hyseg">`)};
 
 /* ---------- novedades ---------- */
-const VER='59';
+const VER='60';
 function showNews(){if(store.get('hl-ver')===VER||!A||document.getElementById('pfOn'))return;store.set('hl-ver',VER);
   $('#shB').innerHTML=`<span class="tk2">Novedades</span><h2 id="shT" style="margin-top:4px">Gran actualización</h2><ol class="steps" style="margin-top:12px">
   <li><span><b>Tus zapatillas.</b> Kilómetros, carreras, entrenos y vida útil de cada par, con historial. En Perfil.</span></li>
@@ -2790,12 +2790,26 @@ const NWT={running:'Running',runningTreadmill:'Running',trackAndField:'Running',
 const pad2=n=>String(n).padStart(2,'0');
 function locISO(s){const d=new Date(s);if(isNaN(d))return null;const o=-d.getTimezoneOffset(),sg=o>=0?'+':'-',a=Math.abs(o);return `${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}T${pad2(d.getHours())}:${pad2(d.getMinutes())}:${pad2(d.getSeconds())}${sg}${pad2(Math.floor(a/60))}:${pad2(a%60)}`}
 const nd8=s=>syncDate(locISO(s));
-let NSYNC=false;
+let NSYNC=false,nativeHealthReady=false,nativeHealthTimer;
+function scheduleNativeHealth(){
+  if(!NATIVE||!nativeHealthReady||!store.get('hl-nauth')||isDemo()||document.visibilityState==='hidden')return;
+  clearTimeout(nativeHealthTimer);
+  nativeHealthTimer=setTimeout(()=>nativeSync({quiet:true}),250);
+}
 async function nRead(dataType,from,to,limit=5000){const P=HPlug();try{const r=await P.readSamples({dataType,startDate:new Date(from).toISOString(),endDate:new Date(to).toISOString(),limit,ascending:true});return r.samples||[]}catch(e){return []}}
-async function nativeSync(opts={}){const P=HPlug();if(DIRECT_DEMO||!NATIVE||!P||NSYNC)return;NSYNC=true;const msg=$('#pmsg')||$('#syMsg');
-  try{const av=await P.isAvailable();if(av&&av.available===false){toast(NPLAT==='android'?'Instala Health Connect para leer tus datos':'Salud no está disponible en este dispositivo');return}
-    if(!store.get('hl-nauth')||opts.ask){await P.requestAuthorization({read:NREAD,write:[],requestHistoryAccess:true});store.set('hl-nauth',1)}
-    const now=Date.now(),last=store.get('hl-nlast'),first=!H||!H.daily||!H.daily.length,from=first?now-180*864e5:Math.max(now-30*864e5,(last||now-7*864e5)-2*864e5);
+async function nativeSync({ask=false,quiet=false}={}){
+  if(!NATIVE||!nativeHealthReady||!db||isDemo()||NSYNC||(quiet&&document.visibilityState==='hidden'))return;
+  const msg=$('#pmsg')||$('#syMsg');
+  if(!ask&&!store.get('hl-nauth')){
+    if(!quiet&&msg)msg.textContent='Pulsa «Revisar permisos» para conectar tus datos de salud.';
+    return;
+  }
+  const P=HPlug();
+  if(!P)return;
+  NSYNC=true;
+  try{const av=await P.isAvailable();if(av&&av.available===false){if(!quiet)toast(NPLAT==='android'?'Instala Health Connect para leer tus datos':'Salud no está disponible en este dispositivo');return}
+    if(ask){await P.requestAuthorization({read:NREAD,write:[],requestHistoryAccess:true});store.set('hl-nauth',1)}
+    const now=Date.now(),last=store.get('hl-nlast'),first=!H,from=!last?now-180*864e5:Math.max(now-30*864e5,last-2*864e5);
     if(msg)msg.textContent='Leyendo tus datos de salud…';
     const [hrv,rhr,vo2,wt,sl]=await Promise.all([nRead('heartRateVariability',from,now),nRead('restingHeartRate',from,now),nRead('vo2Max',from,now),nRead('weight',from,now),nRead('sleep',from,now,10000)]);
     let steps=[];try{const r=await P.queryAggregated({dataType:'steps',startDate:new Date(from).toISOString(),endDate:new Date(now).toISOString(),bucket:'day',aggregation:'sum'});steps=(r.samples||r.aggregatedData||[]).map(x=>({startDate:x.startDate,value:x.value}))}catch(e){}
@@ -2806,12 +2820,16 @@ async function nativeSync(opts={}){const P=HPlug();if(DIRECT_DEMO||!NATIVE||!P||
     for(const w of wk){const a=nd8(w.startDate),b=nd8(w.endDate);if(!a||!b||b.ms<=a.ms)continue;const t=NWT[w.workoutType]||'Other';if(t==='Walking'&&(b.ms-a.ms)<15*6e4)continue;
       S.w.push({a,b,type:t,km:w.totalDistance?w.totalDistance/1000:null,kcal:w.totalEnergyBurned||null});
       if(t!=='Walking'){const hr=await nRead('heartRate',a.ms,b.ms,20000);hr.forEach(x=>{const d=nd8(x.startDate);if(d)S.hr.push({d,v:+x.value})})}}
+    if(!Object.values(S).some(samples=>Array.isArray(samples)&&samples.length)){
+      if(msg)msg.textContent='No hay datos nuevos. Comprueba los permisos y que tu reloj o pulsera haya sincronizado.';
+      return;
+    }
     if(first){H={v:2,generated:new Date().toISOString(),sex:H&&H.sex||'Male',hrmax:H&&H.hrmax||null,daily:[],workouts:[],vo2:[],hrr:[],mass:[],height:[],fat:[],lean:[],src:NPLAT}}
     const r=applySync(S);if(r.err){if(msg)msg.textContent=r.err;return}
-    await saveAllHealth(first);store.set('hl-nlast',now);store.set('hl-lastsync',now);
+    await saveAllHealth(first||!last);store.set('hl-nlast',now);store.set('hl-lastsync',now);
     if(first&&!H.hrmax){const mx=Math.max(0,...H.workouts.map(w=>w.hrMax||0));H.hrmax=mx>150?mx:190}
-    renderAll();if(!opts.quiet||r.added)toast(r.added?`${r.added} entreno${r.added>1?'s':''} nuevo${r.added>1?'s':''}`:'Datos al día')}
-  catch(e){if(msg)msg.textContent='No se pudieron leer los datos de salud. Revisa los permisos en Ajustes.';console.error(e)}
+    renderAll();if(!quiet||r.added)toast(r.added?`${r.added} entreno${r.added>1?'s':''} nuevo${r.added>1?'s':''}`:'Datos al día')}
+  catch{if(msg)msg.textContent='No se pudieron leer los datos de salud. Revisa los permisos en Ajustes.'}
   finally{NSYNC=false}}
 async function saveAllHealth(full){if(!db||!H)return;const cut=full?'0000':nd(dn(todayStr())-40),years=[...new Set(H.daily.filter(x=>x.d>=cut).map(x=>x.d.slice(0,4)))];
   for(const y of years)await db.doc('salud/y'+y).set({rows:H.daily.filter(x=>x.d.startsWith(y)),walks:H.workouts.filter(w=>w.type==='Walking'&&w.start.startsWith(y))});
@@ -2819,10 +2837,9 @@ async function saveAllHealth(full){if(!db||!H)return;const cut=full?'0000':nd(dn
   const {daily,workouts,...meta}=H;let ys=years;try{const m=await db.doc('salud/meta').get();if(m.exists)ys=[...new Set([...(m.data().years||[]),...years])]}catch(e){}await db.doc('salud/meta').set({...meta,years:ys})}
 function nativeSetup(){if(DIRECT_DEMO||!NATIVE)return;document.documentElement.classList.add('native');
   const ob=$('#onb');if(ob){const card=ob.querySelector('.glass.card');if(card)card.innerHTML=`<h3>Conecta ${NPLAT==='ios'?'Apple Salud':'Health Connect'}</h3><p class="small" style="margin:6px 0 12px">Hybrid Lab lee tu pulso, variabilidad, sueño, pasos y entrenos${NPLAT==='ios'?' del Apple Watch':' de tu reloj o pulsera'}. Todo se queda en tu teléfono.</p><button type="button" class="pri" data-nconnect="1" style="width:100%;min-height:52px">Conectar y leer mis datos</button><p class="small" id="pmsg" aria-live="polite" style="margin:8px 0 0"></p><details class="acc" style="margin-top:10px;background:var(--p2)"><summary style="font-size:14px">Tengo una exportación .zip</summary><div class="in2"><label class="btnl">Elegir exportación.zip<input type="file" id="zip" accept=".zip,application/zip" hidden></label><div class="prog" hidden id="prog"><i></i></div></div></details>`;ob.classList.remove('noinst')}
-  const run=()=>{if(H)nativeSync({quiet:true})};
-  try{const ap=APlug();ap&&ap.addListener('appStateChange',s=>{if(s.isActive)run()})}catch(e){}
-  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')run()});
-  setTimeout(run,1500)}
+  try{APlug()?.addListener('appStateChange',state=>{if(state.isActive)scheduleNativeHealth()})?.catch?.(()=>{})}catch{}
+  document.addEventListener('visibilitychange',scheduleNativeHealth);
+}
 const _sc20=syncCardHTML;
 syncCardHTML=function(){if(!NATIVE)return _sc20();const ls=store.get('hl-lastsync');return `<div class="glass card anim" id="syCard"><div class="hd"><h3>${NPLAT==='ios'?'Apple Salud':'Health Connect'}</h3><span class="xs" style="color:var(--good)">● Automático</span></div><p class="small" style="margin:6px 0 10px">Se actualiza cada vez que abres la app. ${ls?'Última lectura: '+new Date(ls).toLocaleString('es-ES',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+'.':''}</p><button type="button" class="pri" data-nsync="1" style="width:100%;min-height:48px">Actualizar ahora</button><p class="small" id="syMsg" aria-live="polite" style="margin:8px 0 0"></p><button type="button" class="xs" data-nperm="1" style="margin-top:8px;min-height:36px;padding:0 12px">Revisar permisos</button></div>`};
 
@@ -4642,6 +4659,8 @@ route();
   }
   try{H=await loadHealth();await Promise.race([Promise.all(first),new Promise(r=>setTimeout(r,1500))]);ready=true;renderAll();try{afterBoot()}catch(e){}try{checkProfileSetup()}catch(e){}}catch(e){ready=true;$('#stamp').textContent='Sin datos';const s=$('#splash');if(s){s.classList.add('off');setTimeout(()=>s.remove(),500)}const ob=$('#onb');if(ob){ob.hidden=false;ob.classList.toggle('noinst',!isInstalled())}else $('#rSub').textContent='No se pudieron cargar los datos. Sube tu exportación en Perfil → Ajustes.'}
   if(DIRECT_DEMO)demoUI();
+  nativeHealthReady=true;
+  scheduleNativeHealth();
 })();
 /* v29 · cada vista anuncia su nombre (título de la página) para lectores de pantalla */
 {const VT={inicio:'Inicio',entrenar:'Entrenar',metricas:'Estadísticas',perfil:'Perfil'};const setT=()=>{try{const v=location.hash.slice(1);const k=VT[v]?v:(typeof cur==='string'&&VT[cur]?cur:(/^(logros|ranking)$/.test(v)?'perfil':''));document.title=(VT[k]?VT[k]+' · ':'')+'Hybrid Lab'}catch(e){}};addEventListener('hashchange',()=>setTimeout(setT,0));setTimeout(setT,800)}
