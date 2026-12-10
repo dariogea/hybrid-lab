@@ -2507,15 +2507,68 @@ async function doSwap(v){const [key,from,to]=v.split('|'),T=TPL[key],e=T.ex.find
   await saveRut();closeSheet();try{store.set(DKEY,null)}catch(err){}renderF();toast(to?'Ejercicio cambiado':'Ejercicio original')}
 
 /* plan → Calendario (.ics) */
-function icsText(hour,days){const P=genPlan(),t=dn(todayStr()),L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Hybrid Lab//ES','CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:Hybrid Lab'],pad=n=>String(n).padStart(2,'0'),esc2=s=>String(s).replace(/\\/g,'\\\\').replace(/[,;]/g,m=>'\\'+m).replace(/\n/g,'\\n'),stamp=new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z';let n=0;
-  P.weeks.forEach(w=>w.days.forEach(d=>{if(!d||!d.T.d||d.day<t||d.day>t+days)return;const ds=nd(d.day).replace(/-/g,''),dur=d.key==='z2'?50:d.key==='q'?50:d.key==='hyrox'?75:60,[h,m]=hour.split(':').map(Number),endM=h*60+m+dur;
-    L.push('BEGIN:VEVENT',`UID:hl-${ds}-${d.key}@hybridlab`,`DTSTAMP:${stamp}`,`DTSTART:${ds}T${pad(h)}${pad(m)}00`,`DTEND:${ds}T${pad(Math.floor(endM/60)%24)}${pad(endM%60)}00`,`SUMMARY:${esc2(d.T.t)}`,`DESCRIPTION:${esc2((d.T.w?'Reloj: '+d.T.w+'\n':'')+d.items.join('\n'))}`,'BEGIN:VALARM','TRIGGER:-PT30M','ACTION:DISPLAY',`DESCRIPTION:${esc2(d.T.t)}`,'END:VALARM','END:VEVENT');n++}));
-  L.push('END:VCALENDAR');return {txt:L.join('\r\n'),n}}
-function openCal(){$('#shB').innerHTML=`<h2 id="shT">Añadir al calendario</h2><p class="small mut" style="margin:4px 0 12px">Crea un evento por sesión con aviso 30 minutos antes. Si cambias el plan, vuelve a añadirlo: los eventos se actualizan en lugar de duplicarse.</p><form class="form" id="calF"><div class="row" style="flex-wrap:nowrap"><label style="flex:1">Hora<input type="time" id="calH" value="${esc(store.get('hl-calh')||'18:30')}" required></label><label style="flex:1">Periodo<select id="calD"><option value="7">1 semana</option><option value="14" selected>2 semanas</option><option value="28">4 semanas</option></select></label></div><button type="submit" class="pri" style="width:100%;margin-top:6px">Crear eventos</button></form><p class="xs mut" style="margin:10px 0 0">Funciona con el calendario del iPhone, Google Calendar (Android) y Outlook: se abre el menú de compartir o se descarga un archivo .ics; ábrelo y acepta <b>Añadir</b>. Cuando el plan cambie, la app te avisará para actualizarlo.</p>`;openSheet()}
-async function makeCal(){const h=$('#calH').value||'18:30',d=+$('#calD').value||14;store.set('hl-calh',h);const {txt,n}=icsText(h,d);if(!n){toast('No hay sesiones en ese periodo');return}
-  const blob=new Blob([txt],{type:'text/calendar'}),file=new File([blob],'hybrid-lab-plan.ics',{type:'text/calendar'});
-  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Plan Hybrid Lab'});closeSheet();return}}catch(e){if(e&&e.name==='AbortError')return}
-  const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=file.name;document.body.appendChild(a);a.click();a.remove();toast(`${n} sesiones exportadas`);closeSheet()}
+const CAL_ALERTS=[[0,'Sin aviso'],[15,'15 minutos antes'],[30,'30 minutos antes'],[60,'1 hora antes'],[1440,'1 día antes']];
+function icsText(hour,days,alert=30){
+  const P=genPlan(),t=dn(todayStr()),L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Hybrid Lab//ES','CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:Hybrid Lab'];
+  const pad=n=>String(n).padStart(2,'0'),icalDate=day=>nd(day).replace(/-/g,'');
+  const esc2=s=>String(s).replace(/\\/g,'\\\\').replace(/[,;]/g,m=>'\\'+m).replace(/\r\n?|\n/g,'\\n');
+  const stamp=new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z';
+  const [h,m]=(/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(hour)?hour:'18:30').split(':').map(Number);
+  const reminder=CAL_ALERTS.some(([min])=>min===alert)?alert:30;
+  let n=0;
+  P.weeks.forEach(w=>w.days.forEach(d=>{
+    if(!d||!d.T.d||d.day<t||d.day>t+days)return;
+    const ds=icalDate(d.day),minutes=Math.round(Number(d.min));
+    const duration=Number.isFinite(minutes)&&minutes>0?minutes:({z2:50,q:50,hyrox:75}[d.key]||60);
+    const endM=h*60+m+duration,endDate=icalDate(d.day+Math.floor(endM/1440));
+    L.push('BEGIN:VEVENT',`UID:hl-${ds}-${d.key}@hybridlab`,`DTSTAMP:${stamp}`,
+      `DTSTART:${ds}T${pad(h)}${pad(m)}00`,`DTEND:${endDate}T${pad(Math.floor(endM/60)%24)}${pad(endM%60)}00`,
+      `SUMMARY:${esc2(d.T.t)}`,`DESCRIPTION:${esc2((d.T.w?'Reloj: '+d.T.w+'\n':'')+d.items.join('\n'))}`);
+    if(reminder)L.push('BEGIN:VALARM',reminder===1440?'TRIGGER:-P1D':`TRIGGER:-PT${reminder}M`,'ACTION:DISPLAY',`DESCRIPTION:${esc2(d.T.t)}`,'END:VALARM');
+    L.push('END:VEVENT');
+    n++;
+  }));
+  L.push('END:VCALENDAR');
+  return {txt:L.join('\r\n'),n};
+}
+function openCal(){
+  const alert=store.get('hl-cala')??30;
+  const options=CAL_ALERTS.map(([min,label])=>`<option value="${min}"${min===alert?' selected':''}>${label}</option>`).join('');
+  $('#shB').innerHTML=`<h2 id="shT">Añadir al calendario</h2><form class="form" id="calF">
+    <div class="row" style="flex-wrap:nowrap"><label style="flex:1">Hora<input type="time" id="calH" value="${esc(store.get('hl-calh')||'18:30')}" required></label>
+    <label style="flex:1">Periodo<select id="calD"><option value="7">1 semana</option><option value="14" selected>2 semanas</option><option value="28">4 semanas</option></select></label></div>
+    <label>Recordatorio<select id="calA">${options}</select></label>
+    <button type="submit" class="pri" style="width:100%;margin-top:6px">Exportar a calendario</button></form>
+    <p class="xs mut" style="margin:10px 0 0">Importa el archivo .ics en tu calendario. Tu calendario decide cómo aplicar los recordatorios y los cambios.</p>`;
+  openSheet();
+}
+async function makeCal(){
+  const h=$('#calH').value||'18:30',d=+$('#calD').value||14,alert=+$('#calA').value;
+  const {txt,n,cancelled}=icsText(h,d,alert);
+  if(!n&&!cancelled){toast('No hay sesiones en ese periodo');return false}
+  const filename='hybrid-lab-plan.ics',blob=new Blob([txt],{type:'text/calendar'});
+  let shared=false;
+  try{
+    if(navigator.canShare){
+      const files=[new File([blob],filename,{type:'text/calendar'})];
+      if(navigator.canShare({files})){await navigator.share({files,title:'Plan Hybrid Lab'});shared=true}
+    }
+  }catch(e){if(e?.name==='AbortError')return false}
+  if(!shared){
+    const url=URL.createObjectURL(blob),a=document.createElement('a');
+    a.href=url;
+    a.download=filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),30000);
+    toast(n?`${n} ${n===1?'sesión exportada':'sesiones exportadas'}`:'Cambios del calendario exportados');
+  }
+  store.set('hl-calh',h);
+  store.set('hl-cala',alert);
+  closeSheet();
+  return true;
+}
 const _rpl10=renderPlanning;
 renderPlanning=function(){_rpl10();const w=$('#plan .wkc');if(w)w.insertAdjacentHTML('afterend',`<button type="button" class="calb" data-cal="1">${dIcon('rest',18).replace(DIC.rest,'M4 7h16v13H4zM4 11h16M9 3v6M15 3v6')} Añadir al calendario</button>`)};
 
@@ -2649,7 +2702,7 @@ const _hy14=hyHTML;
 hyHTML=function(){const h=_hy14();if(!h)return h;return h.replace('<div class="hyseg">',`<button type="button" class="rcstart" data-rc="start">${dIcon('hyrox',18)} Empezar modo carrera</button><p class="xs mut" style="margin:6px 0 10px">Cronómetro por tramos que compara en directo con este plan. Sirve para el día de la carrera y para simulacros.</p>${simsHTML()}<div class="hyseg">`)};
 
 /* ---------- novedades ---------- */
-const VER='56';
+const VER='57';
 function showNews(){if(store.get('hl-ver')===VER||!A||document.getElementById('pfOn'))return;store.set('hl-ver',VER);
   $('#shB').innerHTML=`<span class="tk2">Novedades</span><h2 id="shT" style="margin-top:4px">Gran actualización</h2><ol class="steps" style="margin-top:12px">
   <li><span><b>Tus zapatillas.</b> Kilómetros, carreras, entrenos y vida útil de cada par, con historial. En Perfil.</span></li>
@@ -2879,13 +2932,18 @@ function planUids(days){const t=dn(todayStr()),U=[];genPlan().weeks.forEach(w=>w
 function calChanged(){const X=store.get('hl-calx');if(!X||!X.uids)return false;const today=todayStr().replace(/-/g,''),end=nd(dn(X.at||todayStr())+X.days).replace(/-/g,''),old=X.uids.filter(u=>{const d=u.split('-')[1];return d>=today&&d<=end}),cur=planUids(X.days).filter(u=>u.split('-')[1]<=end);return old.length+cur.length>0&&(old.some(u=>!cur.includes(u))||cur.some(u=>!old.includes(u)))}
 let LASTICS=null;
 const _ics22=icsText;
-icsText=function(hour,days){const r=_ics22(hour,days),X=store.get('hl-calx')||{},seq=(X.seq||0)+1,uids=[...r.txt.matchAll(/UID:(hl-\d{8}-[^@\r\n]+)@hybridlab/g)].map(m=>m[1]);
+icsText=function(hour,days,alert){const r=_ics22(hour,days,alert),X=store.get('hl-calx')||{},seq=(X.seq||0)+1,uids=[...r.txt.matchAll(/UID:(hl-\d{8}-[^@\r\n]+)@hybridlab/g)].map(m=>m[1]);
   let txt=r.txt.replace(/(UID:hl-[^\r\n]+)/g,`$1\r\nSEQUENCE:${seq}`);const today=todayStr().replace(/-/g,''),stamp=new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z';
-  const gone=(X.uids||[]).filter(u=>!uids.includes(u)&&u.split('-')[1]>=today);
+  const horizon=nd(dn(todayStr())+days).replace(/-/g,''),previous=X.uids||[];
+  const gone=previous.filter(uid=>{
+    const date=uid.split('-')[1];
+    return date>=today&&date<=horizon&&!uids.includes(uid);
+  });
+  const retained=previous.filter(uid=>uid.split('-')[1]>horizon);
   if(gone.length)txt=txt.replace('END:VCALENDAR',gone.map(u=>['BEGIN:VEVENT',`UID:${u}@hybridlab`,`SEQUENCE:${seq}`,`DTSTAMP:${stamp}`,`DTSTART;VALUE=DATE:${u.split('-')[1]}`,'STATUS:CANCELLED','SUMMARY:Sesión cambiada en Hybrid Lab','END:VEVENT'].join('\r\n')).join('\r\n')+'\r\nEND:VCALENDAR');
-  LASTICS={seq,uids,days,at:todayStr()};return {...r,txt}};
+  LASTICS={seq,uids:[...uids,...retained],days,at:todayStr()};return {...r,txt,cancelled:gone.length}};
 const _mk22=makeCal;
-makeCal=async function(){LASTICS=null;await _mk22();if(LASTICS){store.set('hl-calx',LASTICS);if(ET==='plan')renderPlanning()}};
+makeCal=async function(){LASTICS=null;const exported=await _mk22();if(exported&&LASTICS){store.set('hl-calx',LASTICS);if(ET==='plan')renderPlanning()}return exported};
 const _rpl22=renderPlanning;
 renderPlanning=function(){_rpl22();const pl=$('#plan');if(!pl||!A||!OBJ.goal||EDITOBJ)return;const P=genPlan(),t=dn(todayStr()),ci=Math.max(0,P.weeks.findIndex(w=>t>=w.w0&&t<w.w0+7)),W=P.weeks;
   const meso=pl.querySelector('.meso');if(meso){const s=W[0].w0+(W[0].days.findIndex(Boolean)||0),e=W[W.length-1].w0+6;meso.insertAdjacentHTML('beforebegin',`<div class="cyc"><b>Semana ${ci+1} de ${W.length}</b><span>${fd(nd(s))} → ${fd(nd(e))}</span><em>${P.ev?'Termina en tu carrera':'Al acabar empieza otro ciclo automáticamente'}</em></div>`)}
@@ -3904,8 +3962,8 @@ showNews=async function(){if(DIRECT_DEMO||!A||$('#pfOn')||$('#authOn'))return;if
   if(APPSEEN==null&&db){try{const d=await db.doc('ajustes/app').get();APPSEEN=d.exists?(d.data().ver||''):''}catch(e){APPSEEN=''}}
   store.set('hl-ver',VER);if(APPSEEN===VER)return;APPSEEN=VER;if(db){(window.__appSet?window.__appSet({ver:VER,at:new Date().toISOString()}):db.doc('ajustes/app').set({ver:VER,at:new Date().toISOString()})).catch(()=>{})}
   $('#shB').innerHTML=NEWS_HTML();openSheet()};
-const NEWS_HTML=()=>`<h2 id="shT">Tus entrenos, de un vistazo</h2>
-<p class="small mut">Abre una sesión para ver el resumen. El mapa, el pulso y la comparativa se muestran cuando los despliegas.</p>
+const NEWS_HTML=()=>`<h2 id="shT">Tu rutina en el calendario</h2>
+<p class="small mut">Al exportar tu rutina, puedes elegir el recordatorio. El archivo usa la duración prevista de cada sesión.</p>
 <button type="button" class="pri" style="width:100%;margin-top:12px" data-newsok="1">Entendido</button>`;
 
 /* 5 km: tres números claros */

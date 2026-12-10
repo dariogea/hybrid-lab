@@ -3,6 +3,10 @@
 Un solo contador de versiones para todo el equipo. Debe coincidir con `VER` en `index.html` y con `V` en `sw.js`.
 
 
+## v57 · Codex — recordatorios del calendario
+- Elige un recordatorio de 15 minutos, 30 minutos, 1 hora, 1 día o desactívalo al exportar la rutina.
+- Las sesiones usan su duración prevista. Los eventos que terminan pasada la medianoche llevan la fecha correcta.
+
 ## v56 · Codex — navegación con teclado en paneles
 - El foco entra al abrir un panel y vuelve a su origen al cerrarlo. Los paneles cerrados quedan fuera de la navegación.
 - Tabulador recorre el panel abierto; Escape lo cierra y la barra espaciadora activa los controles personalizados.
