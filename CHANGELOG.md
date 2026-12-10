@@ -3,6 +3,9 @@
 Un solo contador de versiones para todo el equipo. Debe coincidir con `VER` en `index.html` y con `V` en `sw.js`.
 
 
+## v58 · Codex — calendario de Actividad filtrado
+- El calendario respeta el periodo y la disciplina seleccionados. «Último entreno» abre el día más reciente de esa selección.
+
 ## v57 · Codex — recordatorios del calendario
 - Elige un recordatorio de 15 minutos, 30 minutos, 1 hora, 1 día o desactívalo al exportar la rutina.
 - Las sesiones usan su duración prevista. Los eventos que terminan pasada la medianoche llevan la fecha correcta.
