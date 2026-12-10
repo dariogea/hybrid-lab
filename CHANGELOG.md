@@ -3,6 +3,9 @@
 Un solo contador de versiones para todo el equipo. Debe coincidir con `VER` en `index.html` y con `V` en `sw.js`.
 
 
+## v59 · Codex — restauración de copias de una sola vez
+- La app comprueba que el archivo contiene una copia compatible con datos. Si la escritura se interrumpe, la restauración se cancela y los registros guardados se conservan.
+
 ## v58 · Codex — calendario de Actividad filtrado
 - El calendario respeta el periodo y la disciplina seleccionados. «Último entreno» abre el día más reciente de esa selección.
 
