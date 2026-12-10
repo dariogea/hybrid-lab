@@ -457,7 +457,7 @@ details.more{margin-top:12px}details.more summary{cursor:pointer;font:600 15px "
   <a href="#metricas" data-v="metricas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg>Estadísticas</a>
   <a href="#perfil" data-v="perfil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Perfil</a>
 </nav>
-<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shT"><div class="in" id="shIn"><div class="grab" id="grab" aria-hidden="true"><i></i></div><div class="row" style="justify-content:flex-end;position:sticky;top:0;z-index:2"><button id="shX" aria-label="Cerrar" style="min-height:36px;padding:0 12px">Cerrar</button></div><div id="shB"></div></div></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shT" inert aria-hidden="true"><div class="in" id="shIn"><div class="grab" id="grab" aria-hidden="true"><i></i></div><div class="row" style="justify-content:flex-end;position:sticky;top:0;z-index:2"><button id="shX" aria-label="Cerrar" style="min-height:36px;padding:0 12px">Cerrar</button></div><div id="shB"></div></div></div>
 
 <style>
 .mtabs{position:sticky;top:0;z-index:12;display:flex;gap:6px;overflow-x:auto;padding:8px 0 10px;background:linear-gradient(var(--bg) 78%,transparent);scrollbar-width:none;margin:0 -14px;padding-left:14px;padding-right:14px}.mtabs::-webkit-scrollbar{display:none}
@@ -2507,15 +2507,68 @@ async function doSwap(v){const [key,from,to]=v.split('|'),T=TPL[key],e=T.ex.find
   await saveRut();closeSheet();try{store.set(DKEY,null)}catch(err){}renderF();toast(to?'Ejercicio cambiado':'Ejercicio original')}
 
 /* plan → Calendario (.ics) */
-function icsText(hour,days){const P=genPlan(),t=dn(todayStr()),L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Hybrid Lab//ES','CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:Hybrid Lab'],pad=n=>String(n).padStart(2,'0'),esc2=s=>String(s).replace(/\\/g,'\\\\').replace(/[,;]/g,m=>'\\'+m).replace(/\n/g,'\\n'),stamp=new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z';let n=0;
-  P.weeks.forEach(w=>w.days.forEach(d=>{if(!d||!d.T.d||d.day<t||d.day>t+days)return;const ds=nd(d.day).replace(/-/g,''),dur=d.key==='z2'?50:d.key==='q'?50:d.key==='hyrox'?75:60,[h,m]=hour.split(':').map(Number),endM=h*60+m+dur;
-    L.push('BEGIN:VEVENT',`UID:hl-${ds}-${d.key}@hybridlab`,`DTSTAMP:${stamp}`,`DTSTART:${ds}T${pad(h)}${pad(m)}00`,`DTEND:${ds}T${pad(Math.floor(endM/60)%24)}${pad(endM%60)}00`,`SUMMARY:${esc2(d.T.t)}`,`DESCRIPTION:${esc2((d.T.w?'Reloj: '+d.T.w+'\n':'')+d.items.join('\n'))}`,'BEGIN:VALARM','TRIGGER:-PT30M','ACTION:DISPLAY',`DESCRIPTION:${esc2(d.T.t)}`,'END:VALARM','END:VEVENT');n++}));
-  L.push('END:VCALENDAR');return {txt:L.join('\r\n'),n}}
-function openCal(){$('#shB').innerHTML=`<h2 id="shT">Añadir al calendario</h2><p class="small mut" style="margin:4px 0 12px">Crea un evento por sesión con aviso 30 minutos antes. Si cambias el plan, vuelve a añadirlo: los eventos se actualizan en lugar de duplicarse.</p><form class="form" id="calF"><div class="row" style="flex-wrap:nowrap"><label style="flex:1">Hora<input type="time" id="calH" value="${esc(store.get('hl-calh')||'18:30')}" required></label><label style="flex:1">Periodo<select id="calD"><option value="7">1 semana</option><option value="14" selected>2 semanas</option><option value="28">4 semanas</option></select></label></div><button type="submit" class="pri" style="width:100%;margin-top:6px">Crear eventos</button></form><p class="xs mut" style="margin:10px 0 0">Funciona con el calendario del iPhone, Google Calendar (Android) y Outlook: se abre el menú de compartir o se descarga un archivo .ics; ábrelo y acepta <b>Añadir</b>. Cuando el plan cambie, la app te avisará para actualizarlo.</p>`;openSheet()}
-async function makeCal(){const h=$('#calH').value||'18:30',d=+$('#calD').value||14;store.set('hl-calh',h);const {txt,n}=icsText(h,d);if(!n){toast('No hay sesiones en ese periodo');return}
-  const blob=new Blob([txt],{type:'text/calendar'}),file=new File([blob],'hybrid-lab-plan.ics',{type:'text/calendar'});
-  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Plan Hybrid Lab'});closeSheet();return}}catch(e){if(e&&e.name==='AbortError')return}
-  const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=file.name;document.body.appendChild(a);a.click();a.remove();toast(`${n} sesiones exportadas`);closeSheet()}
+const CAL_ALERTS=[[0,'Sin aviso'],[15,'15 minutos antes'],[30,'30 minutos antes'],[60,'1 hora antes'],[1440,'1 día antes']];
+function icsText(hour,days,alert=30){
+  const P=genPlan(),t=dn(todayStr()),L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Hybrid Lab//ES','CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:Hybrid Lab'];
+  const pad=n=>String(n).padStart(2,'0'),icalDate=day=>nd(day).replace(/-/g,'');
+  const esc2=s=>String(s).replace(/\\/g,'\\\\').replace(/[,;]/g,m=>'\\'+m).replace(/\r\n?|\n/g,'\\n');
+  const stamp=new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z';
+  const [h,m]=(/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(hour)?hour:'18:30').split(':').map(Number);
+  const reminder=CAL_ALERTS.some(([min])=>min===alert)?alert:30;
+  let n=0;
+  P.weeks.forEach(w=>w.days.forEach(d=>{
+    if(!d||!d.T.d||d.day<t||d.day>t+days)return;
+    const ds=icalDate(d.day),minutes=Math.round(Number(d.min));
+    const duration=Number.isFinite(minutes)&&minutes>0?minutes:({z2:50,q:50,hyrox:75}[d.key]||60);
+    const endM=h*60+m+duration,endDate=icalDate(d.day+Math.floor(endM/1440));
+    L.push('BEGIN:VEVENT',`UID:hl-${ds}-${d.key}@hybridlab`,`DTSTAMP:${stamp}`,
+      `DTSTART:${ds}T${pad(h)}${pad(m)}00`,`DTEND:${endDate}T${pad(Math.floor(endM/60)%24)}${pad(endM%60)}00`,
+      `SUMMARY:${esc2(d.T.t)}`,`DESCRIPTION:${esc2((d.T.w?'Reloj: '+d.T.w+'\n':'')+d.items.join('\n'))}`);
+    if(reminder)L.push('BEGIN:VALARM',reminder===1440?'TRIGGER:-P1D':`TRIGGER:-PT${reminder}M`,'ACTION:DISPLAY',`DESCRIPTION:${esc2(d.T.t)}`,'END:VALARM');
+    L.push('END:VEVENT');
+    n++;
+  }));
+  L.push('END:VCALENDAR');
+  return {txt:L.join('\r\n'),n};
+}
+function openCal(){
+  const alert=store.get('hl-cala')??30;
+  const options=CAL_ALERTS.map(([min,label])=>`<option value="${min}"${min===alert?' selected':''}>${label}</option>`).join('');
+  $('#shB').innerHTML=`<h2 id="shT">Añadir al calendario</h2><form class="form" id="calF">
+    <div class="row" style="flex-wrap:nowrap"><label style="flex:1">Hora<input type="time" id="calH" value="${esc(store.get('hl-calh')||'18:30')}" required></label>
+    <label style="flex:1">Periodo<select id="calD"><option value="7">1 semana</option><option value="14" selected>2 semanas</option><option value="28">4 semanas</option></select></label></div>
+    <label>Recordatorio<select id="calA">${options}</select></label>
+    <button type="submit" class="pri" style="width:100%;margin-top:6px">Exportar a calendario</button></form>
+    <p class="xs mut" style="margin:10px 0 0">Importa el archivo .ics en tu calendario. Tu calendario decide cómo aplicar los recordatorios y los cambios.</p>`;
+  openSheet();
+}
+async function makeCal(){
+  const h=$('#calH').value||'18:30',d=+$('#calD').value||14,alert=+$('#calA').value;
+  const {txt,n,cancelled}=icsText(h,d,alert);
+  if(!n&&!cancelled){toast('No hay sesiones en ese periodo');return false}
+  const filename='hybrid-lab-plan.ics',blob=new Blob([txt],{type:'text/calendar'});
+  let shared=false;
+  try{
+    if(navigator.canShare){
+      const files=[new File([blob],filename,{type:'text/calendar'})];
+      if(navigator.canShare({files})){await navigator.share({files,title:'Plan Hybrid Lab'});shared=true}
+    }
+  }catch(e){if(e?.name==='AbortError')return false}
+  if(!shared){
+    const url=URL.createObjectURL(blob),a=document.createElement('a');
+    a.href=url;
+    a.download=filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),30000);
+    toast(n?`${n} ${n===1?'sesión exportada':'sesiones exportadas'}`:'Cambios del calendario exportados');
+  }
+  store.set('hl-calh',h);
+  store.set('hl-cala',alert);
+  closeSheet();
+  return true;
+}
 const _rpl10=renderPlanning;
 renderPlanning=function(){_rpl10();const w=$('#plan .wkc');if(w)w.insertAdjacentHTML('afterend',`<button type="button" class="calb" data-cal="1">${dIcon('rest',18).replace(DIC.rest,'M4 7h16v13H4zM4 11h16M9 3v6M15 3v6')} Añadir al calendario</button>`)};
 
@@ -2801,7 +2854,6 @@ openInfo=function(k,v){
   if(k!=='ready'||!A){_oi22(k,v);return;}
   $('#shB').innerHTML=`<h2 id="shT">Batería de rendimiento</h2><p class="battery-sheet-score"><b class="num">${A.ready??'–'}</b><span>/100</span></p><h4>Qué influyó hoy</h4>${batteryBreakdown(A)}`;
   openSheet();
-  $('#shX').focus();
 };
 
 /* ---------- plan adaptable: recolocar, saltar o contar otra actividad ---------- */
@@ -2897,13 +2949,18 @@ function planUids(days){const t=dn(todayStr()),U=[];genPlan().weeks.forEach(w=>w
 function calChanged(){const X=store.get('hl-calx');if(!X||!X.uids)return false;const today=todayStr().replace(/-/g,''),end=nd(dn(X.at||todayStr())+X.days).replace(/-/g,''),old=X.uids.filter(u=>{const d=u.split('-')[1];return d>=today&&d<=end}),cur=planUids(X.days).filter(u=>u.split('-')[1]<=end);return old.length+cur.length>0&&(old.some(u=>!cur.includes(u))||cur.some(u=>!old.includes(u)))}
 let LASTICS=null;
 const _ics22=icsText;
-icsText=function(hour,days){const r=_ics22(hour,days),X=store.get('hl-calx')||{},seq=(X.seq||0)+1,uids=[...r.txt.matchAll(/UID:(hl-\d{8}-[^@\r\n]+)@hybridlab/g)].map(m=>m[1]);
+icsText=function(hour,days,alert){const r=_ics22(hour,days,alert),X=store.get('hl-calx')||{},seq=(X.seq||0)+1,uids=[...r.txt.matchAll(/UID:(hl-\d{8}-[^@\r\n]+)@hybridlab/g)].map(m=>m[1]);
   let txt=r.txt.replace(/(UID:hl-[^\r\n]+)/g,`$1\r\nSEQUENCE:${seq}`);const today=todayStr().replace(/-/g,''),stamp=new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z';
-  const gone=(X.uids||[]).filter(u=>!uids.includes(u)&&u.split('-')[1]>=today);
+  const horizon=nd(dn(todayStr())+days).replace(/-/g,''),previous=X.uids||[];
+  const gone=previous.filter(uid=>{
+    const date=uid.split('-')[1];
+    return date>=today&&date<=horizon&&!uids.includes(uid);
+  });
+  const retained=previous.filter(uid=>uid.split('-')[1]>horizon);
   if(gone.length)txt=txt.replace('END:VCALENDAR',gone.map(u=>['BEGIN:VEVENT',`UID:${u}@hybridlab`,`SEQUENCE:${seq}`,`DTSTAMP:${stamp}`,`DTSTART;VALUE=DATE:${u.split('-')[1]}`,'STATUS:CANCELLED','SUMMARY:Sesión cambiada en Hybrid Lab','END:VEVENT'].join('\r\n')).join('\r\n')+'\r\nEND:VCALENDAR');
-  LASTICS={seq,uids,days,at:todayStr()};return {...r,txt}};
+  LASTICS={seq,uids:[...uids,...retained],days,at:todayStr()};return {...r,txt,cancelled:gone.length}};
 const _mk22=makeCal;
-makeCal=async function(){LASTICS=null;await _mk22();if(LASTICS){store.set('hl-calx',LASTICS);if(ET==='plan')renderPlanning()}};
+makeCal=async function(){LASTICS=null;const exported=await _mk22();if(exported&&LASTICS){store.set('hl-calx',LASTICS);if(ET==='plan')renderPlanning()}return exported};
 const _rpl22=renderPlanning;
 renderPlanning=function(){_rpl22();const pl=$('#plan');if(!pl||!A||!OBJ.goal||EDITOBJ)return;const P=genPlan(),t=dn(todayStr()),ci=Math.max(0,P.weeks.findIndex(w=>t>=w.w0&&t<w.w0+7)),W=P.weeks;
   const meso=pl.querySelector('.meso');if(meso){const s=W[0].w0+(W[0].days.findIndex(Boolean)||0),e=W[W.length-1].w0+6;meso.insertAdjacentHTML('beforebegin',`<div class="cyc"><b>Semana ${ci+1} de ${W.length}</b><span>${fd(nd(s))} → ${fd(nd(e))}</span><em>${P.ev?'Termina en tu carrera':'Al acabar empieza otro ciclo automáticamente'}</em></div>`)}
@@ -3587,7 +3644,6 @@ function openRoutineRecord(ds, other=false) {
       <button type="submit" class="pri">Guardar marca</button>
     </form>`;
   openSheet();
-  $('#shX').focus();
 }
 
 async function saveRoutineRecord(ds, control) {
@@ -3660,7 +3716,6 @@ function openRoutineMove(from) {
       return `<button type="button" data-rmoveto="${from}|${to}">${dayName(d.day)} ${fd(to)}<span class="xs mut">${mon(d.day)===mon(day.day)?'Misma semana':'Otra semana'}</span></button>`;
     }).join('')}</div>` : '<p class="small">No hay días libres en los próximos siete días.</p>'}`;
   openSheet();
-  $('#shX').focus();
 }
 
 function confirmRoutineMove(value) {
@@ -3706,7 +3761,6 @@ function openRoutineDate(ds) {
     ${day.T.d && day.items.length ? `<ul class="small">${day.items.map(item => `<li>${esc(item)}</li>`).join('')}</ul>` : ''}
     ${routineCompletionHTML(day)}${actions}<button type="button" class="xs" data-rday="${index}" style="margin-top:8px">Editar la rutina de los ${DLAB[index].toLowerCase()}</button>`;
   openSheet();
-  $('#shX').focus();
 }
 
 /* consejos */
@@ -4252,7 +4306,7 @@ function openInfo(k,v){const i=INFO[k];if(!i)return;const val=v===''||v==null||!
   let ph='';if(p&&p.now!=null&&p.goal!=null&&isFinite(p.now)&&isFinite(p.goal)){const F=p.fmt||(x=>f(x,p.d??(Math.abs(x)<10&&x%1?1:0)));const lo=Math.min(p.now,p.goal),hi=Math.max(p.now,p.goal),span=(hi-lo)||Math.abs(hi)||1,a0=lo-span*.6,a1=hi+span*.6,pos=x=>clamp((x-a0)/(a1-a0)*100,2,98),ok=p.lower?p.now<=p.goal:p.now>=p.goal;
     ph=`<div class="plan2"><h4 style="margin:0">Tu plan de mejora</h4><div class="row" style="justify-content:space-between;margin-top:8px;flex-wrap:nowrap"><div><span class="xs mut">Estás en</span><div class="num" style="font-size:30px">${esc(F(p.now))}</div></div><div style="text-align:right"><span class="xs mut">${ok?'Ya estás en objetivo':'Objetivo'}</span><div class="num y" style="font-size:30px">${esc(F(p.goal))}</div></div></div><div class="pbar" style="height:10px"><i style="left:${Math.min(pos(p.now),pos(p.goal))}%;width:${Math.abs(pos(p.goal)-pos(p.now))}%;background:${ok?'var(--good)':'linear-gradient(90deg,var(--z4),var(--y))'}"></i><b style="left:${pos(p.now)}%"></b></div><div class="xs mut">${esc(p.u||'')}</div><ol>${p.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol></div>`}
   $('#shB').innerHTML=`<h2 id="shT">${esc(i.t)}</h2>${you?`<div class="you"><h4 style="margin:0 0 6px">Tu dato</h4><p>${esc(you)}</p></div>`:''}${ph}<h4>Qué es</h4><p>${esc(i.w)}</p>${i.n?`<h4>Qué es normal</h4><p>${esc(i.n)}</p>`:''}${i.m?`<h4>Cómo mejorarlo</h4><p>${esc(i.m)}</p>`:''}${i.h&&!SIMPLE.has(k)?`<details class="acc" style="margin-top:14px"><summary style="font-size:14px">Cómo se calcula</summary><div class="in2"><p class="formula">${esc(i.h)}</p>${i.c?`<p class="xs mut" style="margin-top:8px">${esc(i.c)}</p>`:''}</div></details>`:''}`;
-  openSheet();$('#shX').focus()}
+  openSheet()}
 function openBadge(id){const b=achievements().find(x=>x.id===id);if(!b)return;const pinned=(PERF.vitrina||[]).includes(id);$('#shB').innerHTML=`<div style="text-align:center;margin-top:6px"><div class="bdg ${b.ok?'ok':''}" style="display:inline-block;flex:none"><div class="hx" style="width:112px;height:112px">${medal(b,112)}</div></div><h2 id="shT" style="margin-top:10px">${esc(b.t)}</h2><p class="mut">${esc(b.d)}</p><div class="pbar" style="height:10px;margin:14px auto 4px;max-width:280px"><i style="width:${b.pr*100}%"></i></div><p class="small">${b.ok?'Conseguido':`${f(Math.min(b.v,b.g),b.g<5?1:0)} de ${f(b.g,0)}`}</p>${b.ok?`<button type="button" class="${pinned?'':'pri'}" data-pin="${esc(id)}" style="margin-top:8px">${pinned?'Quitar de la vitrina':'Fijar en la vitrina'}</button>`:''}</div>`;openSheet()}
 function openAllBadges(){const B=achievements();$('#shB').innerHTML=`<h2 id="shT">Logros · ${B.filter(b=>b.ok).length}/${B.length}</h2><div class="bgrid">${B.map(badge).join('')}</div>`;openSheet()}
 function openDay(ds,selection){
@@ -4260,10 +4314,42 @@ function openDay(ds,selection){
   const strength=selection?.strength||[];
   const lifts=strength.length?`<h3>Fuerza</h3><ul>${[...new Set(strength.map(entry=>entry.ex))].map(name=>`<li>${esc(name)}</li>`).join('')}</ul>`:'';
 $('#shB').innerHTML=`<h2 id="shT">${DIA[new Date(dn(ds)*864e5).getUTCDay()]} ${fdy(ds)}</h2>${ws.length?`<div class="sl" style="margin-top:10px">${ws.map(w=>`<div class="si"><span class="ico" style="background:${DISC[w.disc].c}">${DISC[w.disc].i}</span><span><b style="font:600 16px 'Space Grotesk','Helvetica Neue',Arial,sans-serif;text-transform:none">${esc(wName(w))}</b><br><span class="xs mut">${w.start.slice(11,16)} · ${f(w.min,0)} min</span></span><b class="num" style="font-size:22px">${w.trimp??'–'}</b></div>`).join('')}</div>`:strength.length?'':'<p class="mut">Sin entreno este día.</p>'}${lifts}`;openSheet()}
-function openRec(r){$('#shB').innerHTML=`<h2 id="shT">${esc(r.t)}</h2><div class="you"><p>${esc(r.p)}</p></div><h4>Por qué te lo digo</h4><p>${r.l>=3?'Prioridad alta: afecta directamente a tu rendimiento o a tu riesgo de lesión esta semana.':r.l===2?'Prioridad media: corregirlo mejora tu progresión en las próximas semanas.':'Mejora de fondo: pequeño cambio con efecto acumulado.'}</p><h4>Qué hacer ahora</h4><p>Revisa el Planning: las sesiones de esta semana ya tienen en cuenta tu carga, tu techo de Z2 y tus cargas de fuerza.</p>`;openSheet();$('#shX').focus()}
+function openRec(r){$('#shB').innerHTML=`<h2 id="shT">${esc(r.t)}</h2><div class="you"><p>${esc(r.p)}</p></div><h4>Por qué te lo digo</h4><p>${r.l>=3?'Prioridad alta: afecta directamente a tu rendimiento o a tu riesgo de lesión esta semana.':r.l===2?'Prioridad media: corregirlo mejora tu progresión en las próximas semanas.':'Mejora de fondo: pequeño cambio con efecto acumulado.'}</p><h4>Qué hacer ahora</h4><p>Revisa el Planning: las sesiones de esta semana ya tienen en cuenta tu carga, tu techo de Z2 y tus cargas de fuerza.</p>`;openSheet()}
 let shY=0;
-function openSheet(){const s=$('#sheet'),inn=$('#shIn');if(!s.classList.contains('on')){shY=window.scrollY||0;document.documentElement.classList.add('lock');Object.assign(document.body.style,{position:'fixed',top:-shY+'px',left:'0',right:'0'})}inn.style.transform='';inn.scrollTop=0;s.classList.add('on')}
-function closeSheet(){unmount3D();const s=$('#sheet');if(!s.classList.contains('on'))return;s.classList.remove('on');document.documentElement.classList.remove('lock');Object.assign(document.body.style,{position:'',top:'',left:'',right:''});window.scrollTo(0,shY);setTimeout(()=>{$('#shIn').style.transform=''},20)}
+let sheetTrigger=null;
+const sheetControls='a[href],button,input:not([type="hidden"]),select,textarea,[tabindex],[contenteditable="true"],summary';
+function openSheet(){
+  const sheet=$('#sheet'),inner=$('#shIn');
+  if(!sheet.classList.contains('on')){
+    sheetTrigger=document.activeElement;
+    shY=window.scrollY||0;
+    document.documentElement.classList.add('lock');
+    Object.assign(document.body.style,{position:'fixed',top:-shY+'px',left:'0',right:'0'});
+  }
+  inner.style.transform='';
+  sheet.inert=false;
+  sheet.removeAttribute('aria-hidden');
+  sheet.classList.add('on');
+  const title=sheet.querySelector('#shT');
+  if(title)title.tabIndex=-1;
+  (title||$('#shX')).focus({preventScroll:true});
+  inner.scrollTop=0;
+}
+function closeSheet(){
+  unmount3D();
+  const sheet=$('#sheet');
+  if(!sheet.classList.contains('on'))return;
+  sheet.classList.remove('on');
+  sheet.inert=true;
+  document.documentElement.classList.remove('lock');
+  Object.assign(document.body.style,{position:'',top:'',left:'',right:''});
+  window.scrollTo(0,shY);
+  if(sheetTrigger?.isConnected&&!sheet.contains(sheetTrigger))sheetTrigger.focus({preventScroll:true});
+  else $('.tabs a.on')?.focus({preventScroll:true});
+  sheet.setAttribute('aria-hidden','true');
+  sheetTrigger=null;
+  setTimeout(()=>{$('#shIn').style.transform=''},20);
+}
 (()=>{const inn=$('#shIn');let y0=null,dy=0,can=false,t0=0;
   inn.addEventListener('touchstart',e=>{can=!e.target.closest('.route-pannable')&&(!!e.target.closest('#grab')||inn.scrollTop<=0);y0=e.touches[0].clientY;dy=0;t0=Date.now()},{passive:true});
   inn.addEventListener('touchmove',e=>{if(y0==null||!can)return;dy=e.touches[0].clientY-y0;if(dy>0&&(inn.scrollTop<=0||e.target.closest('#grab'))){if(e.cancelable)e.preventDefault();$('#sheet').classList.add('drag');inn.style.transform=`translateY(${dy}px)`}else if(dy<0){can=false;inn.style.transform=''}},{passive:false});
@@ -4271,7 +4357,29 @@ function closeSheet(){unmount3D();const s=$('#sheet');if(!s.classList.contains('
   inn.addEventListener('touchend',end,{passive:true});inn.addEventListener('touchcancel',end,{passive:true});
 })();
 $('#shX').onclick=closeSheet;$('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet();if(e.key==='Enter'&&e.target.matches('[role=button]'))e.target.click()});
+document.addEventListener('keydown',event=>{
+  const sheet=$('#sheet');
+  if(sheet.classList.contains('on')&&!$('#authOn')&&!$('#celeb')){
+    if(event.key==='Escape'){event.preventDefault();closeSheet();return}
+    if(event.key==='Tab'){
+      const controls=[...sheet.querySelectorAll(sheetControls)].filter(control=>
+        control.tabIndex>=0&&!control.matches(':disabled')&&control.getClientRects().length&&getComputedStyle(control).visibility==='visible'&&
+        (!control.closest('details:not([open])')||control.matches('details:not([open]) > summary')));
+      const first=controls[0]||$('#shX'),last=controls.at(-1)||first;
+      const active=document.activeElement;
+      if(!controls.includes(active)||(event.shiftKey?active===first:active===last)){
+        event.preventDefault();
+        (event.shiftKey?last:first).focus();
+      }
+    }
+  }
+  if(event.defaultPrevented||!['Enter',' '].includes(event.key))return;
+  const control=event.target;
+  if(control.matches('[role="button"]:not(button,a,input):not([data-amiopen])')){
+    event.preventDefault();
+    control.click();
+  }
+});
 
 /* ---------- delegación de eventos ---------- */
 document.addEventListener('click',async e=>{
