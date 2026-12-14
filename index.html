@@ -5,6 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0B0D17">
 <title>Hybrid Lab</title>
+<link rel="preload" href="fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<script>
+const demoRequest=new URLSearchParams(location.search).get('demo')==='1'
+  ?fetch('demo/demo.json',{cache:'no-store'}).catch(()=>null):null;
+</script>
 <style>span.ib{display:inline-grid;place-items:center;height:28px;border:1px solid #343E55}
 .fm31 .fmz{margin-top:8px}.fm31 .fmz b{display:block;font:700 26px/1.1 'Barlow Condensed',sans-serif;text-transform:uppercase}
 .fmscale{position:relative;display:flex;gap:2px;height:8px;margin:14px 0 4px}.fmscale i{display:block;opacity:.75}.fmscale em{position:absolute;top:-5px;width:4px;height:18px;margin-left:-2px;background:var(--ink);box-shadow:0 0 0 2px var(--p1)}
@@ -196,6 +201,13 @@ button:active:not(:disabled),.ob:active,[role=button]:active,.nd:active{transfor
 .routine-volume dt{font-size:12px;color:var(--mut)}.routine-volume dd{margin:4px 0 0;font:600 17px 'IBM Plex Mono',monospace}
 .routine-completion{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin-top:8px}
 .routine-completion button{min-height:40px;padding:0 10px}
+</style>
+<style>
+#splash{background:var(--bg)!important}#splash .lg2{gap:18px}#splash .lg2>svg{animation:hl-logo var(--motion-logo) both}#splash .sb{width:104px;height:3px;background:var(--line);position:relative;overflow:hidden}#splash .sb::after{content:"";position:absolute;inset:0;width:40%;background:var(--y);animation:sbar 1.2s cubic-bezier(.65,0,.35,1) infinite}@keyframes sbar{from{transform:translateX(-100%)}to{transform:translateX(260%)}}#splash small{font:400 13px Inter,system-ui,-apple-system,sans-serif;color:var(--mut)}
+#splash small{line-height:18px}
+#splash:not(.off)~:is(header.top,main.wrap,nav.tabs,#onb){visibility:hidden}
+.top .gear{width:44px;height:44px;flex-shrink:0}
+@media(max-width:365px){.top .bm svg+svg{display:none}}
 </style>
 </head>
 <body>
@@ -506,7 +518,7 @@ button{font-family:Inter,system-ui,-apple-system,sans-serif;font-weight:600;text
 .pri,button.pri,a.pri{background:var(--y);color:var(--on);border-color:transparent}
 .bdg .hx{clip-path:none!important;background:none!important;width:76px;height:76px}.bdg.ok .hx{animation:hl-medal var(--motion-achievement) both}.bdg .hx svg{display:block;width:100%;height:100%}
 .ico{background:var(--p3);color:var(--bg)}.ico svg{display:block}
-#splash{background:var(--bg)!important}#splash .lg2{gap:18px}#splash .lg2>svg{animation:hl-logo var(--motion-logo) both}#splash .sb{width:104px;height:3px;background:var(--line);position:relative;overflow:hidden}#splash .sb::after{content:"";position:absolute;inset:0;width:40%;background:var(--y);animation:sbar 1.2s cubic-bezier(.65,0,.35,1) infinite}@keyframes sbar{from{transform:translateX(-100%)}to{transform:translateX(260%)}}#splash small{font:400 13px Inter,system-ui,-apple-system,sans-serif;color:var(--mut)}
+
 #splash i{display:none}
 .rkhero svg{animation:hl-rank var(--motion-rank) both}
 @media (prefers-reduced-motion:reduce){.hl-logo-in,.hl-rank-up,.hl-achievement-unlock,#splash .lg2>svg,.bdg.ok .hx,.rkhero svg{animation:none}}
@@ -1204,7 +1216,7 @@ function fbar(o={}){
 const ptabs=cur=>`<div class="ptabs" role="group" aria-label="Periodo">${[['7','7D'],['30','30D'],['90','90D']].map(([k,n])=>`<button type="button" data-rp="${k}" class="${cur===k?'on':''}" aria-pressed="${cur===k}">${n}</button>`).join('')}</div>`;
 const psel=()=>`<select class="psel" data-f="per" aria-label="Periodo">${[['7','7 días'],['30','30 días'],['90','90 días'],['365','12 meses'],['all','Todo']].map(([k,n])=>`<option value="${k}" ${FL.per===k?'selected':''}>${n}</option>`).join('')}</select>`;
 const DLIST=()=>{const o=['hyrox','run','gym','bike','swim','other'];const W=(typeof A!=='undefined'&&A&&A.wk)||[];return o.filter((d,i)=>i<3||W.some(w=>w.disc===d))};
-const disciplineSelect=()=>`<select class="psel" data-f="disc" aria-label="Deporte">${['all',...DLIST()].map(k=>`<option value="${k}" ${FL.disc===k?'selected':''}>${k==='all'?'Todos los deportes':DISC[k].n}</option>`).join('')}</select>`;
+const disciplineSelect=()=>`<select class="psel" data-f="disc" aria-label="Deporte">${['all',...DLIST()].map(k=>`<option value="${k}" ${FL.disc===k?'selected':''}>${k==='all'?'Todos':DISC[k].n}</option>`).join('')}</select>`;
 const utabs=()=>`<div class="utabs" role="tablist" aria-label="Disciplina">${[['all','Todas']].concat(DLIST().map(k=>[k,DISC[k].n])).map(([k,n])=>`<button type="button" role="tab" data-dt="${k}" class="${FL.disc===k?'on':''}" aria-selected="${FL.disc===k}" style="--dc:${k==='all'?'var(--ink)':DISC[k].c}">${n}</button>`).join('')}</div>`;
 
 function labFlagText(flag) {
@@ -2810,7 +2822,7 @@ const _hy14=hyHTML;
 hyHTML=function(){const h=_hy14();if(!h)return h;return h.replace('<div class="hyseg">',`<button type="button" class="rcstart" data-rc="start">${dIcon('hyrox',18)} Empezar modo carrera</button><p class="xs mut" style="margin:6px 0 10px">Cronómetro por tramos que compara en directo con este plan. Sirve para el día de la carrera y para simulacros.</p>${simsHTML()}<div class="hyseg">`)};
 
 /* ---------- novedades ---------- */
-const VER='66';
+const VER='67';
 function showNews(){if(store.get('hl-ver')===VER||!A||document.getElementById('pfOn'))return;store.set('hl-ver',VER);
   $('#shB').innerHTML=`<span class="tk2">Novedades</span><h2 id="shT" style="margin-top:4px">Gran actualización</h2><ol class="steps" style="margin-top:12px">
   <li><span><b>Tus zapatillas.</b> Kilómetros, carreras, entrenos y vida útil de cada par, con historial. En Perfil.</span></li>
@@ -4392,8 +4404,8 @@ async function prepareDirectDemo() {
   if(card)card.innerHTML='<h3>Perfil de ejemplo</h3><p class="small" role="status">Cargando datos sintéticos…</p>';
   for(const url of DEMO_URLS){
     try{
-      const response=await fetch(url,{cache:'no-store'});
-      if(!response.ok)continue;
+      const response=url===DEMO_URLS[0]&&demoRequest?await demoRequest:await fetch(url,{cache:'no-store'});
+      if(!response?.ok)continue;
       const demo=await response.json();
       if(demo.app!=='hybridlab'||demo.v!==1||demo.demo!==true||!demo.docs)continue;
       const docs=rebaseDemoDocs(demo);
