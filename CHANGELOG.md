@@ -2,6 +2,26 @@
 
 Un solo contador de versiones para todo el equipo. Debe coincidir con `VER` en `index.html` y con `V` en `sw.js`.
 
+
+## v59 · Codex — restauración de copias de una sola vez
+- La app comprueba que el archivo contiene una copia compatible con datos. Si la escritura se interrumpe, la restauración se cancela y los registros guardados se conservan.
+
+## v58 · Codex — calendario de Actividad filtrado
+- El calendario respeta el periodo y la disciplina seleccionados. «Último entreno» abre el día más reciente de esa selección.
+
+## v57 · Codex — recordatorios del calendario
+- Elige un recordatorio de 15 minutos, 30 minutos, 1 hora, 1 día o desactívalo al exportar la rutina.
+- Las sesiones usan su duración prevista. Los eventos que terminan pasada la medianoche llevan la fecha correcta.
+
+## v56 · Codex — navegación con teclado en paneles
+- El foco entra al abrir un panel y vuelve a su origen al cerrarlo. Los paneles cerrados quedan fuera de la navegación.
+- Tabulador recorre el panel abierto; Escape lo cierra y la barra espaciadora activa los controles personalizados.
+
+## v55 · Claude — actualización automática de la app web
+- La app (web y PWA instalada) busca versión nueva al abrirse, al volver a primer plano (si han pasado 10 min), al recuperar conexión y cada 30 min. El service worker se registra con `updateViaCache:'none'`.
+- Cuando hay versión nueva, se aplica sola: al pasar la app a segundo plano o en cuanto no estás en mitad de algo (formulario con foco, hoja abierta, onboarding, inicio de sesión, importación o celebración). Avisa con «Actualizando a la última versión…» y recarga.
+- El botón «Nueva versión · tocar para actualizar» sigue como respaldo. Los datos (IndexedDB y nube) no se tocan.
+- Las apps nativas (Capacitor) llevan la web empaquetada, así que su actualización en vivo la prepara Codex (#5).
 ## v54 · Codex — bienvenida y sesiones más simples
 - Acceso directo a importar, entrar en la cuenta o probar el perfil de ejemplo. Las instrucciones y la copia se pueden desplegar.
 - Cada sesión muestra primero sus métricas principales. El informe, el recorrido, el pulso y la comparativa se abren por separado.
