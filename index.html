@@ -1528,8 +1528,15 @@ function heatmap(nW=16){const end=A.end,start=mon(end)-(nW-1)*7,load={},ses={};A
 /* ---------- logros ---------- */
 function achievements(){
   const tr=A.wk.filter(w=>w.disc!=='walk'),runs=tr.filter(w=>w.disc==='run'),hys=tr.filter(w=>w.disc==='hyrox'),km=sum(runs.map(w=>w.km)),ton=sum(fuerza.flatMap(x=>x.sets.map(s=>s.r*s.kg)))/1000,S=pstats(period({disc:'all'}));
-  const perWeek=(list,n=26)=>Array.from({length:n},(_,i)=>{const w0=mon(A.end)-i*7;return list.filter(w=>dn(w.day)>=w0&&dn(w.day)<w0+7).length});
-  const wkMax=Math.max(0,...perWeek(tr)),hyWk=Math.max(0,...perWeek(hys)),gymDates=[...new Set(fuerza.map(x=>x.date))],gymWk=Math.max(0,...Array.from({length:26},(_,i)=>{const w0=mon(A.end)-i*7;return gymDates.filter(d=>dn(d)>=w0&&dn(d)<w0+7).length}));
+  const perWeek=(list,n=26)=>{
+    const counts=Array(n).fill(0),lastSunday=mon(A.end)+6;
+    for(const item of list){
+      const week=Math.floor((lastSunday-dn(typeof item==='string'?item:item.day))/7);
+      if(week>=0&&week<n)counts[week]++;
+    }
+    return counts;
+  };
+  const wkMax=Math.max(0,...perWeek(tr)),hyWk=Math.max(0,...perWeek(hys)),gymDates=[...new Set(fuerza.map(x=>x.date))],gymWk=Math.max(0,...perWeek(gymDates));
   let runStreak=0;{const pw=perWeek(runs,52);for(let i=0;i<pw.length;i++){if(pw[i]>0)runStreak++;else if(i===0)continue;else break}}
   const z2=runs.some(r=>r.zones&&(r.zones[0]+r.zones[1])/sum(r.zones)>=.8),neg=runs.some(r=>r.fade!=null&&r.fade<0),early=tr.some(w=>+w.start.slice(11,13)<8),late=tr.some(w=>+w.start.slice(11,13)>=21);
   let steps7=0,run=0;H.daily.forEach(r=>{if(r.steps>=8000){run++;steps7=Math.max(steps7,run)}else run=0});
@@ -2781,7 +2788,7 @@ const _hy14=hyHTML;
 hyHTML=function(){const h=_hy14();if(!h)return h;return h.replace('<div class="hyseg">',`<button type="button" class="rcstart" data-rc="start">${dIcon('hyrox',18)} Empezar modo carrera</button><p class="xs mut" style="margin:6px 0 10px">Cronómetro por tramos que compara en directo con este plan. Sirve para el día de la carrera y para simulacros.</p>${simsHTML()}<div class="hyseg">`)};
 
 /* ---------- novedades ---------- */
-const VER='61';
+const VER='62';
 function showNews(){if(store.get('hl-ver')===VER||!A||document.getElementById('pfOn'))return;store.set('hl-ver',VER);
   $('#shB').innerHTML=`<span class="tk2">Novedades</span><h2 id="shT" style="margin-top:4px">Gran actualización</h2><ol class="steps" style="margin-top:12px">
   <li><span><b>Tus zapatillas.</b> Kilómetros, carreras, entrenos y vida útil de cada par, con historial. En Perfil.</span></li>
@@ -5216,6 +5223,21 @@ document.addEventListener('change',event=>{
   store.set('hl-mt',MT);
   renderMets();
 });
+
+// Reutilizar logros solo durante la construcción síncrona de una vista.
+function withBadgeSnapshot(render){
+  return function(...args){
+    const original=achievements,workouts=A?.wk,strength=fuerza,quarter=season().n;
+    let snapshot;
+    achievements=function(){
+      if(season().n!==quarter||A?.wk!==workouts||fuerza!==strength)return original.apply(this,arguments);
+      if(!snapshot)snapshot=original.apply(this,arguments);
+      return snapshot.map(b=>({...b}));
+    };
+    try{return render.apply(this,args)}finally{achievements=original}
+  };
+}
+renderPerfil=withBadgeSnapshot(renderPerfil);
 
 /* v37 · la navegación usa siempre la versión más reciente de cada vista (las envolturas añadidas después de crear R se perdían al entrar desde la barra inferior) */
 try{Object.defineProperties(R,{inicio:{get:()=>renderInicio,configurable:true},entrenar:{get:()=>renderEntrenar,configurable:true},metricas:{get:()=>renderMets,configurable:true},perfil:{get:()=>renderPerfil,configurable:true}})}catch(e){}

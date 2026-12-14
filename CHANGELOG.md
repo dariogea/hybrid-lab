@@ -3,6 +3,9 @@
 Un solo contador de versiones para todo el equipo. Debe coincidir con `VER` en `index.html` y con `V` en `sw.js`.
 
 
+## v62 · Codex - Logros más rápidos en Perfil
+- El recuento semanal de logros se hace en una pasada. Perfil reutiliza los logros durante el renderizado y descarta el resultado al terminar. Las temporadas históricas se calculan por separado.
+
 ## v61 · Codex - Carga más ligera del perfil de ejemplo
 - La demo omite las marcas de sincronización de la nube. Las fechas repetidas se convierten una sola vez en una memoria limitada a 2048 días.
 
