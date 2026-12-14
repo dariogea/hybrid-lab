@@ -26,3 +26,6 @@ jobs:
       - name: Comprobar navegación y accesibilidad móvil
         timeout-minutes: 5
         run: node tests/mobile/check.cjs
+      - name: Simular Salud en Android e iOS
+        timeout-minutes: 2
+        run: node tests/mobile/native.cjs

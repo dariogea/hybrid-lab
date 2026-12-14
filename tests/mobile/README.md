@@ -12,3 +12,5 @@ Usa un servidor en la interfaz local, un contexto limpio por escenario, sin serv
 Comprueba las cuatro secciones de la demo y la bienvenida vacía con axe (reglas WCAG A y AA hasta 2.2). La prueba falla si faltan medidas, hay errores de página o consola, desbordamiento, infracciones detectadas, navegación rota, sesiones omitidas o repetidas en la lista, o fallos de foco al ampliarla. Las cifras se registran sin imponer umbrales de tiempo dependientes del runner.
 
 Quedan fuera la revisión manual, las cuentas reales, la instalación sin conexión y los permisos de Salud en dispositivos físicos.
+
+Para comprobar el control de permisos y la recuperación ante páginas interrumpidas o repetidas, ejecuta `node tests/mobile/native.cjs`. Esta prueba inyecta un puente sintético en la copia del HTML servida en memoria. No modifica la aplicación publicada ni consulta datos del dispositivo.
