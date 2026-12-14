@@ -3,6 +3,9 @@
 Un solo contador de versiones para todo el equipo. Debe coincidir con `VER` en `index.html` y con `V` en `sw.js`.
 
 
+## v67 · Codex - Arranque estable en móvil
+- La portada reserva su espacio desde el primer fotograma. La descarga del ejemplo empieza mientras se prepara la interfaz y solo se solicita si se ha abierto ese perfil.
+
 ## v66 · Codex - Recuperación de lecturas parciales de Salud
 - En Android la app consulta los permisos disponibles. Si falla una página de entrenos, se conserva la fecha de la última lectura completa. Se incluyen paseos sin métricas diarias y se reconoce la natación.
 
