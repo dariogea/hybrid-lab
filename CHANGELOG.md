@@ -3,6 +3,9 @@
 Un solo contador de versiones para todo el equipo. Debe coincidir con `VER` en `index.html` y con `V` en `sw.js`.
 
 
+## v64 · Codex - Filtros compactos de Actividad
+- Periodo y deporte se eligen en una sola fila. El número de sesiones se anuncia al cambiar el filtro. La barra del ejemplo se reserva desde el inicio.
+
 ## v63 · Codex - Actividad por bloques en Inicio
 - Inicio muestra las 15 sesiones más recientes del filtro. Cada bloque adicional conserva las fichas abiertas y lleva el foco a la primera sesión nueva. El calendario usa el periodo completo.
 
