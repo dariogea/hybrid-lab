@@ -3,6 +3,10 @@
 Un solo contador de versiones para todo el equipo. Debe coincidir con `VER` en `index.html` y con `V` en `sw.js`.
 
 
+
+## v71 · Claude - Compartir medallas y posición en el ranking
+- Las medallas de «Carreras oficiales · España» son pulsables. Generan una imagen de 1080×1350 con la medalla, la carrera, el tiempo, la distancia o el pulso, el ritmo y los LP ganados.
+- En el ranking público, «Tu posición» tiene un botón «Compartir» que genera una imagen con el puesto, el total de atletas, el ámbito, el rango y los LP.
 ## v69 · Claude - Seguir atletas del ranking y ranking más seguro
 - Al tocar un atleta del ranking público se abre su ficha (rango, LP y sesiones de 30 días) con «Seguir en mi liga de amigos». Los seguidos se actualizan solos desde el ranking cada 10 minutos al abrir Ranking, y en el ranking aparecen marcados como «en tu liga».
 - **Privacidad:** el ranking usa un identificador anónimo (`pid`) y ya no lee `user_id`. La publicación actualiza tu propia fila mediante RLS y, si no existe, la crea. Al salir del ranking se borra tu fila.
