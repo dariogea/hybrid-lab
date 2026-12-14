@@ -100,3 +100,20 @@ revoke all on public.usage_counts from anon, authenticated;
 grant insert (day, feature, n, ver, platform) on public.usage_counts to anon, authenticated;
 create policy usage_insert on public.usage_counts for insert to anon, authenticated with check (true);
 create index if not exists usage_counts_day_feature on public.usage_counts (day, feature);
+
+-- ---------- Ranking v69: identificador anónimo, freno de LP y user_id oculto ----------
+alter table public.leaderboard add column if not exists pid text check (pid ~ '^[a-z0-9]{6,32}$');
+alter table public.leaderboard alter column pid set default ('p' || substr(md5(gen_random_uuid()::text), 1, 15));
+create unique index if not exists leaderboard_pid_key on public.leaderboard (pid);
+create or replace function public.leaderboard_touch() returns trigger language plpgsql set search_path = '' as $$
+begin
+  if tg_op = 'UPDATE' and old.season = new.season and new.lp > old.lp then
+    new.lp := least(new.lp, old.lp + greatest(2000, ceil(2000 * extract(epoch from (now() - old.updated_at)) / 86400.0)::int));
+  end if;
+  new.updated_at := now();
+  return new;
+end $$;
+revoke execute on function public.leaderboard_touch() from public, anon, authenticated;
+-- El cliente nunca lee user_id: publica con update (RLS limita a la fila propia) o insert.
+revoke select on public.leaderboard from anon, authenticated;
+grant select (pid, alias, pais, region, season, lp, tier, ses30, updated_at) on public.leaderboard to anon, authenticated;
