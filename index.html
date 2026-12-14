@@ -4049,8 +4049,8 @@ showNews=async function(){if(DIRECT_DEMO||!A||$('#pfOn')||$('#authOn'))return;if
   if(APPSEEN==null&&db){try{const d=await db.doc('ajustes/app').get();APPSEEN=d.exists?(d.data().ver||''):''}catch(e){APPSEEN=''}}
   store.set('hl-ver',VER);if(APPSEEN===VER)return;APPSEEN=VER;if(db){(window.__appSet?window.__appSet({ver:VER,at:new Date().toISOString()}):db.doc('ajustes/app').set({ver:VER,at:new Date().toISOString()})).catch(()=>{})}
   $('#shB').innerHTML=NEWS_HTML();openSheet()};
-const NEWS_HTML=()=>`<h2 id="shT">Restauración de copias</h2>
-<p class="small mut">Si la restauración de una copia falla, se conserva lo que ya tenías guardado en el dispositivo.</p>
+const NEWS_HTML=()=>`<h2 id="shT">Conexión con Salud</h2>
+<p class="small mut">En la app instalada, conecta Apple Salud o Health Connect una vez. Si aún no hay datos, volveremos a comprobarlo al abrir la app.</p>
 <button type="button" class="pri" style="width:100%;margin-top:12px" data-newsok="1">Entendido</button>`;
 
 /* 5 km: tres números claros */
