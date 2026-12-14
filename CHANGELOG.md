@@ -3,6 +3,14 @@
 Un solo contador de versiones para todo el equipo. Debe coincidir con `VER` en `index.html` y con `V` en `sw.js`.
 
 
+## v69 · Claude - Seguir atletas del ranking y ranking más seguro
+- Al tocar un atleta del ranking público se abre su ficha (rango, LP y sesiones de 30 días) con «Seguir en mi liga de amigos». Los seguidos se actualizan solos desde el ranking cada 10 minutos al abrir Ranking, y en el ranking aparecen marcados como «en tu liga».
+- **Privacidad:** el ranking usa un identificador anónimo (`pid`) y ya no lee `user_id`. La publicación actualiza tu propia fila mediante RLS y, si no existe, la crea. Al salir del ranking se borra tu fila.
+- **Supabase:**
+  - `pid` público y único;
+  - freno en servidor: como mucho +2.000 LP por cada 24 h dentro de la misma temporada;
+  - `user_id` deja de poder leerse desde el cliente (permisos por columna).
+
 ## v68 · Codex - Inicio y Entrenar más ágiles
 - Inicio y Perfil calculan solo el adelanto del resumen anual. El informe completo se genera al abrirlo o compartirlo.
 - Inicio y Entrenar reutilizan el plan ajustado mientras se dibuja cada pantalla.
