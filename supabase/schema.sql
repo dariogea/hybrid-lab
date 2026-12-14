@@ -117,3 +117,48 @@ revoke execute on function public.leaderboard_touch() from public, anon, authent
 -- El cliente nunca lee user_id: publica con update (RLS limita a la fila propia) o insert.
 revoke select on public.leaderboard from anon, authenticated;
 grant select (pid, alias, pais, region, season, lp, tier, ses30, updated_at) on public.leaderboard to anon, authenticated;
+
+
+-- v72 · ánimos entre atletas del ranking público
+create table if not exists public.animos(
+  id bigint generated always as identity primary key,
+  from_user uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  to_user uuid references auth.users(id) on delete cascade,
+  from_pid text not null,
+  to_pid text not null,
+  week text not null default to_char(now() at time zone 'Europe/Madrid','IYYY-"W"IW'),
+  created_at timestamptz not null default now(),
+  constraint animos_once_per_week unique(from_user,to_pid,week),
+  constraint animos_not_self check (from_pid<>to_pid),
+  constraint animos_pid_format check (from_pid ~ '^[a-z0-9]{6,32}$' and to_pid ~ '^[a-z0-9]{6,32}$')
+);
+create index if not exists animos_to_user_week on public.animos(to_user,week);
+create or replace function private.animos_before_insert() returns trigger
+language plpgsql security definer set search_path='' as $$
+declare me uuid := auth.uid(); target uuid;
+begin
+  if me is null then raise exception 'not authenticated'; end if;
+  new.from_user := me;
+  new.week := to_char(now() at time zone 'Europe/Madrid','IYYY-"W"IW');
+  new.created_at := now();
+  if not exists(select 1 from public.leaderboard l where l.user_id=me and l.pid=new.from_pid) then
+    raise exception 'sender not in public ranking' using errcode='42501';
+  end if;
+  select l.user_id into target from public.leaderboard l where l.pid=new.to_pid limit 1;
+  if target is null or target=me then raise exception 'invalid target' using errcode='42501'; end if;
+  new.to_user := target;
+  if (select count(*) from public.animos a where a.from_user=me and a.created_at>now()-interval '1 day')>=60 then
+    raise exception 'daily limit' using errcode='54000';
+  end if;
+  return new;
+end $$;
+revoke execute on function private.animos_before_insert() from public, anon, authenticated;
+create trigger animos_before_insert before insert on public.animos for each row execute function private.animos_before_insert();
+alter table public.animos enable row level security;
+revoke all on public.animos from anon, authenticated;
+grant insert (from_pid,to_pid) on public.animos to authenticated;
+grant select (id,from_pid,to_pid,week,created_at) on public.animos to authenticated;
+grant delete on public.animos to authenticated;
+create policy animos_insert on public.animos for insert to authenticated with check (from_user=(select auth.uid()));
+create policy animos_select on public.animos for select to authenticated using (from_user=(select auth.uid()) or to_user=(select auth.uid()));
+create policy animos_delete on public.animos for delete to authenticated using (from_user=(select auth.uid()));

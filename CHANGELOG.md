@@ -4,6 +4,14 @@ Un solo contador de versiones para todo el equipo. Debe coincidir con `VER` en `
 
 
 
+## v72 · Claude - Actividad de tu liga y ánimos
+
+- Perfil → Ranking: nueva tarjeta «Actividad de tu liga» con los ascensos de división, las subidas de LP (+20 o más) y los hitos de sesiones (cada 10 en 30 días) de los atletas que sigues. Se calcula en el dispositivo con datos ya públicos del ranking y se agrupa por atleta y día.
+- «Dar ánimo»: un toque, como máximo una vez por semana a cada atleta. La tarjeta muestra los ánimos recibidos en la semana y quién los envía. Solo para usuarios que aparecen en el ranking público.
+- Supabase: tabla `animos`. Un disparador `SECURITY DEFINER` en `private` comprueba que el remitente es el dueño de su `pid` y resuelve el destinatario. Fija la semana en el servidor y limita a 60 ánimos al día. La seguridad por filas deja leer solo lo enviado o recibido. `from_user` y `to_user` no se pueden leer. Se borra en cascada al eliminar la cuenta.
+- Avisos: nuevo tipo «Tu liga» en Ajustes → Notificaciones, para ánimos recibidos y ascensos de los atletas seguidos.
+- Los atletas seguidos se actualizan también al abrir la app y al volver a ella, con el límite de una vez cada 10 minutos.
+
 ## v71 · Claude - Compartir medallas y posición en el ranking
 - Las medallas de «Carreras oficiales · España» son pulsables. Generan una imagen de 1080×1350 con la medalla, la carrera, el tiempo, la distancia o el pulso, el ritmo y los LP ganados.
 - En el ranking público, «Tu posición» tiene un botón «Compartir» que genera una imagen con el puesto, el total de atletas, el ámbito, el rango y los LP.
