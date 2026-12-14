@@ -71,6 +71,12 @@ button.protag{min-width:24px;cursor:pointer;position:relative}button.protag::aft
 .ath69k{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:100%}.ath69k div{background:var(--p2);padding:10px;display:flex;flex-direction:column}.ath69k b{font-size:22px}.ath69k span{font:400 11px Inter,sans-serif;color:var(--mut)}
 .lbl .lg33[role=button]{cursor:pointer}
 button.rc44md{background:none;border:0;padding:0;min-height:0;cursor:pointer}
+.mu72r{display:flex;gap:10px;align-items:center;padding:10px;background:var(--p2);margin-top:8px}
+.mu72i{color:var(--y);display:inline-flex;width:22px;justify-content:center}
+.mu72l{display:grid;gap:4px;margin-top:10px}
+.mu72e{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 10px;background:var(--p2);min-height:52px}
+.an72.xs{min-height:36px;padding:0 12px}
+.an72[disabled]{opacity:.6}
 :root{--sat:var(--safe-area-inset-top,env(safe-area-inset-top,0px));--sab:var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px));--sal:var(--safe-area-inset-left,env(safe-area-inset-left,0px));--sar:var(--safe-area-inset-right,env(safe-area-inset-right,0px))}
 @font-face{font-family:'Space Grotesk';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/space-grotesk-latin-500-normal.woff2) format('woff2')}@font-face{font-family:'Space Grotesk';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/space-grotesk-latin-600-normal.woff2) format('woff2')}@font-face{font-family:'Space Grotesk';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/space-grotesk-latin-700-normal.woff2) format('woff2')}@font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/ibm-plex-mono-latin-500-normal.woff2) format('woff2')}@font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/ibm-plex-mono-latin-600-normal.woff2) format('woff2')}@font-face{font-family:'Inter';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/inter-latin-400-normal.woff2) format('woff2')}@font-face{font-family:'Inter';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/inter-latin-500-normal.woff2) format('woff2')}@font-face{font-family:'Inter';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/inter-latin-600-normal.woff2) format('woff2')}
 
@@ -2841,7 +2847,7 @@ const _hy14=hyHTML;
 hyHTML=function(){const h=_hy14();if(!h)return h;return h.replace('<div class="hyseg">',`<button type="button" class="rcstart" data-rc="start">${dIcon('hyrox',18)} Empezar modo carrera</button><p class="xs mut" style="margin:6px 0 10px">Cronómetro por tramos que compara en directo con este plan. Sirve para el día de la carrera y para simulacros.</p>${simsHTML()}<div class="hyseg">`)};
 
 /* ---------- novedades ---------- */
-const VER='71';
+const VER='72';
 function showNews(){if(store.get('hl-ver')===VER||!A||document.getElementById('pfOn'))return;store.set('hl-ver',VER);
   $('#shB').innerHTML=`<span class="tk2">Novedades</span><h2 id="shT" style="margin-top:4px">Gran actualización</h2><ol class="steps" style="margin-top:12px">
   <li><span><b>Tus zapatillas.</b> Kilómetros, carreras, entrenos y vida útil de cada par, con historial. En Perfil.</span></li>
@@ -4178,12 +4184,12 @@ showNews=async function(){if(DIRECT_DEMO||!A||$('#pfOn')||$('#authOn'))return;if
   store.set('hl-ver',VER);if(APPSEEN===VER)return;APPSEEN=VER;if(db){(window.__appSet?window.__appSet({ver:VER,at:new Date().toISOString()}):db.doc('ajustes/app').set({ver:VER,at:new Date().toISOString()})).catch(()=>{})}
   $('#shB').innerHTML=NEWS_HTML();openSheet()};
 const NEWS_HTML=()=>`<h2 id="shT">Novedades</h2>
+<h3>Actividad de tu liga</h3>
+<p class="small mut">En Perfil → Ranking verás cuándo los atletas que sigues suben de división, suman puntos o encadenan sesiones.</p>
+<h3>Dales ánimo</h3>
+<p class="small mut">Un toque y les llega tu ánimo, una vez por semana a cada atleta. Tú también verás quién te anima. Solo para quien aparece en el ranking público.</p>
 <h3>Presume de tus medallas</h3>
-<p class="small mut">Toca una medalla de carrera en Perfil o tu posición en el ranking público para crear una imagen y compartirla.</p>
-<h3>Temporizador de intervalos</h3>
-<p class="small mut">En Entrenar, abre Intervalos para elegir una plantilla o ajustar las rondas, el trabajo y el descanso. Puedes activar un aviso sonoro en cada cambio.</p>
-<h3>Sigue a otros atletas</h3>
-<p class="small mut">En Perfil → Ranking toca a cualquier atleta del ranking público para seguirle en tu liga de amigos. Su posición se actualiza sola.</p>
+<p class="small mut">Toca una medalla de carrera en Perfil o tu posición en el ranking para crear una imagen y compartirla.</p>
 <button type="button" class="pri" style="width:100%;margin-top:12px" data-newsok="1">Entendido</button>`;
 
 /* 5 km: tres números claros */
@@ -5196,8 +5202,8 @@ const _rp43=renderPerfil;renderPerfil=function(){_rp43.apply(this,arguments);try
 
 /* =================== v46 · Claude · Ajustes ordenados y notificaciones =================== */
 {
-const NK=[['logros','Logros y recompensas','Cuando consigas un logro o una recompensa'],['ranking','Cambios de división','Cuando subas o bajes de división'],['sesion','Tu sesión','La víspera y la mañana de cada sesión de tu rutina'],['retos','Retos de la semana','El viernes, si te queda alguno por completar'],['semana','Resumen semanal','El domingo por la tarde'],['sync','Sincronización','Cuando lleguen entrenos nuevos del reloj (app instalada)']];
-const NDEF={on:false,logros:true,ranking:true,sesion:true,retos:true,semana:true,sync:true,hora:'20:00'};
+const NK=[['logros','Logros y recompensas','Cuando consigas un logro o una recompensa'],['ranking','Cambios de división','Cuando subas o bajes de división'],['sesion','Tu sesión','La víspera y la mañana de cada sesión de tu rutina'],['retos','Retos de la semana','El viernes, si te queda alguno por completar'],['semana','Resumen semanal','El domingo por la tarde'],['sync','Sincronización','Cuando lleguen entrenos nuevos del reloj (app instalada)'],['social','Tu liga','Cuando te den ánimo o un atleta que sigues suba de división']];
+const NDEF={on:false,logros:true,ranking:true,sesion:true,retos:true,semana:true,sync:true,social:true,hora:'20:00'};
 let NP={...NDEF};
 const loadNP=async()=>{try{const d=db?await db.doc('ajustes/app').get():null;NP={...NDEF,...((d&&d.exists&&d.data().notif)||{})}}catch(e){}};
 const saveNP=async()=>{try{if(window.__appSet)await window.__appSet({notif:NP})}catch(e){}};
@@ -5385,13 +5391,14 @@ const sub=()=>{if(!db){setTimeout(sub,500);return}db.collection('amigos').onSnap
 const PN=c=>{try{return new Intl.DisplayNames(['es'],{type:'region'}).of(c)}catch(e){return c}};
 function openAth(pid,d){const g=rankOf(d.lp||0),has=AMIG69(pid);$('#shB').innerHTML=`<div class="ath69">${emblem(g,72)}<h2 id="shT">${esc(d.a)}</h2><p class="small mut" style="margin:2px 0 10px">${esc(g.name)} ${esc(g.div)} · ${f(d.lp,0)} LP${d.p?' · '+esc(PN(d.p)):''}${d.r?' · '+esc(d.r):''}</p>
   <div class="ath69k"><div><b class="num">${f(d.lp,0)}</b><span>LP de temporada</span></div><div><b class="num">${d.s||0}</b><span>sesiones en 30 días</span></div></div>
-  <button type="button" class="${has?'':'pri'}" data-follow="${esc(pid)}" style="width:100%;margin-top:12px">${has?'Quitar de mi liga':'Seguir en mi liga de amigos'}</button>
+  <button type="button" class="${has?'':'pri'}" data-follow="${esc(pid)}" style="width:100%;margin-top:12px">${has?'Quitar de mi liga':'Seguir en mi liga de amigos'}</button>${typeof animoBtn72==='function'?animoBtn72(pid,true):''}
   <p class="xs mut" style="margin:8px 0 0">Verás su posición en tu liga y se actualizará sola mientras siga en el ranking público. Solo se comparte lo que ya es público: alias, rango, puntos y sesiones.</p></div>`;openSheet();$('#shB').dataset.ath=JSON.stringify({pid,...d})}
 async function follow(pid){if(!db)return;const d=JSON.parse($('#shB').dataset.ath||'{}');if(AMIG69(pid)){try{await db.doc('amigos/'+pid).delete()}catch(e){}toast('Ya no le sigues')}else{await db.doc('amigos/'+pid).set({pid,n:d.a,lp:d.lp,s:d.s,km:0,rk:d.t,c:d.p?PN(d.p):'',d:todayStr(),upd:todayStr(),added:todayStr(),src:'rank'});toast(d.a+' está en tu liga')}closeSheet();setTimeout(()=>{try{renderPerfil()}catch(e){}},300)}
 /* los atletas seguidos desde el ranking se actualizan solos */
 let lastRef=0;async function refreshFollowed(){try{if(typeof SB==='undefined'||!SB||!db||Date.now()-lastRef<10*60e3)return;const ids=AMI69.filter(a=>a.src==='rank').map(a=>a.pid||a.id);if(!ids.length)return;lastRef=Date.now();
   const {data,error}=await SB.from('leaderboard').select('pid,alias,lp,tier,ses30').in('pid',ids.slice(0,100));if(error||!data)return;const t=todayStr();
-  for(const r of data){const a=AMI69.find(x=>(x.pid||x.id)===r.pid);if(a&&(a.lp!==r.lp||a.s!==r.ses30||a.n!==r.alias))await db.doc('amigos/'+r.pid).set({...a,n:r.alias,lp:r.lp,s:r.ses30,rk:r.tier,d:t,upd:t})}}catch(e){}}
+  for(const r of data){const a=AMI69.find(x=>(x.pid||x.id)===r.pid);if(a&&(a.lp!==r.lp||a.s!==r.ses30||a.n!==r.alias)){try{window.__muro72&&window.__muro72(a,r)}catch(e){}}if(a&&(a.lp!==r.lp||a.s!==r.ses30||a.n!==r.alias))await db.doc('amigos/'+r.pid).set({...a,n:r.alias,lp:r.lp,s:r.ses30,rk:r.tier,d:t,upd:t})}}catch(e){}}
+setTimeout(()=>refreshFollowed(),5000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refreshFollowed()});
 const _rp69=renderPerfil;renderPerfil=function(){_rp69.apply(this,arguments);try{if(PT==='ranking')refreshFollowed()}catch(e){}};
 document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;const r=t.closest('[data-lbrow]');if(r){try{openAth(r.dataset.lbrow,JSON.parse(r.dataset.lbd))}catch(err){}return}const fo=t.closest('[data-follow]');if(fo)follow(fo.dataset.follow)});
 document.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const r=e.target.closest&&e.target.closest('[data-lbrow]');if(r){e.preventDefault();try{openAth(r.dataset.lbrow,JSON.parse(r.dataset.lbd))}catch(err){}}});
@@ -5542,6 +5549,54 @@ document.addEventListener('click',async e=>{const t=e.target;if(!t.closest)retur
  }
  trigger.onclick=()=>clock?show():setup();
  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&clock&&!clock.done)tick(Date.now())});
+}
+
+/* =================== v72 · Claude · actividad de tu liga y ánimos =================== */
+let animoBtn72=null;
+{
+const MAXE=40,isoWeek=(dt=new Date())=>{const d=new Date(Date.UTC(dt.getFullYear(),dt.getMonth(),dt.getDate())),w=d.getUTCDay()||7;d.setUTCDate(d.getUTCDate()+4-w);const y=d.getUTCFullYear(),n=Math.ceil(((d-Date.UTC(y,0,1))/864e5+1)/7);return y+'-W'+String(n).padStart(2,'0')};
+const EV=()=>{const e=store.get('hl-muro');return Array.isArray(e)?e:[]};
+const SENT=()=>{const s=store.get('hl-animos')||{};return s.w===isoWeek()?s:{w:isoWeek(),p:[]}};
+const sent=pid=>SENT().p.includes(pid);
+const markSent=pid=>{const s=SENT();if(!s.p.includes(pid))s.p.push(pid);store.set('hl-animos',s)};
+const rpOn=()=>!!(PERF&&PERF.rp&&PERF.rp.on&&PERF.pid);
+const canSocial=()=>typeof SB!=='undefined'&&SB&&typeof CUSER!=='undefined'&&CUSER&&!(typeof isDemo==='function'&&isDemo());
+/* eventos a partir de los cambios de los atletas que sigues (solo datos ya públicos del ranking) */
+window.__muro72=(a,r)=>{const n=r.alias||a.n,pid=r.pid,old=+a.lp||0,nw=+r.lp||0,t=todayStr(),E=EV().filter(e=>!(e.pid===pid&&e.d===t&&e.k!=='up'));const push=(k,v)=>E.unshift({pid,n,k,v,lp:nw,d:t,ts:Date.now()});
+  if(nw>old){const ro=rankOf(old),rn=rankOf(nw);if(rn.ti>ro.ti||(rn.ti===ro.ti&&rn.div!==ro.div)){push('up',(rn.name+' '+(rn.div||'')).trim());try{if(window.HLNotify)HLNotify.schedule({id:'liga-'+pid,kind:'social',title:n+' sube a '+(rn.name+' '+(rn.div||'')).trim(),body:'Dale ánimo desde tu liga en Hybrid Lab.',at:Date.now()+800})}catch(e){}}
+    if(nw-old>=20)push('lp',Math.round(nw-old))}
+  const so=+a.s||0,sn=+r.ses30||0;if(Math.floor(sn/10)>Math.floor(so/10)&&sn>=10)push('ses',Math.floor(sn/10)*10);
+  const seen=new Set();store.set('hl-muro',E.filter(e=>{const k=e.pid+e.k+e.d+e.v;if(seen.has(k))return false;seen.add(k);return true}).slice(0,MAXE))};
+async function sendAnimo(pid,btn){if(!canSocial()){toast('Inicia sesión para dar ánimos');return}if(!rpOn()){toast('Para dar ánimos, aparece primero en el ranking público');return}if(sent(pid)){toast('Ya le diste ánimo esta semana');return}
+  if(btn)btn.disabled=true;try{const {error}=await SB.from('animos').insert({from_pid:PERF.pid,to_pid:pid});
+    if(!error||error.code==='23505'){markSent(pid);toast(error?'Ya le diste ánimo esta semana':'Ánimo enviado')}else if(error.code==='42501')toast('Para dar ánimos, aparece primero en el ranking público');else if(error.code==='54000')toast('Has dado muchos ánimos hoy. Prueba mañana');else toast('No se pudo enviar. Revisa la conexión')}catch(e){toast('No se pudo enviar. Revisa la conexión')}
+  document.querySelectorAll('[data-animo="'+CSS.escape(pid)+'"]').forEach(b=>{const s=sent(pid);b.disabled=s;b.textContent=s?'Ánimo enviado':b.dataset.full?'Dar ánimo':'Ánimo';b.setAttribute('aria-pressed',s)})}
+animoBtn72=(pid,full)=>{if(!canSocial()||pid===(PERF&&PERF.pid))return '';const s=sent(pid);return `<button type="button" class="${full?'':'xs '}an72" data-animo="${esc(pid)}" ${full?'data-full="1" style="width:100%;margin-top:8px"':''} aria-pressed="${s}" ${s?'disabled':''}>${s?'Ánimo enviado':full?'Dar ánimo':'Ánimo'}</button>`};
+/* ánimos recibidos */
+let REC={t:0,w:'',list:[]};
+async function loadRec(force){if(!canSocial()||!rpOn()||!(PERF&&PERF.pid))return REC;if(!force&&Date.now()-REC.t<5*60e3)return REC;
+  try{const {data,error}=await SB.from('animos').select('id,from_pid,week,created_at').eq('to_pid',PERF.pid).order('created_at',{ascending:false}).limit(60);if(error||!data)return REC;
+    const w=isoWeek(),wk=data.filter(x=>x.week===w),ids=[...new Set(wk.map(x=>x.from_pid))].slice(0,30);let names={};
+    if(ids.length){const r=await SB.from('leaderboard').select('pid,alias').in('pid',ids);(r.data||[]).forEach(x=>names[x.pid]=x.alias)}
+    REC={t:Date.now(),w,total:data.length,list:wk.map(x=>({pid:x.from_pid,n:names[x.from_pid]||'Un atleta',at:x.created_at}))};
+    const last=store.get('hl-animos-visto')||'',nuevos=data.filter(x=>x.created_at>last);
+    if(last&&nuevos.length&&window.HLNotify){const nn=nuevos.map(x=>names[x.from_pid]).filter(Boolean);HLNotify.schedule({id:'animo-rec',kind:'social',title:nuevos.length===1?(nn[0]||'Un atleta')+' te ha dado ánimo':`Tienes ${nuevos.length} ánimos nuevos`,body:'Míralo en Perfil → Ranking.',at:Date.now()+800})}
+    if(data[0])store.set('hl-animos-visto',data[0].created_at)}catch(e){}return REC}
+const ago=d=>{const n=Math.round(dn(todayStr())-dn(d));return n<=0?'hoy':n===1?'ayer':`hace ${n} días`};
+const ORD={up:0,lp:1,ses:2},evTxt=e=>e.k==='up'?`sube a <b>${esc(e.v)}</b>`:e.k==='lp'?`suma <b class="num">+${f(e.v,0)} LP</b>`:`llega a <b class="num">${e.v} sesiones</b> en 30 días`;
+const group=E=>{const G=[];E.forEach(e=>{let g=G.find(x=>x.pid===e.pid&&x.d===e.d);if(!g){g={pid:e.pid,n:e.n,d:e.d,lp:e.lp,L:[]};G.push(g)}g.lp=Math.max(g.lp||0,e.lp||0);g.L.push(e)});G.forEach(g=>g.L.sort((a,b)=>ORD[a.k]-ORD[b.k]));return G};
+function recLine(){const L=REC.list||[];if(!L.length)return '';const ns=[...new Set(L.map(x=>x.n))],txt=ns.length<=2?ns.join(' y '):`${ns.slice(0,2).join(', ')} y ${ns.length-2} más`;
+  return `<div class="mu72r"><span class="mu72i" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 11v8a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1h3a4 4 0 0 0 4-4V6a2 2 0 0 1 4 0v5h3a2 2 0 0 1 2 2l-1 5a2 3 0 0 1-2 2h-7a3 3 0 0 1-3-3"/></svg></span><p class="small" style="margin:0"><b>${L.length===1?'1 ánimo':L.length+' ánimos'} esta semana.</b> ${esc(txt)} ${L.length===1?'te ha':'te han'} dado ánimo.</p></div>`}
+function muroHTML(){const fol=(typeof AMI69!=='undefined'?AMI69:[]).filter(a=>a.src==='rank'),E=group(EV().filter(e=>fol.some(a=>(a.pid||a.id)===e.pid))).slice(0,8);
+  if(!fol.length&&!(REC.list||[]).length)return '';
+  const rows=E.map(e=>{const r=rankOf(e.lp||0);return `<div class="mu72e">${emblem(r,30)}<p class="small" style="margin:0"><b>${esc(e.n)}</b> ${e.L.map(evTxt).join(', ').replace(/, ([^,]*)$/,' y $1')}<span class="xs mut"> · ${ago(e.d)}</span></p>${animoBtn72(e.pid,false)}</div>`}).join('');
+  return `<div class="glass card anim mu72" id="muro72"><div class="hd"><h3>Actividad de tu liga</h3><span class="xs mut">${fol.length?fol.length+(fol.length===1?' atleta seguido':' atletas seguidos'):''}</span></div>${recLine()}
+  ${rows?`<div class="mu72l">${rows}</div>`:`<p class="small mut" style="margin:6px 0 0">Aquí verás cuándo los atletas que sigues suman puntos, suben de división o encadenan sesiones. Se actualiza solo al abrir la app.</p>`}
+  ${canSocial()&&!rpOn()?`<p class="xs mut" style="margin:8px 0 0">Para dar y recibir ánimos, aparece en el ranking público.</p>`:''}</div>`}
+const place=()=>{const box=$('#perfil');if(!box||PT!=='ranking')return;const old=$('#muro72');if(old)old.remove();const h=muroHTML();if(!h)return;const a=box.querySelector('.lg33c')||box.querySelector('#lbCard');if(a){a.insertAdjacentHTML('afterend',h);animate(box)}};
+const _rp72=renderPerfil;renderPerfil=function(){_rp72.apply(this,arguments);try{if(!A||PT!=='ranking')return;place();loadRec().then(r=>{if(r.t&&Date.now()-r.t<2000)place()})}catch(e){}};
+setTimeout(()=>loadRec(),6000);
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-animo]');if(b){e.stopPropagation();sendAnimo(b.dataset.animo,b)}},true);
 }
 
 /* v37 · la navegación usa siempre la versión más reciente de cada vista (las envolturas añadidas después de crear R se perdían al entrar desde la barra inferior) */
