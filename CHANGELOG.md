@@ -3,6 +3,9 @@
 Un solo contador de versiones para todo el equipo. Debe coincidir con `VER` en `index.html` y con `V` en `sw.js`.
 
 
+## v61 · Codex - Carga más ligera del perfil de ejemplo
+- La demo omite las marcas de sincronización de la nube. Las fechas repetidas se convierten una sola vez en una memoria limitada a 2048 días.
+
 ## v60 · Codex — permisos y lectura nativa de Salud
 - La lectura automática empieza después de conectar Apple Salud o Health Connect. Si la primera consulta está vacía, la app puede reintentar al volver a abrirse.
 - Una consulta vacía no reemplaza los entrenos ni cambia la fecha de la última sincronización.
