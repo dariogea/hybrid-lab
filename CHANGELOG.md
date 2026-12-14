@@ -3,6 +3,9 @@
 Un solo contador de versiones para todo el equipo. Debe coincidir con `VER` en `index.html` y con `V` en `sw.js`.
 
 
+## v66 · Codex - Recuperación de lecturas parciales de Salud
+- En Android la app consulta los permisos disponibles. Si falla una página de entrenos, se conserva la fecha de la última lectura completa. Se incluyen paseos sin métricas diarias y se reconoce la natación.
+
 ## v65 · Codex - Pruebas móviles automáticas
 - Cada PR verifica la bienvenida y las cuatro secciones del ejemplo en Chrome a 390 px, registra los tiempos, comprueba los filtros y detecta errores de consola y fallos de accesibilidad con axe.
 
