@@ -3,6 +3,9 @@
 Un solo contador de versiones para todo el equipo. Debe coincidir con `VER` en `index.html` y con `V` en `sw.js`.
 
 
+## v63 · Codex - Actividad por bloques en Inicio
+- Inicio muestra las 15 sesiones más recientes del filtro. Cada bloque adicional conserva las fichas abiertas y lleva el foco a la primera sesión nueva. El calendario usa el periodo completo.
+
 ## v62 · Codex - Logros más rápidos en Perfil
 - El recuento semanal de logros se hace en una pasada. Perfil reutiliza los logros durante el renderizado y descarta el resultado al terminar. Las temporadas históricas se calculan por separado.
 
