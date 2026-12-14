@@ -3,6 +3,10 @@
 Un solo contador de versiones para todo el equipo. Debe coincidir con `VER` en `index.html` y con `V` en `sw.js`.
 
 
+## v60 · Codex — permisos y lectura nativa de Salud
+- La lectura automática empieza después de conectar Apple Salud o Health Connect. Si la primera consulta está vacía, la app puede reintentar al volver a abrirse.
+- Una consulta vacía no reemplaza los entrenos ni cambia la fecha de la última sincronización.
+
 ## v59 · Codex — restauración de copias de una sola vez
 - La app comprueba que el archivo contiene una copia compatible con datos. Si la escritura se interrumpe, la restauración se cancela y los registros guardados se conservan.
 
