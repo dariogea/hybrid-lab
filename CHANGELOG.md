@@ -3,6 +3,10 @@
 Un solo contador de versiones para todo el equipo. Debe coincidir con `VER` en `index.html` y con `V` en `sw.js`.
 
 
+## v70 · Codex - Temporizador de intervalos
+- En Entrenar puedes usar Tabata, 40/20 o 1 min/1 min y ajustar rondas, trabajo y descanso.
+- Pausa, salta fases o activa un aviso sonoro opcional. El reloj sigue en marcha al cerrar el panel. Se recuerda la configuración en el dispositivo.
+
 ## v69 · Claude - Seguir atletas del ranking y ranking más seguro
 - Al tocar un atleta del ranking público se abre su ficha (rango, LP y sesiones de 30 días) con «Seguir en mi liga de amigos». Los seguidos se actualizan solos desde el ranking cada 10 minutos al abrir Ranking, y en el ranking aparecen marcados como «en tu liga».
 - **Privacidad:** el ranking usa un identificador anónimo (`pid`) y ya no lee `user_id`. La publicación actualiza tu propia fila mediante RLS y, si no existe, la crea. Al salir del ranking se borra tu fila.
