@@ -4,6 +4,20 @@ Un solo contador de versiones para todo el equipo. Debe coincidir con `VER` en `
 
 
 
+## v73 · Claude - Análisis de parciales HYROX
+
+- Perfil → Mis carreras: «Analizar parciales» en cada HYROX con resultado. Se introducen las 8 carreras, las 8 estaciones y, si se quiere, la Roxzone, que si no se calcula sola.
+- El análisis compara cada tramo con el reparto de referencia para el mismo tiempo total (`hyPlan`). Muestra:
+  - barras de más rápido o más lento;
+  - los 3 tramos con más tiempo perdido, lo que se ganaría igualándolos y un consejo de entrenamiento para cada uno;
+  - los puntos fuertes;
+  - cuánto se ralentizan los últimos km;
+  - la diferencia por tramo con la HYROX anterior analizada.
+- Estadísticas → Rendimiento: tarjeta «Tu última HYROX» con el resumen.
+- Los parciales se guardan en el evento (`sp`), con validación de cada campo y control de que no sumen más que el tiempo final.
+- Corrección: la tarjeta «Mis carreras» desaparecía del perfil desde el rediseño, que solo conservaba una tarjeta titulada «Resultados». Ya se pueden volver a añadir y editar resultados.
+- Demo: parciales sintéticos en HYROX Barcelona y Madrid.
+
 ## v72 · Claude - Actividad de tu liga y ánimos
 
 - Perfil → Ranking: nueva tarjeta «Actividad de tu liga» con los ascensos de división, las subidas de LP (+20 o más) y los hitos de sesiones (cada 10 en 30 días) de los atletas que sigues. Se calcula en el dispositivo con datos ya públicos del ranking y se agrupa por atleta y día.
