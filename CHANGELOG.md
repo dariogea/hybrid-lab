@@ -11,6 +11,10 @@ Un solo contador de versiones para todo el equipo. Debe coincidir con `VER` en `
   - freno en servidor: como mucho +2.000 LP por cada 24 h dentro de la misma temporada;
   - `user_id` deja de poder leerse desde el cliente (permisos por columna).
 
+## v68 · Codex - Inicio y Entrenar más ágiles
+- Inicio y Perfil calculan solo el adelanto del resumen anual. El informe completo se genera al abrirlo o compartirlo.
+- Inicio y Entrenar reutilizan el plan ajustado mientras se dibuja cada pantalla.
+
 ## v67 · Codex - Arranque estable en móvil
 - La portada reserva su espacio desde el primer fotograma. La descarga del ejemplo empieza mientras se prepara la interfaz y solo se solicita si se ha abierto ese perfil.
 

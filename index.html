@@ -4694,7 +4694,7 @@ document.addEventListener('submit',async e=>{const t=e.target;
 const VIEWS=['inicio','entrenar','metricas','perfil'],R={inicio:renderInicio,entrenar:renderEntrenar,metricas:renderMets,perfil:renderPerfil};document.addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('sessd')&&SS)SS.open=e.target.open},true);
 let cur='resumen';
 function moveInd(){const a=$('.tabs a.on'),i=$('#ind');if(!i)return;if(a){i.style.left=a.offsetLeft+'px';i.style.width=a.offsetWidth+'px'}else i.style.width='0'}
-function route(){checkSyncHash();if(checkPub()||checkReto())return;if(location.hash==='#logros'||location.hash==='#ranking'){PT=location.hash.slice(1);store.set&&store.set('hl-pt',PT)}const hh=location.hash.slice(1),v=VIEWS.includes(hh)?hh:({resumen:'inicio',sesiones:'inicio',fuerza:'entrenar',planning:'entrenar',datos:'perfil',logros:'perfil'})[hh]||'inicio';closeSheet();cur=v;$$('.view').forEach(x=>{const on=x.id==='v-'+v;x.classList.toggle('on',on)});$$('.tabs a').forEach(a=>{a.classList.toggle('on',a.dataset.v===v);a.setAttribute('aria-current',a.dataset.v===v?'page':'false')});moveInd();window.scrollTo(0,0);animate($('#v-'+v));if(A)R[v]()}
+function route(){checkSyncHash();if(checkPub()||checkReto())return;if(location.hash==='#logros'||location.hash==='#ranking'){PT=location.hash.slice(1);store.set&&store.set('hl-pt',PT)}const hh=location.hash.slice(1),v=VIEWS.includes(hh)?hh:({resumen:'inicio',sesiones:'inicio',fuerza:'entrenar',planning:'entrenar',datos:'perfil',logros:'perfil'})[hh]||'inicio';closeSheet();cur=v;$$('.view').forEach(x=>{const on=x.id==='v-'+v;x.classList.toggle('on',on)});$$('.tabs a').forEach(a=>{a.classList.toggle('on',a.dataset.v===v);a.setAttribute('aria-current',a.dataset.v===v?'page':'false')});if(A)R[v]();moveInd();window.scrollTo(0,0);animate($('#v-'+v))}
 addEventListener('hashchange',route);
 function isInstalled(){return !STANDALONE||NATIVE||matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}addEventListener('resize',moveInd);
 function renderAll(){if(!H)return;if(/^#r=/.test(location.hash))setTimeout(checkReto,0);{const o=$('#onb');if(o)o.remove();const s=$('#splash');if(s){s.classList.add('off');setTimeout(()=>s.remove(),500)}}A=analyze();_plan=null;$('#stamp').textContent='Datos · '+fd(A.last);R[cur]()}
@@ -4938,8 +4938,10 @@ setTimeout(function w(){if(!A||!H)return setTimeout(w,1500);setTimeout(seasonClo
 {
 const MESL=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
 const yearShown=()=>{const t=new Date(),m=t.getMonth(),d=t.getDate();return m===11?t.getFullYear():(m===0&&d<=31?t.getFullYear()-1:null)};
-function yearStats(y){if(!A)return null;const s=dn(`${y}-01-01`),e=dn(`${y}-12-31`),ws=A.wk.filter(w=>w.disc!=='walk'&&dn(w.day)>=s&&dn(w.day)<=e);if(ws.length<5)return null;
-  const by=k=>ws.filter(w=>w.disc===k),min=sum(ws.map(w=>w.min||0)),runs=by('run'),km=sum(runs.map(w=>w.km||0)),bike=sum(by('bike').map(w=>w.km||0)),swim=sum(by('swim').map(w=>w.km||0));
+function yearStats(y,preview=false){if(!A)return null;const s=dn(`${y}-01-01`),e=dn(`${y}-12-31`),ws=A.wk.filter(w=>w.disc!=='walk'&&dn(w.day)>=s&&dn(w.day)<=e);if(ws.length<5)return null;
+  const min=sum(ws.map(w=>w.min||0));
+  if(preview)return {n:ws.length,h:min/60};
+  const by=k=>ws.filter(w=>w.disc===k),runs=by('run'),km=sum(runs.map(w=>w.km||0)),bike=sum(by('bike').map(w=>w.km||0)),swim=sum(by('swim').map(w=>w.km||0));
   const disc={};ws.forEach(w=>disc[w.disc]=(disc[w.disc]||0)+(w.min||0));const fav=Object.entries(disc).sort((a,b)=>b[1]-a[1])[0][0];
   const mon_=Array(12).fill(0);ws.forEach(w=>mon_[+w.day.slice(5,7)-1]+=(w.min||0)/60);const bm=mon_.indexOf(Math.max(...mon_));
   const wk={};ws.forEach(w=>{const k=mon(dn(w.day));wk[k]=(wk[k]||0)+1});let run=0,best=0;for(let w0=mon(s);w0<=e;w0+=7){run=(wk[w0]||0)>=3?run+1:0;best=Math.max(best,run)}
@@ -4966,9 +4968,9 @@ async function tplYear(Y){const {c,g}=await tplBase('RESUMEN ANUAL',handle(),Str
   tiles.forEach((s,i)=>statTile(g,i%2?548:64,730+Math.floor(i/2)*157,143,s[0],s[1],s[2],s[3],54,123));return c}
 function openYear(y){const Y=yearStats(y);if(!Y){toast('Aún no hay suficientes entrenos de '+y);return}$('#shB').innerHTML=yearHTML(Y);openSheet()}
 /* acceso: tarjeta en Inicio en diciembre y enero, y botón en Perfil */
-const _rin37=renderInicio;renderInicio=function(){_rin37.apply(this,arguments);try{const y=yearShown(),g=$('#rGrid');if(!y||!g||!A||g.querySelector('.ya-b'))return;const Y=yearStats(y);if(!Y)return;
+const _rin37=renderInicio;renderInicio=function(){_rin37.apply(this,arguments);try{const y=yearShown(),g=$('#rGrid');if(!y||!g||!A||g.querySelector('.ya-b'))return;const Y=yearStats(y,true);if(!Y)return;
   const at=g.querySelector('.hday')||g.firstElementChild;const h=`<button type="button" class="glass card anim ya-b" data-ya="${y}"><span class="tk2">Ya está aquí</span><b>Tu ${y} en Hybrid Lab</b><span class="small mut">${f(Y.n,0)} sesiones y ${f(Y.h,0)} horas. Descubre tu mes más fuerte y compártelo.</span><span class="ya-go" aria-hidden="true">›</span></button>`;if(at)at.insertAdjacentHTML("afterend",h);else g.insertAdjacentHTML("afterbegin",h)}catch(e){}};
-const _rp37=renderPerfil;renderPerfil=function(){_rp37.apply(this,arguments);try{if(!A||PT!=='yo')return;const y=new Date().getFullYear()-(new Date().getMonth()<11?1:0),row=$('#perfil .pshare');if(!row||!yearStats(y))return;row.insertAdjacentHTML('afterend',`<button type="button" class="ya-p" data-ya="${y}"><span>Tu ${y} en Hybrid Lab</span><span aria-hidden="true">›</span></button>`)}catch(e){}};
+const _rp37=renderPerfil;renderPerfil=function(){_rp37.apply(this,arguments);try{if(!A||PT!=='yo')return;const y=new Date().getFullYear()-(new Date().getMonth()<11?1:0),row=$('#perfil .pshare');if(!row||!yearStats(y,true))return;row.insertAdjacentHTML('afterend',`<button type="button" class="ya-p" data-ya="${y}"><span>Tu ${y} en Hybrid Lab</span><span aria-hidden="true">›</span></button>`)}catch(e){}};
 document.addEventListener('click',async e=>{const t=e.target;if(!t.closest)return;const o=t.closest('[data-ya]');if(o){openYear(+o.dataset.ya);return}
   if(t.closest('[data-yaok]')){closeSheet();return}
   const s=t.closest('[data-yashare]');if(s){const Y=yearStats(+s.dataset.yashare);if(!Y)return;s.disabled=true;try{const c=await tplYear(Y);await shareCanvas(c,'hybrid-lab-'+Y.y,`Mi ${Y.y} en Hybrid Lab: ${f(Y.n,0)} sesiones y ${f(Y.h,0)} horas.`)}catch(err){toast('No se pudo crear la imagen')}s.disabled=false}});
@@ -5336,7 +5338,23 @@ function withBadgeSnapshot(render){
   };
 }
 renderPerfil=withBadgeSnapshot(renderPerfil);
-renderInicio=withBadgeSnapshot(renderInicio);
+// Los ajustes por día se aplican una vez por vista. Nunca conservar el plan entre eventos.
+let planFrame=null;
+const buildAdjustedPlan=genPlan;
+genPlan=function(){
+  if(!planFrame)return buildAdjustedPlan();
+  if(!planFrame.plan||planFrame.plan!==_plan)planFrame.plan=buildAdjustedPlan();
+  return planFrame.plan;
+};
+function withPlanFrame(render){
+  return function(...args){
+    const previous=planFrame;
+    planFrame={};
+    try{return render.apply(this,args)}finally{planFrame=previous}
+  };
+}
+renderInicio=withPlanFrame(withBadgeSnapshot(renderInicio));
+renderEntrenar=withPlanFrame(renderEntrenar);
 
 /* =================== v69 · Claude · seguir atletas del ranking público =================== */
 let AMI69=[];
