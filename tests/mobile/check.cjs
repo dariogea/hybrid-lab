@@ -169,6 +169,30 @@ const srv = http.createServer((req, res) => {
         throw Error("Filtro");
       await p.locator('[data-aview="cal"]').click();
       await p.waitForSelector('[data-aview="cal"][aria-selected="true"]');
+
+      await p.locator('nav [data-v="entrenar"]').click();
+      await p.locator("#intervalOpen").click();
+      await p.locator('[data-preset="0"]').click();
+      const inputs = p.locator("#ivForm input");
+      await inputs.nth(0).fill("2");
+      await p.locator("#ivForm .pri").click();
+      await p.locator("#ivPause").click();
+      const status = p.locator("#ivStatus");
+      for (const phase of ["Trabajo", "Descanso", "Trabajo"]) {
+        await p.locator("#ivSkip").click();
+        if (!(await status.textContent()).includes(phase))
+          throw Error("Fase de intervalos incorrecta");
+      }
+      await p.keyboard.press("Escape");
+      await p.locator("#intervalOpen").click();
+      if (!(await status.textContent()).includes("2 de 2"))
+        throw Error("Ronda perdida al cerrar el panel");
+      await p.locator("#ivSkip").click();
+      if ((await p.locator("#ivPause").textContent()) !== "Repetir")
+        throw Error("Descanso inesperado tras la ronda final");
+      await p.locator("#ivEnd").click();
+      if ((await inputs.first().inputValue()) !== "2")
+        throw Error("Preferencias de intervalos perdidas");
     }
     console.log("errores", err, "axe", bad);
     fail ||= !!(err || bad.length || (demo && views.length !== 4));

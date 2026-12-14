@@ -3,6 +3,10 @@
 Un solo contador de versiones para todo el equipo. Debe coincidir con `VER` en `index.html` y con `V` en `sw.js`.
 
 
+## v69 · Codex - Temporizador de intervalos
+- En Entrenar puedes usar Tabata, 40/20 o 1 min/1 min y ajustar rondas, trabajo y descanso.
+- Pausa, salta fases o activa un aviso sonoro opcional. El reloj sigue en marcha al cerrar el panel. Se recuerda la configuración en el dispositivo.
+
 ## v68 · Codex - Inicio y Entrenar más ágiles
 - Inicio y Perfil calculan solo el adelanto del resumen anual. El informe completo se genera al abrirlo o compartirlo.
 - Inicio y Entrenar reutilizan el plan ajustado mientras se dibuja cada pantalla.
