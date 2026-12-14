@@ -3,6 +3,9 @@
 Un solo contador de versiones para todo el equipo. Debe coincidir con `VER` en `index.html` y con `V` en `sw.js`.
 
 
+## v65 · Codex - Pruebas móviles automáticas
+- Cada PR verifica la bienvenida y las cuatro secciones del ejemplo en Chrome a 390 px, registra los tiempos, comprueba los filtros y detecta errores de consola y fallos de accesibilidad con axe.
+
 ## v64 · Codex - Filtros compactos de Actividad
 - Periodo y deporte se eligen en una sola fila. El número de sesiones se anuncia al cambiar el filtro. La barra del ejemplo se reserva desde el inicio.
 

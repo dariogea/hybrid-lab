@@ -21,3 +21,8 @@ jobs:
         with:
           node-version: 24
       - run: node scripts/check.mjs
+      - name: Instalar herramientas de prueba
+        run: npm ci --prefix tests/mobile --ignore-scripts --no-audit --no-fund
+      - name: Comprobar navegación y accesibilidad móvil
+        timeout-minutes: 5
+        run: node tests/mobile/check.cjs
