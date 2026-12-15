@@ -16,7 +16,7 @@ on:
       - '.github/workflows/native.yml'
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: native-${{ github.ref }}
@@ -35,6 +35,11 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
+          cache: gradle
+          cache-dependency-path: |
+            android/**/*.gradle
+            android/gradle/wrapper/gradle-wrapper.properties
+            package-lock.json
       - run: npm ci
       - run: npm run build:web
       - run: npx cap sync android
@@ -42,7 +47,16 @@ jobs:
         working-directory: android
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon
+          set -o pipefail
+          for attempt in 1 2 3; do
+            if ./gradlew assembleDebug --no-daemon --max-workers=2 2>&1 | tee "$RUNNER_TEMP/gradle-build.log"; then
+              break
+            fi
+            if [[ "$attempt" == 3 ]] || ! grep -Eq 'status code (429|502|503|504)' "$RUNNER_TEMP/gradle-build.log"; then
+              exit 1
+            fi
+            sleep "$((attempt * 45))"
+          done
       - run: cp android/app/build/outputs/apk/debug/app-debug.apk HybridLab.apk
       - uses: actions/upload-artifact@v7
         with:
@@ -78,21 +92,54 @@ jobs:
           name: ios
           path: HybridLab.ipa
 
-  release:
-    needs: [android, ios]
-    if: ${{ always() && (needs.android.result == 'success' || needs.ios.result == 'success') }}
+  publish-android:
+    needs: android
     runs-on: ubuntu-latest
+    concurrency: publish-hybrid-lab-app
+    permissions:
+      actions: read
+      contents: write
     steps:
       - uses: actions/download-artifact@v8
         with:
-          merge-multiple: true
-      - name: Publicar en la versión "app"
+          name: android
+      - name: Publicar apk de esta compilación
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           R="$GITHUB_REPOSITORY"
-          gh release view app -R "$R" >/dev/null 2>&1 || gh release create app -R "$R" --title "Hybrid Lab · app nativa" --notes "Compilando…"
-          for f in HybridLab.apk HybridLab.ipa; do
-            if [ -f "$f" ]; then gh release upload app "$f" --clobber -R "$R"; fi
-          done
-          gh release edit app -R "$R" --notes "HybridLab.ipa: iPhone (instalar con AltStore o Sideloadly). HybridLab.apk: Android (instalar directamente). Última compilación: ${GITHUB_SHA::7}."
+          test -s HybridLab.apk
+          latest=$(gh run list -R "$R" --workflow native.yml --branch main --limit 1 --json databaseId --jq '.[0].databaseId')
+          if [[ "$latest" != "$GITHUB_RUN_ID" ]]; then
+            echo "Hay otra compilación más reciente. Se conserva el artefacto de esta ejecución."
+            exit 0
+          fi
+          gh release view app -R "$R" >/dev/null || gh release create app -R "$R" --title "Hybrid Lab · app nativa" --notes "Instaladores de Hybrid Lab"
+          gh release upload app "HybridLab.apk#HybridLab.apk · ${GITHUB_SHA::7}" --clobber -R "$R"
+          gh release edit app -R "$R" --notes "Android usa HybridLab.apk. iPhone usa HybridLab.ipa para volver a firmar. Cada archivo se publica al terminar su compilación. Consulta el identificador de cada archivo para saber qué revisión incluye."
+
+  publish-ios:
+    needs: ios
+    runs-on: ubuntu-latest
+    concurrency: publish-hybrid-lab-app
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: ios
+      - name: Publicar ipa de esta compilación
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          R="$GITHUB_REPOSITORY"
+          test -s HybridLab.ipa
+          latest=$(gh run list -R "$R" --workflow native.yml --branch main --limit 1 --json databaseId --jq '.[0].databaseId')
+          if [[ "$latest" != "$GITHUB_RUN_ID" ]]; then
+            echo "Hay otra compilación más reciente. Se conserva el artefacto de esta ejecución."
+            exit 0
+          fi
+          gh release view app -R "$R" >/dev/null || gh release create app -R "$R" --title "Hybrid Lab · app nativa" --notes "Instaladores de Hybrid Lab"
+          gh release upload app "HybridLab.ipa#HybridLab.ipa · ${GITHUB_SHA::7}" --clobber -R "$R"
+          gh release edit app -R "$R" --notes "Android usa HybridLab.apk. iPhone usa HybridLab.ipa para volver a firmar. Cada archivo se publica al terminar su compilación. Consulta el identificador de cada archivo para saber qué revisión incluye."
