@@ -41,15 +41,21 @@ const srv = http.createServer((req, res) => {
     let idx = code.indexOf("function nativeSetup()");
     code =
       code.slice(0, idx) +
-      '\nwindow.bridgeTest={ready:()=>nativeHealthReady, sync:nativeSync, count:()=>H?.workouts.length||0, types:()=>H?.workouts.map(w=>w.type), stamp:()=>store.get("hl-nlast"), walks:()=>LocalDB.keys().some(k=>k.startsWith("salud/y")&&LocalDB.raw(k).walks?.length)};\n' +
+      '\nwindow.bridgeTest={existing:async()=>{PERF.onb=true;await LocalDB.doc("perfil/datos").set({onb:true})},ready:()=>nativeHealthReady, sleep:()=>H?.daily.find(d=>d.d==="2026-11-11")?.sleep, sync:nativeSync, count:()=>H?.workouts.length||0, types:()=>H?.workouts.map(w=>w.type), stamp:()=>store.get("hl-nlast"), walks:()=>LocalDB.keys().some(k=>k.startsWith("salud/y")&&LocalDB.raw(k).walks?.length)};\n' +
       code.slice(idx);
     await page.addInitScript((platform) => {
       let calls = 0,
-        mode = "fail",
+        mode = localStorage.getItem("hl-nauth") ? "ok" : "fail",
         asked = 0;
       const permissions = () => ({
         readAuthorized: mode === "denied" ? [] : ["steps", "workouts"],
       });
+      const originalInterval = window.setInterval;
+      window.setInterval = (fn, delay, ...args) => {
+        if (delay === 600000 && fn.name === "scheduleNativeHealth")
+          window.bridgeMock.periodic = fn;
+        return originalInterval(fn, delay, ...args);
+      };
       window.bridgeMock = {
         set: (m) => (mode = m),
         calls: () => calls,
@@ -59,6 +65,12 @@ const srv = http.createServer((req, res) => {
         getPlatform: () => platform,
         isNativePlatform: () => true,
         Plugins: {
+          App: {
+            addListener(event, callback) {
+              if (event === "appStateChange")
+                window.bridgeMock.resume = () => callback({ isActive: true });
+            },
+          },
           Health: {
             isAvailable: async () => ({ available: true }),
             requestAuthorization: async () => {
@@ -69,8 +81,12 @@ const srv = http.createServer((req, res) => {
             queryAggregated: async () => ({
               samples: [{ startDate: "2026-11-11T12:00:00Z", value: 10 }],
             }),
-            readSamples: async () => {
+            readSamples: async ({dataType}) => {
               if (platform === "android") throw Error("Missing permission");
+              if (dataType === "sleep") {
+                const sample = { startDate: "2026-11-11T08:00:00Z", endDate: "2026-11-11T10:00:00Z", sleepState: "asleep" };
+                return {samples: [sample, {...sample, sleepState: "deep"}]};
+              }
               return { samples: [] };
             },
             queryWorkouts: async ({ anchor }) => {
@@ -108,6 +124,7 @@ const srv = http.createServer((req, res) => {
       const platform = window.Capacitor.getPlatform();
       const m = bridgeMock,
         t = bridgeTest;
+      await t.existing();
       await t.sync({ quiet: true });
       if (m.calls()) return "opt-in";
       if (platform === "android") {
@@ -133,10 +150,38 @@ const srv = http.createServer((req, res) => {
       await t.sync({ quiet: true });
       if (t.count() !== 2 || m.asked() !== (platform === "android" ? 2 : 1))
         return "duplicate";
+      if (platform === "ios" && t.sleep() !== 2) return "sleep overlap";
+      document.querySelector("[data-sync]").click();
       return "ok";
     });
     console.log(platform, result, err);
     if (result !== "ok" || err) throw Error("bridge");
+    page.setDefaultTimeout(5000);
+    await page.waitForSelector("#syCard [data-npause]");
+    const before = await page.evaluate(() => bridgeMock.calls());
+    await page.evaluate(() => {
+      bridgeMock.periodic();
+      bridgeMock.resume();
+    });
+    await page.waitForFunction(n => bridgeMock.calls() === n + 2, before);
+    await page.locator("[data-npause]").click();
+    await page.evaluate(() => {
+      bridgeMock.periodic();
+      bridgeMock.resume();
+    });
+    await page.waitForTimeout(600);
+    if ((await page.evaluate(() => bridgeMock.calls())) !== before + 2)
+      throw Error("Se leyó Salud durante la pausa");
+    await page.locator("[data-npause]").click();
+    await page.waitForFunction(n => bridgeMock.calls() === n + 4, before);
+    if (err || (await page.evaluate(() => bridgeMock.asked())) !== (platform === "android" ? 2 : 1))
+      throw Error("Se volvió a pedir permiso");
+    // Tras recargar, el consentimiento previo activa la lectura sin mostrar otro diálogo.
+    await page.reload();
+    await page.waitForFunction(() => window.bridgeTest?.ready());
+    await page.waitForFunction(() => bridgeMock.calls() >= 2);
+    if (await page.evaluate(() => bridgeMock.asked() || bridgeTest.count() !== 2))
+      throw Error("Fallo al volver a abrir la app");
     await page.close();
   }
   await b.close();
