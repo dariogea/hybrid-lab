@@ -4,6 +4,10 @@ Un solo contador de versiones para todo el equipo. Debe coincidir con `VER` en `
 
 
 
+## v74 · Codex - Actividad por fechas
+- En Inicio → Actividad elige «Fechas…» para consultar un día o un rango. Hay accesos rápidos para ayer, este mes y el anterior.
+- La lista y el calendario respetan el deporte seleccionado. Al quitar las fechas se recupera el periodo habitual. La selección temporal no modifica Estadísticas.
+
 ## v73 · Claude - Análisis de parciales HYROX
 
 - Perfil → Mis carreras: «Analizar parciales» en cada HYROX con resultado. Se introducen las 8 carreras, las 8 estaciones y, si se quiere, la Roxzone, que si no se calcula sola.

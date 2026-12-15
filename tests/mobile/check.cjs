@@ -169,6 +169,28 @@ const srv = http.createServer((req, res) => {
         throw Error("Filtro");
       await p.locator('[data-aview="cal"]').click();
       await p.waitForSelector('[data-aview="cal"][aria-selected="true"]');
+      const latest = await p.locator("[data-cal-last]").getAttribute("data-cal-last");
+      const period = p.locator("#sP select");
+      const previous = await period.inputValue();
+      await period.selectOption("dates");
+      await p.locator("#actStart").fill(latest);
+      await p.locator("#actSingle").click();
+      await p.locator("#actDates .pri").click();
+      const dates = await p.locator("[data-calday]").evaluateAll(
+        (days) => days.map((el) => el.dataset.calday),
+      );
+      if (dates.length !== 1 || dates[0] !== latest)
+        throw Error("El calendario no respeta el día elegido");
+      await p.locator('[data-aview="lista"]').click();
+      if (!(await rows.count())) throw Error("Falta la sesión del día elegido");
+      await p.locator("#dateEdit").click();
+      await p.locator("#actEnd").fill("2000-01-01");
+      await p.locator("#actDates .pri").click();
+      await p.waitForSelector("#actError:not(:empty)");
+      await p.keyboard.press("Escape");
+      await p.locator("#actRange button").click();
+      if ((await period.inputValue()) !== previous)
+        throw Error("Se perdió el periodo original");
 
       await p.locator('nav [data-v="entrenar"]').click();
       await p.locator("#intervalOpen").click();
