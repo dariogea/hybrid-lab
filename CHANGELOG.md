@@ -4,6 +4,11 @@ Un solo contador de versiones para todo el equipo. Debe coincidir con `VER` en `
 
 
 
+## v75 · Codex - Salud automática en primer plano
+- La app instalada permite conectar Apple Salud o Health Connect desde Perfil → Ajustes incluso después de importar un ZIP. Muestra la última lectura completa y permite pausar o reanudar.
+- Tras autorizar, busca cambios al abrir, al volver y cada diez minutos en primer plano. Revisa siete días anteriores para recoger datos tardíos del reloj, la pulsera o el anillo que su app haya compartido con Salud.
+- La web y el perfil de ejemplo no acceden al puente de Salud.
+
 ## v74 · Codex - Actividad por fechas
 - En Inicio → Actividad elige «Fechas…» para consultar un día o un rango. Hay accesos rápidos para ayer, este mes y el anterior.
 - La lista y el calendario respetan el deporte seleccionado. Al quitar las fechas se recupera el periodo habitual. La selección temporal no modifica Estadísticas.

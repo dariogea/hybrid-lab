@@ -1,6 +1,7 @@
 {
   "appId": "io.github.dariogea.hybridlab",
   "appName": "Hybrid Lab",
+  "loggingBehavior": "none",
   "webDir": "www",
   "backgroundColor": "#0B0D17",
   "ios": { "contentInset": "never", "backgroundColor": "#0B0D17" },
