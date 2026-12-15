@@ -4,6 +4,11 @@ Un solo contador de versiones para todo el equipo. Debe coincidir con `VER` en `
 
 
 
+## v76 · Codex - Avisos de actividad en el móvil
+- Avisos locales opcionales en Perfil → Ajustes para sesiones de fuerza y actividades nuevas guardadas desde Salud. Se agrupan las de una misma lectura, sin detalles personales ni avisos del historial anterior a la activación.
+- Incluye caminatas cortas. La lectura se ejecuta al abrir, volver y cada diez minutos en primer plano.
+- Se retira la importación ZIP. Se conservan el historial y la restauración de copias.
+
 ## v75 · Codex - Salud automática en primer plano
 - La app instalada permite conectar Apple Salud o Health Connect desde Perfil → Ajustes incluso después de importar un ZIP. Muestra la última lectura completa y permite pausar o reanudar.
 - Tras autorizar, busca cambios al abrir, al volver y cada diez minutos en primer plano. Revisa siete días anteriores para recoger datos tardíos del reloj, la pulsera o el anillo que su app haya compartido con Salud.

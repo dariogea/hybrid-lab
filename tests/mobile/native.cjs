@@ -57,6 +57,10 @@ const srv = http.createServer((req, res) => {
         return originalInterval(fn, delay, ...args);
       };
       window.bridgeMock = {
+        sent: [],
+        prompts: 0,
+        grant: false,
+        extra: [],
         set: (m) => (mode = m),
         calls: () => calls,
         asked: () => asked,
@@ -65,6 +69,14 @@ const srv = http.createServer((req, res) => {
         getPlatform: () => platform,
         isNativePlatform: () => true,
         Plugins: {
+          LocalNotifications: {
+            requestPermissions: async () => {
+              bridgeMock.prompts++;
+              return { display: bridgeMock.grant ? "granted" : "denied" };
+            },
+            checkPermissions: async () => ({ display: bridgeMock.grant ? "granted" : "denied" }),
+            schedule: async ({ notifications }) => bridgeMock.sent.push(...notifications),
+          },
           App: {
             addListener(event, callback) {
               if (event === "appStateChange")
@@ -96,6 +108,7 @@ const srv = http.createServer((req, res) => {
                 day = anchor ? "11" : "10";
               return {
                 workouts: [
+                  ...(anchor ? [] : bridgeMock.extra),
                   {
                     workoutType,
                     startDate: "2026-11-" + day + "T12:00:00Z",
@@ -182,6 +195,39 @@ const srv = http.createServer((req, res) => {
     await page.waitForFunction(() => bridgeMock.calls() >= 2);
     if (await page.evaluate(() => bridgeMock.asked() || bridgeTest.count() !== 2))
       throw Error("Fallo al volver a abrir la app");
+    await page.evaluate(() => document.querySelector("[data-sync]").click());
+    const toggle = page.locator("#syCard [data-activity-alerts]");
+    await toggle.waitFor();
+    if (await page.evaluate(() => bridgeMock.prompts || bridgeMock.sent.length || !!document.querySelector("#zip")))
+      throw Error("Aviso no solicitado o ZIP visible");
+    await toggle.click();
+    await page.waitForSelector("#syMsg:not(:empty)");
+    if (await toggle.getAttribute("aria-pressed") !== "false") throw Error("Permiso denegado");
+    await page.evaluate(() => { bridgeMock.grant = true; });
+    await toggle.click();
+    await page.waitForSelector('[data-activity-alerts][aria-pressed="true"]');
+    await page.evaluate(async () => {
+      const now = Date.now();
+      bridgeMock.extra = ["walking", "cycling", "running"].map((workoutType, i) => ({
+        workoutType,
+        startDate: new Date(now - (5 + 15 * i) * 60000).toISOString(),
+        endDate: new Date(now - (i === 2 ? 30 * 60000 : 0)).toISOString(),
+      }));
+      await bridgeTest.sync({ quiet: true });
+      await bridgeTest.sync({ quiet: true });
+    });
+    if (await page.evaluate(() => bridgeTest.count() !== 5 || bridgeMock.sent.length !== 1 ||
+        bridgeMock.sent[0].body !== "Ya tienes 2 actividades nuevas registradas."))
+      throw Error("Duplicados, caminata corta o aviso histórico");
+    await toggle.click();
+    await page.waitForSelector('[data-activity-alerts][aria-pressed="false"]');
+    await page.evaluate(async () => {
+      const now = Date.now();
+      bridgeMock.extra = [{ workoutType: "swimming", startDate: new Date(now-3600000).toISOString(), endDate: new Date(now).toISOString() }];
+      await bridgeTest.sync({ quiet: true });
+    });
+    if (err || await page.evaluate(() => bridgeTest.count() !== 6 || bridgeMock.sent.length !== 1))
+      throw Error("Avisos desactivados");
     await page.close();
   }
   await b.close();
