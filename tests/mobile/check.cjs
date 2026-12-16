@@ -216,6 +216,39 @@ const srv = http.createServer((req, res) => {
       if ((await inputs.first().inputValue()) !== "2")
         throw Error("Preferencias de intervalos perdidas");
     }
+    if (!demo) {
+      p.setDefaultTimeout(10000);
+      await p.addScriptTag({ path: "vendor/fflate.js" });
+      const upload = async (day) => {
+        const bytes = await p.evaluate((day) => {
+          const start = "2026-11-" + day + " 12:00:00 +0000";
+          const end = "2026-11-" + day + " 12:30:00 +0000";
+          const xml = `<HealthData>
+<Record type="HKQuantityTypeIdentifierStepCount" startDate="${start}" endDate="${end}" value="100" sourceName="Test"/>
+<Workout workoutActivityType="HKWorkoutActivityTypeRunning" startDate="${start}" endDate="${end}" duration="30"/>
+</HealthData>`;
+          return [...fflate.zipSync({ "apple_health_export/export.xml": fflate.strToU8(xml) })];
+        }, day);
+        await p.locator("#zip").setInputFiles({
+          name: "test.zip", mimeType: "application/zip", buffer: Buffer.from(bytes),
+        });
+      };
+      await p.locator("#zip").setInputFiles({ name: "empty.zip", mimeType: "application/zip", buffer: Buffer.alloc(0) });
+      await p.waitForSelector("#zipStatus:text('No se encontraron')");
+      await upload("10");
+      await p.waitForSelector("#wl [data-wid]");
+      await p.locator("[data-sync]").click();
+      await p.waitForSelector("#perfil #zip", { state: "attached" });
+      for (const day of ["11", "11"]) {
+        await upload(day);
+        await p.waitForSelector("#zipStatus:text('Importación completada')");
+      }
+      await p.goto(url + "#inicio");
+      await p.reload();
+      await p.waitForSelector("#wl [data-wid]");
+      if (await p.locator("#wl [data-wid]").count() !== 2)
+        throw Error("El ZIP perdió o duplicó entrenamientos");
+    }
     console.log("errores", err, "axe", bad);
     fail ||= !!(err || bad.length || (demo && views.length !== 4));
     await c.close();

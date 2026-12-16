@@ -4,6 +4,10 @@ Un solo contador de versiones para todo el equipo. Debe coincidir con `VER` en `
 
 
 
+## v77 · Codex - Vuelve el ZIP de Apple Salud
+- Importación manual en bienvenida y Perfil → Ajustes. Conserva los días y entrenamientos ausentes del nuevo archivo y combina sesiones por identificador.
+- Se mantienen la conexión automática nativa, los avisos y la restauración de copias.
+
 ## v76 · Codex - Avisos de actividad en el móvil
 - Avisos locales opcionales en Perfil → Ajustes para sesiones de fuerza y actividades nuevas guardadas desde Salud. Se agrupan las de una misma lectura, sin detalles personales ni avisos del historial anterior a la activación.
 - Incluye caminatas cortas. La lectura se ejecuta al abrir, volver y cada diez minutos en primer plano.
