@@ -20,7 +20,7 @@ Idioma de la interfaz: **español**. Se escribe «HYROX» en mayúsculas. El ton
 - **`index.html` es la fuente de verdad**: HTML, CSS y todo el JavaScript de la app en un solo `<script>`. Los dos agentes editan este archivo directamente.
 - El JavaScript vive en un único ámbito: desde la consola no se ve `A`, `PERF`, `db`… (hay ganchos de prueba en `window.HL`).
 - **Patrón de ampliación:** muchas funciones se envuelven en bloques posteriores (`const _x=renderPerfil; renderPerfil=function(){_x(); …}`). Antes de cambiar una función, busca todas sus envolturas: la última definida es la que manda. Para poder envolverla, decláralas con `function` o `let`, nunca `const`.
-- Desde v76 no hay importación ZIP en la interfaz. Se conserva el lector histórico en `worker.js`. Los avisos de actividad usan LocalNotifications con permiso explícito por dispositivo, independientes de los recordatorios web. La lectura automática se ejecuta en primer plano.
+- Desde v77 se importa el ZIP de Apple Salud en bienvenida y Perfil → Ajustes con `worker.js`. Los avisos de actividad usan LocalNotifications con permiso explícito por dispositivo, independientes de los recordatorios web. La lectura automática se ejecuta en primer plano.
 - **Datos:** `LocalDB` (IndexedDB) con rutas tipo documento, por ejemplo `entrenos/<id>`, `salud/yAAAA`, `perfil/datos`, `perfil/material`, `planning/rutina`, `fuerza/<id>`, `eventos/<id>`, `bienestar/<fecha>`, `retos/<id>`, `ajustes/app`.
 - **Nube opcional:** Supabase, tabla `docs(user_id, path, data, updated_at)` con RLS por usuario. La sincronización se hace por documento.
 - `sw.js`: caché versionada `hl-<versión>`. **Cambia `V` en cada versión** o los móviles seguirán con la vieja.

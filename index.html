@@ -2941,7 +2941,7 @@ const _hy14=hyHTML;
 hyHTML=function(){const h=_hy14();if(!h)return h;return h.replace('<div class="hyseg">',`<button type="button" class="rcstart" data-rc="start">${dIcon('hyrox',18)} Empezar modo carrera</button><p class="xs mut" style="margin:6px 0 10px">Cronómetro por tramos que compara en directo con este plan. Sirve para el día de la carrera y para simulacros.</p>${simsHTML()}<div class="hyseg">`)};
 
 /* ---------- novedades ---------- */
-const VER='76';
+const VER='77';
 function showNews(){if(store.get('hl-ver')===VER||!A||document.getElementById('pfOn'))return;store.set('hl-ver',VER);
   $('#shB').innerHTML=`<span class="tk2">Novedades</span><h2 id="shT" style="margin-top:4px">Gran actualización</h2><ol class="steps" style="margin-top:12px">
   <li><span><b>Tus zapatillas.</b> Kilómetros, carreras, entrenos y vida útil de cada par, con historial. En Perfil.</span></li>
@@ -2993,7 +2993,7 @@ async function workoutPages(bridge,range){
   return workouts;
 }
 async function nativeSync({ask=false,quiet=false}={}){
-  if(!NATIVE||!nativeHealthReady||!db||isDemo()||NSYNC||(quiet&&document.visibilityState==='hidden'))return;
+  if(!NATIVE||!nativeHealthReady||!db||isDemo()||zipBusy||NSYNC||(quiet&&document.visibilityState==='hidden'))return;
   if(quiet&&store.get('hl-npaused'))return;
   const owner=store.get('hl-cuid');
   const msg=$('#syMsg')||$('#onb #pmsg');
@@ -4387,6 +4387,8 @@ showNews=async function(){if(DIRECT_DEMO||!A||$('#pfOn')||$('#authOn'))return;if
   store.set('hl-ver',VER);if(APPSEEN===VER)return;APPSEEN=VER;if(db){(window.__appSet?window.__appSet({ver:VER,at:new Date().toISOString()}):db.doc('ajustes/app').set({ver:VER,at:new Date().toISOString()})).catch(()=>{})}
   $('#shB').innerHTML=NEWS_HTML();openSheet()};
 const NEWS_HTML=()=>`<h2 id="shT">Novedades</h2>
+<h3>Apple Salud en la web</h3>
+<p class="small mut">Desde la bienvenida o Perfil → Ajustes, elige el ZIP de Apple Salud sin descomprimirlo. Puedes volver a importarlo para actualizar tu historial.</p>
 <h3>Avisos de actividad</h3>
 <p class="small mut">En Perfil → Ajustes de la app móvil puedes activar un aviso al guardar una sesión de fuerza o recibir nuevos entrenos de Salud. Tu historial se conserva.</p>
 <h3>Lectura automática de Salud</h3>
@@ -4682,6 +4684,95 @@ document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;if(t
   if(t.closest('[data-demox]')){$('#shB').innerHTML=`<h2 id="shT">Salir del perfil de ejemplo</h2><p class="small mut" style="margin:6px 0 14px">Se borran de este dispositivo todos los datos de ejemplo y vuelves a la pantalla de inicio para cargar los tuyos o entrar en tu cuenta.</p><div class="row" style="gap:8px"><button type="button" data-demoy="1" class="pri" style="flex:1">Salir y borrar</button><button type="button" data-demok="1" style="flex:1">Seguir mirando</button></div>`;openSheet();return}
   if(t.closest("[data-demoy]")){exitDemo();return}if(t.closest("[data-demok]")){closeSheet();return}});
 
+function parseInWorker(file,onProg){return new Promise((ok,ko)=>{let w;try{w=new Worker('worker.js')}catch(e){ko(e);return}
+  w.onmessage=m=>{const d=m.data;if(d.progress!=null)onProg(d.progress,d.stage);if(d.error){w.terminate();ko(new Error(d.error))}if(d.result){w.terminate();ok(d.result)}};
+  w.onerror=e=>{e.preventDefault();w.terminate();ko(new Error('worker'))};w.postMessage({file})})}
+async function parseInPage(file,onProg){
+  if(!window.fflate)await loadScript('vendor/fflate.js');
+  if(!window.HLParser)await loadScript('worker.js');
+  const p=HLParser.createParser(),uz=HLParser.unzipInto(p),rd=file.stream().getReader();let read=0,last=0;
+  for(;;){const r=await rd.read();if(r.done){uz.push(new Uint8Array(0),true);break}uz.push(r.value,false);read+=r.value.length;if(Date.now()-last>200){last=Date.now();onProg(read/file.size);await new Promise(q=>setTimeout(q,0))}}
+  onProg(1,'calc');await new Promise(q=>setTimeout(q,30));return p.finish()}
+let zipBusy=false;
+function zipCard(){
+  return `<div class="glass card" data-health-import>
+    <h3>Importar de Apple Salud</h3>
+    <label class="btnl welcome-upload" style="margin-top:10px">Elegir ZIP de Apple Salud<input class="screen-reader-only" id="zip" type="file" accept=".zip,application/zip,application/x-zip-compressed" ${zipBusy?'disabled':''}></label>
+    <p class="small" role="status" id="zipStatus"></p>
+    <details class="acc welcome-help"><summary>Cómo obtener el ZIP</summary><div class="in2 small">En el iPhone, abre Salud y toca tu foto de perfil. Elige «Exportar todos los datos de salud» y guarda el ZIP en Archivos. Selecciónalo aquí sin descomprimirlo. Para actualizar tus datos, repite estos pasos.</div></details>
+  </div>`;
+}
+async function importHealthZip(file){
+  if(!file||zipBusy||isDemo())return;
+  const status=text=>{const el=$('#zipStatus');if(el)el.textContent=text};
+  if(NSYNC||!db){status('Espera a que termine la sincronización y vuelve a intentarlo.');return}
+  const owner=store.get('hl-cuid'),ensureOwner=()=>{if(isDemo()||owner!==store.get('hl-cuid'))throw Error()};
+  zipBusy=true;
+  $('#zip').disabled=true;
+  let saving=false;
+  try{
+    status('Leyendo el ZIP… Mantén la app abierta.');
+    const progress=(p,stage)=>status(stage==='calc'?'Calculando métricas…':`Leyendo el ZIP… ${Math.round(p*100)} %`);
+    let data;
+    try{data=await parseInWorker(file,progress)}
+    catch{data=await parseInPage(file,progress)}
+    ensureOwner();
+    if(!data.daily.length&&!data.workouts.length)throw Error();
+    const previous=H||{},daily=new Map((previous.daily||[]).map(d=>[d.d,d]));
+    for(const d of data.daily)daily.set(d.d,{...daily.get(d.d),...d});
+    for(const w of data.workouts){
+      if(!Number.isFinite(+w.id)||!w.end)throw Error();
+      const d=w.start.slice(0,10);
+      if(!daily.has(d))daily.set(d,{d});
+    }
+    const workouts=new Map((previous.workouts||[]).map(w=>[String(w.id),w]));
+    const changed=new Set();
+    for(const w of data.workouts){
+      const old=workouts.get(w.id);
+      if(old&&old.type!==w.type)continue;
+      workouts.set(w.id,{...old,...w});
+      changed.add(w.id);
+    }
+    const next={...previous,...data,daily:[...daily.values()].sort((a,b)=>a.d.localeCompare(b.d)),workouts:[...workouts.values()].sort((a,b)=>a.id-b.id)};
+    for(const k of ['birth','sex'])if(!next[k]&&previous[k])next[k]=previous[k];
+    for(const k of ['vo2','hrr','mass','height','lean','fat']){
+      const rows=[...(previous[k]||[]),...data[k]];
+      next[k]=[...new Map(rows.map(row=>[JSON.stringify(row),row])).values()].sort((a,b)=>a[0].localeCompare(b[0]));
+    }
+    saving=true;
+    status('Guardando los datos…');
+    const years=[...new Set(next.daily.map(d=>d.d.slice(0,4)))];
+    for(const year of years){
+      ensureOwner();
+      await db.doc('salud/y'+year).set({rows:next.daily.filter(d=>d.d.startsWith(year)),walks:next.workouts.filter(w=>w.type==='Walking'&&w.start.startsWith(year))});
+    }
+    for(const id of changed){
+      ensureOwner();
+      const w=workouts.get(id);
+      if(w.type!=='Walking')await db.collection('entrenos').doc(id).set(w);
+    }
+    const {daily:days,workouts:sessions,...meta}=next;
+    ensureOwner();
+    await db.doc('salud/meta').set({...meta,years});
+    ensureOwner();
+    H=next;
+    renderAll();
+    toast('Datos de Apple Salud actualizados');
+    status('Importación completada.');
+  }catch{
+    status(saving?'No se pudo completar el guardado. Vuelve a intentarlo.':'No se encontraron datos válidos. Elige el ZIP original de Apple Salud.');
+  }finally{
+    zipBusy=false;
+    if($('#zip'))$('#zip').disabled=false;
+  }
+}
+document.addEventListener('change',e=>{
+  if(e.target.id!=='zip')return;
+  const file=e.target.files[0];
+  e.target.value='';
+  void importHealthZip(file);
+});
+
 async function loadHealth(){
   if(db){try{const m=await db.doc('salud/meta').get();if(m.exists){const meta=m.data();const daily=[],walks=[];for(const y of meta.years||[]){const s=await db.doc('salud/y'+y).get();if(s.exists){const v=s.data();daily.push(...(v.rows||[]));walks.push(...(v.walks||[]))}}
     const es=await db.collection('entrenos').get();return {...meta,daily:daily.sort((a,b)=>a.d<b.d?-1:1),workouts:[...walks,...es.docs.map(x=>x.data())].sort((a,b)=>a.id-b.id)}}}catch(e){}}
@@ -4937,6 +5028,7 @@ route();
   if(db){try{const r=await db.doc('ajustes/metas').get();if(r.exists)METAS=r.data()||{}}catch(e){}}
   if(db){try{const r=await db.doc('ajustes/rutinas').get();if(r.exists){RUT={gymA:{},gymB:{},...(r.data()||{})};applyRut()}}catch(e){}}
   try{nativeSetup()}catch(e){}
+  if(!isDemo())$('#onb .glass.card')?.insertAdjacentHTML(NATIVE?'afterend':'beforebegin',zipCard());
   if(!DIRECT_DEMO&&STANDALONE&&!NATIVE){
     try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
     if('serviceWorker' in navigator&&location.protocol==='https:'){
@@ -5561,6 +5653,7 @@ function withBadgeSnapshot(render){
 const renderHealthProfile=withBadgeSnapshot(renderPerfil);
 renderPerfil=function(){
   renderHealthProfile();
+  if(PT==='ajustes'&&!isDemo()&&!$('#perfil #zip'))$('#perfil')?.insertAdjacentHTML('afterbegin',zipCard());
   if(NATIVE&&!isDemo()&&PT==='ajustes'&&!$('#syCard')){
     $('#perfil')?.insertAdjacentHTML('afterbegin',syncCardHTML());
   }

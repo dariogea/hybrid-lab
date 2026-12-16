@@ -198,8 +198,8 @@ const srv = http.createServer((req, res) => {
     await page.evaluate(() => document.querySelector("[data-sync]").click());
     const toggle = page.locator("#syCard [data-activity-alerts]");
     await toggle.waitFor();
-    if (await page.evaluate(() => bridgeMock.prompts || bridgeMock.sent.length || !!document.querySelector("#zip")))
-      throw Error("Aviso no solicitado o ZIP visible");
+    if (await page.evaluate(() => bridgeMock.prompts || bridgeMock.sent.length || !document.querySelector("#zip")))
+      throw Error("Aviso no solicitado o falta el ZIP");
     await toggle.click();
     await page.waitForSelector("#syMsg:not(:empty)");
     if (await toggle.getAttribute("aria-pressed") !== "false") throw Error("Permiso denegado");
